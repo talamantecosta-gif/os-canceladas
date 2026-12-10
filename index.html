@@ -127,7 +127,7 @@ button,input,select{font:inherit;color:var(--ink)}
 @media(max-width:720px){.pagina{padding:var(--e5) var(--e4) var(--e6)}.abertura{flex-direction:column;align-items:flex-start}}
 
 /* KPIs */
-.kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:var(--e4);margin-bottom:var(--e5)}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--e4);margin-bottom:var(--e5)}
 .kpi{position:relative;background:var(--papel);border:1px solid var(--linha);border-radius:var(--r-l);padding:var(--e5) var(--e5) var(--e4);box-shadow:var(--sombra);display:flex;flex-direction:column;gap:var(--e2);overflow:hidden;transition:transform .2s var(--ease),box-shadow .2s}
 .kpi:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(24,48,31,.09)}
 .kpi__top{display:flex;align-items:center;gap:var(--e2);font-size:var(--f-sm);color:var(--mudo);font-weight:500}
@@ -140,8 +140,8 @@ button,input,select{font:inherit;color:var(--ink)}
 .badge{display:inline-flex;align-items:center;gap:3px;height:22px;padding:0 8px;border-radius:11px;font-size:11.5px;font-weight:700;font-variant-numeric:tabular-nums}
 .badge.mal{background:#F6E2DC;color:var(--tijolo)}.badge.bem{background:var(--v100);color:var(--folha)}.badge.neutro{background:var(--v50);color:var(--ink)}
 .spark{width:84px;height:30px;flex:none}
-@media(max-width:1180px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media(max-width:720px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--e3)}.kpi{padding:var(--e4)}.kpi:first-child{grid-column:1/-1}.spark{width:64px}}
+@media(max-width:1180px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:720px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--e3)}.kpi{padding:var(--e4)}.spark{width:64px}}
 
 /* grade e cartões */
 .grade{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:var(--e5)}
@@ -418,10 +418,6 @@ button,input,select{font:inherit;color:var(--ink)}
       <div class="rolar"><table class="tab pilha" id="tab"><thead><tr><th>OS</th><th>Descrição e frota</th><th>Motivo</th><th>Justificativa escrita</th><th>Abriu</th><th>Cancelou</th><th class="d">Cancelada em</th><th class="d">Tempo</th></tr></thead><tbody></tbody></table></div>
     </section>
 
-    <details class="card c12 entra padroes-box">
-      <summary><div><h2>Justificativas padrão</h2><p>Textos com código para a equipe usar ao cancelar. Clique para abrir.</p></div><i class="fa-solid fa-chevron-down seta"></i></summary>
-      <div class="padroes" id="pads"></div>
-    </details>
   </div>
 </main>
 
@@ -952,7 +948,6 @@ function render(manterPagina) {
     { id: 'ev', ic: 'fa-triangle-exclamation', r: 'Evitáveis', v: Math.round(M.ev), un: '%', al: M.ev > 50, b: badge(Math.round(M.ev), Q && Math.round(Q.ev), ' p.p.', true), sp: serie((g) => g.length ? g.filter((o) => ORIGENS_EVITAVEIS.includes(o.ori)).length / g.length * 100 : 0), nota: 'Erro de campo ou de abertura' },
     { id: 'med', ic: 'fa-stopwatch', r: 'Tempo até cancelar', v: medH == null ? 0 : medH < 1 ? Math.round(M.med) : Math.round(medH * 10) / 10, d: medH != null && medH >= 1 ? 1 : 0, un: medH == null ? '' : medH < 1 ? ' min' : ' h', b: Q && Q.med != null && M.med != null ? badge(Math.round(M.med / 6) / 10, Math.round(Q.med / 6) / 10, ' h', null) : '', nota: 'Mediana da abertura ao cancelamento' },
     { id: 'rap', ic: 'fa-bolt', r: 'Canceladas em até 15 min', v: Math.round(M.rap), un: '%', b: badge(Math.round(M.rap), Q && Math.round(Q.rap), ' p.p.', true), sp: serie((g) => g.length ? g.filter((o) => o.min != null && o.min < 15).length / g.length * 100 : 0), nota: 'Erro percebido logo após abrir' },
-    { id: 'pad', ic: 'fa-list-check', r: 'Justificativa no padrão', v: Math.round(M.pad), un: '%', al: n > 0 && M.pad < 50, b: badge(Math.round(M.pad), Q && Math.round(Q.pad), ' p.p.', false), nota: 'Começam com o código Cxx' },
   ];
   const kbox = $('#kpis');
   if (!kbox.children.length) kbox.innerHTML = K.map((k) => `<article class="kpi entra" id="k-${k.id}"><div class="kpi__top"><span class="kpi__ic"><i class="fa-solid ${k.ic}"><\/i><\/span><span>${k.r}<\/span><\/div><div class="kpi__v"><span class="cv">0<\/span><small><\/small><\/div><div class="kpi__pe"><span class="kpi__d"><\/span><span class="kpi__sp"><\/span><\/div><\/article>`).join('');
@@ -1011,9 +1006,7 @@ function destaques(A, mot, ori, all) {
   const eqCan = A.filter((o) => membro(o.ca)).length, eqAb = A.filter((o) => membro(o.cr)).length;
   L.push({ ic: 'fa-people-group', t: `Equipe Controle de OS cancelou ${p(eqCan)}% (${eqCan} OS)`, s: `E abriu ${eqAb} das OS que acabaram canceladas (${p(eqAb)}%).` });
   const fr = conta(A, (o) => o.at)[0];
-  const pad = A.filter((o) => o.padrao).length;
-  if (pad / n < .5) L.push({ ic: 'fa-list-check', al: true, t: pad ? `Só ${p(pad)}% das justificativas usam o código padrão` : 'Nenhuma justificativa usa o código padrão', s: 'Divulgue os textos padrão do fim da página para a equipe.' });
-  else if (fr && fr[1] > 2) L.push({ ic: 'fa-truck', t: `Frota ${fr[0].split(' - ')[0]} teve ${fr[1]} OS canceladas`, s: 'Vale conferir cadastro e abertura dessa frota.' });
+  if (fr && fr[1] > 2) L.push({ ic: 'fa-truck', t: `Frota ${fr[0].split(' - ')[0]} teve ${fr[1]} OS canceladas`, s: 'Vale conferir cadastro e abertura dessa frota.' });
   $('#destaques').innerHTML = L.slice(0, 4).map((d) => `<li${d.al ? ' class="alerta"' : ''}><span class="ic"><i class="fa-solid ${d.ic}"><\/i><\/span><div><b>${esc(d.t)}<\/b><span>${esc(d.s)}<\/span><\/div><\/li>`).join('');
 }
 
@@ -1050,12 +1043,12 @@ function equipe() {
     if (e.seAparecer && !nomes.length) return '';
     const real = nomes[0] ? nomes[0][0] : e.nome;
     const can = B.filter((o) => membro(o.ca) === e), ab = B.filter((o) => membro(o.cr) === e);
-    const pad = can.length ? Math.round(can.filter((o) => o.padrao).length / can.length * 100) : 0;
+    const evp = can.length ? Math.round(can.filter((o) => ORIGENS_EVITAVEIS.includes(o.ori)).length / can.length * 100) : 0;
     const top = conta(can, (o) => o.mp)[0];
     return `<article class="membro${F.pes === real ? ' on' : ''}${!can.length && !ab.length ? ' sem' : ''}" data-k="${esc(real)}" role="button" tabindex="0" title="Filtrar pelas OS de ${esc(e.nome)}">
       <div class="membro__id"><span class="av" style="background:${e.cor}">${esc(iniciais(e.nome))}<\/span><div><b>${esc(e.nome)}<\/b><small>${nomes[0] ? esc(real.split(' - ')[0]) : 'sem registros'}<\/small><\/div><\/div>
       <div class="membro__n"><div><b>${can.length}<\/b><span>cancelou<\/span><\/div><div><b>${ab.length}<\/b><span>abriu<\/span><\/div><\/div>
-      <div class="membro__pad"><div class="linha"><span>Justificativa no padrão<\/span><b>${pad}%<\/b><\/div><span class="medidor"><i data-w="${pad}%"><\/i><\/span><\/div>
+      <div class="membro__pad"><div class="linha"><span>Evitáveis entre as que cancelou<\/span><b>${evp}%<\/b><\/div><span class="medidor"><i data-w="${evp}%"><\/i><\/span><\/div>
       <div class="membro__top">${top ? `Mais cancela por <b>${esc(top[0])}<\/b>` : 'Nenhum cancelamento no recorte'}<\/div><\/article>`;
   }).join('');
   const box = $('#equipe'); box.innerHTML = cards + '';
@@ -1109,15 +1102,6 @@ function tabela(V) {
 }
 $('#pgAnt').addEventListener('click', () => { pagina = Math.max(0, pagina - 1); tabela(filtrar()); });
 $('#pgProx').addEventListener('click', () => { pagina++; tabela(filtrar()); });
-
-/* ---------- justificativas padrão ---------- */
-const vistos = new Set();
-$('#pads').innerHTML = PADROES.filter((p) => p.t && !vistos.has(p.c) && vistos.add(p.c)).sort((a, b) => a.c.localeCompare(b.c)).map((p) =>
-  `<div class="padrao"><div class="padrao__t"><span class="cod">${p.c}<\/span><b>${esc(p.m)}<\/b><span>${esc(p.o)}<\/span><\/div><code>${esc(p.t)}<\/code><button class="btn" type="button" data-t="${esc(p.t)}"><i class="fa-regular fa-copy"><\/i> Copiar texto<\/button><\/div>`).join('');
-$('#pads').querySelectorAll('button').forEach((b) => b.addEventListener('click', async () => {
-  try { await navigator.clipboard.writeText(b.dataset.t); b.innerHTML = '<i class="fa-solid fa-check"><\/i> Copiado'; } catch (e) { b.textContent = 'Selecione e copie'; }
-  setTimeout(() => { b.innerHTML = '<i class="fa-regular fa-copy"><\/i> Copiar texto'; }, 2000);
-}));
 
 carregarBase();
 })();
