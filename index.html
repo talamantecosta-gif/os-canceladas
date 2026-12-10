@@ -439,7 +439,7 @@ function enriquecer(L) {
 function somar(linhas) { let n = 0; for (const L of linhas) { if (!DADOS.has(L[7])) n++; DADOS.set(L[7], enriquecer(L)); } return n; }
 
 /* ---------- criptografia (AES-GCM + PBKDF2) ---------- */
-const b64 = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf)));
+const b64 = (buf) => { const u = new Uint8Array(buf); let s = ''; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); };
 const unb64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
 async function chave(senha, salt) {
   const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(senha), 'PBKDF2', false, ['deriveKey']);
