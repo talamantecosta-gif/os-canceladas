@@ -985,13 +985,26 @@ async function publicar(cfg, senha) {
   const pkg = await cifrar({ v: 1, atualizado: agora.toISOString(), linhas, assert: [...ASSERT.values()].map(({ _p, _f, _o, ...a }) => a), abertas: [...ABERTAS.values()], abertasEm: ABERTAS_EM && ABERTAS_EM.toISOString() }, senha);
   const api = `https://api.github.com/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}/contents/dados.json`;
   const H = { Authorization: 'Bearer ' + cfg.token, Accept: 'application/vnd.github+json' };
-  let sha;
-  const r0 = await fetch(api + '?ref=' + encodeURIComponent(cfg.branch), { headers: H });
-  if (r0.ok) sha = (await r0.json()).sha; else if (r0.status !== 404) throw new Error('GitHub respondeu ' + r0.status + ' ao ler o arquivo (confira token e repositório).');
-  const body = { message: `Controle de OS: ${linhas.length} canceladas, ${ASSERT.size} avaliadas (${fmtD(agora)})`, content: b64(new TextEncoder().encode(JSON.stringify(pkg))), branch: cfg.branch };
-  if (sha) body.sha = sha;
-  const r1 = await fetch(api, { method: 'PUT', headers: { ...H, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
-  if (!r1.ok) throw new Error('GitHub respondeu ' + r1.status + ' ao gravar. ' + ((await r1.json().catch(() => ({}))).message || ''));
+  // lê a versão atual do dados.json sem cache (evita o erro 409 "does not match")
+  const lerSha = async () => {
+    const r0 = await fetch(api + '?ref=' + encodeURIComponent(cfg.branch) + '&t=' + Date.now(), { headers: { ...H, 'If-None-Match': '' }, cache: 'no-store' });
+    if (r0.ok) return (await r0.json()).sha;
+    if (r0.status === 404) return undefined;
+    throw new Error('GitHub respondeu ' + r0.status + ' ao ler o arquivo (confira token e repositório).');
+  };
+  const conteudo = b64(new TextEncoder().encode(JSON.stringify(pkg)));
+  let r1, msg = '';
+  for (let tentativa = 0; tentativa < 3; tentativa++) {
+    const sha = await lerSha();
+    const body = { message: `Controle de OS: ${linhas.length} canceladas, ${ASSERT.size} avaliadas (${fmtD(agora)})`, content: conteudo, branch: cfg.branch };
+    if (sha) body.sha = sha;
+    r1 = await fetch(api, { method: 'PUT', headers: { ...H, 'Content-Type': 'application/json' }, body: JSON.stringify(body), cache: 'no-store' });
+    if (r1.ok) break;
+    msg = (await r1.json().catch(() => ({}))).message || '';
+    if (r1.status !== 409 && !/does not match|sha/i.test(msg)) break;
+    await new Promise((ok) => setTimeout(ok, 1200));
+  }
+  if (!r1.ok) throw new Error('GitHub respondeu ' + r1.status + ' ao gravar. ' + msg);
   PENDENTE = false; ATUALIZADO = agora;
 }
 async function publicarAgora(cfg, senha) {
