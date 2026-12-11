@@ -424,6 +424,59 @@ button,input,select{font:inherit;color:var(--ink)}
 @media(max-width:900px){#pgAbe .barra__in{flex-wrap:wrap}}
 @media(max-width:720px){.kpi--gauge{grid-column:1/-1}}
 .selo-auto{display:inline-flex;font-size:10px;font-weight:700;color:var(--mudo);background:var(--v100);border-radius:6px;padding:0 5px;margin-left:6px;vertical-align:1px}
+
+/* ---------- toast (substitui a faixa de aviso) ---------- */
+.aviso{border:0!important;position:fixed;left:50%;bottom:24px;z-index:60;transform:translate(-50%,16px);opacity:0;pointer-events:none;width:min(560px,calc(100vw - 32px));margin:0;display:flex;gap:var(--e3);align-items:flex-start;padding:var(--e3) var(--e4);border-radius:14px;background:var(--ink);color:#EEF3EA;box-shadow:0 18px 40px rgba(24,48,31,.28);font-size:var(--f-sm);transition:opacity .3s var(--ease),transform .35s var(--ease)}
+.aviso.mostra{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+.aviso.ok{background:var(--ink)}
+.aviso:not(.ok){background:#7E2F1C}
+.aviso span{flex:1}.aviso b{color:#fff}
+.aviso button{background:none;border:0;color:inherit;opacity:.7;cursor:pointer;padding:2px}
+.aviso button:hover{opacity:1}
+
+/* ---------- botão GitHub ---------- */
+.btn--gh{position:relative;font-size:18px}
+.btn--gh.pendente::after{content:"";position:absolute;top:6px;right:6px;width:8px;height:8px;border-radius:50%;background:var(--palha);box-shadow:0 0 0 2px var(--papel)}
+.btn--gh.enviando{color:var(--folha)}
+.btn--gh.feito{background:#3C7A35;border-color:#3C7A35;color:#fff;animation:pop .35s var(--ease)}
+@keyframes pop{0%{transform:scale(.85)}60%{transform:scale(1.08)}100%{transform:scale(1)}}
+
+/* ---------- ranking por serviço ---------- */
+.ranking--serv .nm{display:flex;align-items:baseline;gap:8px;min-width:0}
+.ranking--serv .nm small{color:var(--mudo);font-size:11.5px;white-space:nowrap}
+.ranking--serv .vl small{margin-left:3px}
+.rk.on{background:var(--p50);border-radius:var(--r-m)}
+
+/* ---------- tags da OS na lista ---------- */
+.tags-os{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}
+.tags-os span{font-size:10.5px;font-weight:700;border-radius:6px;padding:1px 7px;white-space:nowrap}
+.t-serv{background:var(--v100);color:var(--canavial)}
+.t-eq{background:#EEF1F4;color:#4A5B66}
+
+/* ---------- detalhe da OS: diagnóstico + roteiro ---------- */
+.osr__corpo{display:flex;flex-direction:column;gap:var(--e3)}
+.osr__diag{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--e3)}
+.roteiro{display:grid;grid-template-columns:1.1fr 1fr 1.2fr;gap:var(--e3)}
+.rot{border-radius:var(--r-m);padding:var(--e3) var(--e4);border:1px solid var(--linha)}
+.rot h4{margin:0 0 var(--e2);font-size:var(--f-xs);color:var(--ink);font-weight:800;display:flex;gap:8px;align-items:flex-start;line-height:1.35}
+.rot h4 i{margin-top:2px;color:var(--folha)}
+.rot ol,.rot ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;font-size:var(--f-sm);color:var(--ink);line-height:1.4}
+.rot ol li::marker{color:var(--palha);font-weight:800}
+.rot ul li::marker{color:var(--broto)}
+.rot p{margin:0;font-size:var(--f-sm);color:var(--mudo)}
+.rot--op{background:var(--p50);border-color:#EAD9B4}
+.rot--mec{background:#F3F6F1}
+.rot--met{background:var(--papel);border-color:var(--broto);display:flex;flex-direction:column;gap:var(--e2)}
+.modelo{display:block;font-family:inherit;font-weight:700;font-size:var(--f-sm);letter-spacing:.01em;color:var(--canavial);background:var(--v50);border:1px dashed var(--broto);border-radius:10px;padding:var(--e3);line-height:1.5}
+.exemplo{font-size:var(--f-sm)!important;color:var(--ink)!important;line-height:1.45}
+.exemplo span{display:block;font-size:11px;font-weight:700;color:var(--mudo);margin-bottom:2px}
+.btn--mini{height:30px;padding:0 10px;font-size:12px;align-self:flex-start}
+@media(max-width:1100px){.osr__diag{grid-template-columns:repeat(2,minmax(0,1fr))}.roteiro{grid-template-columns:1fr}}
+@media(max-width:600px){.osr__diag{grid-template-columns:1fr}}
+.incoer{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+@media(max-width:860px){.incoer{grid-template-columns:1fr}}
+.mais{margin-top:var(--e3);align-self:flex-start;font-weight:700;color:var(--canavial)}
+.exemplo--os{background:var(--p50);border-radius:10px;padding:var(--e2) var(--e3);font-weight:700}
 </style>
 </head>
 <body>
@@ -435,7 +488,7 @@ button,input,select{font:inherit;color:var(--ink)}
       <span class="base" id="chipBase"><span class="ponto"></span><span id="baseTxt">Carregando</span></span>
       <label class="btn btn--forte" for="arq"><i class="fa-solid fa-arrow-up-from-bracket"></i><span>Subir Excel</span></label>
       <input type="file" id="arq" accept=".xlsx,.xls,.xlsm,.csv" multiple hidden>
-      <button class="btn" id="btPublicar" type="button"><i class="fa-brands fa-github"></i><span>Publicar</span></button>
+      <button class="btn btn--icone btn--gh" id="btPublicar" type="button" title="Publicar no GitHub" aria-label="Publicar no GitHub"><i class="fa-brands fa-github"></i></button>
       <button class="btn btn--icone" id="btExportar" type="button" title="Baixar Excel do que está filtrado" aria-label="Baixar Excel do que está filtrado"><i class="fa-solid fa-download"></i></button>
     </div>
   </div>
@@ -555,7 +608,7 @@ button,input,select{font:inherit;color:var(--ink)}
     <div class="classes" id="abClasse" role="group" aria-label="Classificação">
       <button type="button" data-c="Boa" class="cl cl--boa">Boa</button><button type="button" data-c="Regular" class="cl cl--reg">Regular</button><button type="button" data-c="Insuficiente" class="cl cl--ins">Insuficiente</button>
     </div>
-    <label class="busca"><i class="fa-solid fa-magnifying-glass"></i><input id="abBusca" type="search" placeholder="Buscar OS, frota ou texto"></label>
+    <label class="busca"><i class="fa-solid fa-magnifying-glass"></i><input id="abBusca" type="search" placeholder="Buscar OS, frota, serviço ou texto"></label>
   </div>
   <div class="aplicados" id="abAplicados"></div>
 </div>
@@ -594,16 +647,20 @@ button,input,select{font:inherit;color:var(--ink)}
     </section>
 
     <section class="card c6 entra">
+      <header class="card__cab"><div><h2>Nota por tipo de serviço</h2><p>Onde a descrição costuma falhar. Clique para ver só aquele serviço.</p></div></header>
+      <div class="ranking ranking--serv" id="abServ"></div>
+    </section>
+    <section class="card c6 entra">
       <header class="card__cab"><div><h2>O que mais falta na descrição</h2><p>Informação que o mecânico precisaria e não estava escrita.</p></div></header>
       <div class="ranking" id="abFalta"></div>
     </section>
-    <section class="card c6 entra">
+    <section class="card c12 entra">
       <header class="card__cab"><div><h2>Incoerências encontradas</h2><p>Categoria, equipe ou texto que não batem. Clique para filtrar.</p></div></header>
       <div class="incoer" id="abIncoer"></div>
     </section>
 
     <section class="card c12 entra" id="abRegistros">
-      <header class="card__cab"><div><h2>Ordens avaliadas <span class="cont" id="abN"></span></h2><p>Da pior para a melhor nota. Clique numa linha para ver a leitura do mecânico e as perguntas ao operador.</p></div>
+      <header class="card__cab"><div><h2>Ordens avaliadas <span class="cont" id="abN"></span></h2><p>Da pior para a melhor nota. Abra uma OS para ver o roteiro de perguntas e o método de escrita.</p></div>
         <div class="paginas"><button type="button" class="btn btn--icone" id="abAnt" aria-label="Página anterior"><i class="fa-solid fa-chevron-left"></i></button><span id="abPg"></span><button type="button" class="btn btn--icone" id="abProx" aria-label="Próxima página"><i class="fa-solid fa-chevron-right"></i></button></div></header>
       <div class="lista-os" id="abLista"></div>
     </section>
@@ -857,7 +914,7 @@ let PACOTE = null;
 async function carregarBase() {
   let j = null;
   try { const r = await fetch('dados.json?t=' + Date.now(), { cache: 'no-store' }); if (r.ok) j = await r.json(); } catch (e) {}
-  if (!j) { aviso('Ainda não há dados publicados. Clique em <b>Subir Excel<\/b> e escolha o arquivo exportado do TrackOS.'); render(); return; }
+  if (!j) { aviso('Ainda não há dados publicados. Clique em <b>Subir Excel<\/b> e escolha o arquivo exportado do TrackOS.', true); render(); return; }
   if (j.enc) {
     PACOTE = j;
     const s = ls.get(LS.senha);
@@ -870,7 +927,7 @@ function aplicarBase(obj) {
   ASSERT = new Map(); (obj.assert || []).forEach((a) => ASSERT.set(String(a.os), a));
   ABERTAS = new Map((obj.abertas || []).map((x) => [String(x.os), x])); ABERTAS_EM = obj.abertasEm ? new Date(obj.abertasEm) : null;
   ATUALIZADO = obj.atualizado ? new Date(obj.atualizado) : null;
-  render(); renderAbe();
+  reavaliar(); render(); renderAbe();
 }
 $('#fSenha').addEventListener('submit', async (e) => {
   e.preventDefault();
@@ -895,47 +952,68 @@ async function receber(files) {
       msgs.push(`✓ ${f.name}: ${L.length} OS lidas, ${novas} novas.`);
     } catch (e) { msgs.push(`⚠ ${f.name}: ${e.message}`); }
   }
-  aviso(msgs.join('<br>') + (PENDENTE ? '<br>O painel já foi atualizado aqui. Clique em <b>Publicar<\/b> para a equipe ver.' : ''), !msgs.some((m) => m.startsWith('⚠')));
+  aviso(msgs.join('<br>') + (PENDENTE ? '<br>Clique no ícone do GitHub para publicar para a equipe.' : ''), !msgs.some((m) => m.startsWith('⚠')));
+  $('#btPublicar').classList.toggle('pendente', PENDENTE);
   render(); renderAbe();
 }
 $('#arq').addEventListener('change', (e) => { receber([...e.target.files]); e.target.value = ''; });
 document.addEventListener('dragover', (e) => e.preventDefault());
 document.addEventListener('drop', (e) => { e.preventDefault(); if (e.dataTransfer.files.length) receber([...e.dataTransfer.files]); });
 
-function aviso(html, ok) { const a = $('#aviso'); a.innerHTML = html; a.hidden = !html; a.classList.toggle('ok', !!ok); }
+let tAviso;
+function aviso(html, ok) {
+  const a = $('#aviso'); clearTimeout(tAviso);
+  if (!html) { a.classList.remove('mostra'); return; }
+  a.innerHTML = `<span>${html}<\/span><button type="button" aria-label="Fechar"><i class="fa-solid fa-xmark"><\/i><\/button>`; a.hidden = false;
+  a.classList.toggle('ok', !!ok); requestAnimationFrame(() => a.classList.add('mostra'));
+  a.querySelector('button').onclick = () => a.classList.remove('mostra');
+  if (ok) tAviso = setTimeout(() => a.classList.remove('mostra'), 7000);
+}
 
-/* ---------- publicar no GitHub ---------- */
-$('#btPublicar').addEventListener('click', () => {
+/* ---------- publicar no GitHub (1 clique) ---------- */
+const btPub = $('#btPublicar');
+function abrirConfigPub(erro) {
   const cfg = JSON.parse(ls.get(LS.gh) || '{}');
   ['owner', 'repo', 'branch', 'token'].forEach((k) => { if (cfg[k]) $('#g' + k[0].toUpperCase() + k.slice(1)).value = cfg[k]; });
   $('#gSenha').value = ls.get(LS.senha) || '';
-  $('#ePub').textContent = ''; $('#mPub').hidden = false;
+  $('#ePub').textContent = erro || ''; $('#mPub').hidden = false;
+}
+async function publicar(cfg, senha) {
+  if (!DADOS.size && !ASSERT.size) throw new Error('Não há dados para publicar.');
+  const agora = new Date();
+  const linhas = [...DADOS.values()].map((o) => o.raw);
+  const pkg = await cifrar({ v: 1, atualizado: agora.toISOString(), linhas, assert: [...ASSERT.values()].map(({ _p, _f, _o, ...a }) => a), abertas: [...ABERTAS.values()], abertasEm: ABERTAS_EM && ABERTAS_EM.toISOString() }, senha);
+  const api = `https://api.github.com/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}/contents/dados.json`;
+  const H = { Authorization: 'Bearer ' + cfg.token, Accept: 'application/vnd.github+json' };
+  let sha;
+  const r0 = await fetch(api + '?ref=' + encodeURIComponent(cfg.branch), { headers: H });
+  if (r0.ok) sha = (await r0.json()).sha; else if (r0.status !== 404) throw new Error('GitHub respondeu ' + r0.status + ' ao ler o arquivo (confira token e repositório).');
+  const body = { message: `Controle de OS: ${linhas.length} canceladas, ${ASSERT.size} avaliadas (${fmtD(agora)})`, content: b64(new TextEncoder().encode(JSON.stringify(pkg))), branch: cfg.branch };
+  if (sha) body.sha = sha;
+  const r1 = await fetch(api, { method: 'PUT', headers: { ...H, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  if (!r1.ok) throw new Error('GitHub respondeu ' + r1.status + ' ao gravar. ' + ((await r1.json().catch(() => ({}))).message || ''));
+  PENDENTE = false; ATUALIZADO = agora;
+}
+async function publicarAgora(cfg, senha) {
+  btPub.disabled = true; btPub.classList.remove('pendente', 'feito'); btPub.classList.add('enviando');
+  btPub.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"><\/i>';
+  try { await publicar(cfg, senha); btPub.classList.add('feito'); btPub.innerHTML = '<i class="fa-solid fa-check"><\/i>'; btPub.title = 'Publicado ' + fmtD(new Date()); render(); renderAbe(); return true; }
+  catch (err) { btPub.innerHTML = '<i class="fa-brands fa-github"><\/i>'; abrirConfigPub(err.message); return false; }
+  finally { btPub.disabled = false; btPub.classList.remove('enviando'); setTimeout(() => { btPub.classList.remove('feito'); btPub.innerHTML = '<i class="fa-brands fa-github"><\/i>'; btPub.classList.toggle('pendente', PENDENTE); }, 2500); }
+}
+btPub.addEventListener('click', (e) => {
+  const cfg = JSON.parse(ls.get(LS.gh) || '{}'), senha = ls.get(LS.senha);
+  if (e.altKey || e.shiftKey || !cfg.token || !cfg.owner || !cfg.repo || !senha) { abrirConfigPub(); return; }
+  publicarAgora(cfg, senha);
 });
+btPub.addEventListener('contextmenu', (e) => { e.preventDefault(); abrirConfigPub(); });
 $('#cPub').addEventListener('click', () => { $('#mPub').hidden = true; });
 $('#fPub').addEventListener('submit', async (e) => {
   e.preventDefault();
   const cfg = { owner: $('#gOwner').value.trim(), repo: $('#gRepo').value.trim(), branch: $('#gBranch').value.trim(), token: $('#gToken').value.trim() };
   const senha = $('#gSenha').value;
-  if (!DADOS.size && !ASSERT.size) { $('#ePub').textContent = 'Não há dados para publicar.'; return; }
   ls.set(LS.gh, JSON.stringify(cfg)); ls.set(LS.senha, senha);
-  const bt = e.submitter; bt.disabled = true; bt.textContent = 'Publicando…';
-  try {
-    const agora = new Date();
-    const linhas = [...DADOS.values()].map((o) => o.raw);
-    const pkg = await cifrar({ v: 1, atualizado: agora.toISOString(), linhas, assert: [...ASSERT.values()].map(({ _p, _f, ...a }) => a), abertas: [...ABERTAS.values()], abertasEm: ABERTAS_EM && ABERTAS_EM.toISOString() }, senha);
-    const api = `https://api.github.com/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}/contents/dados.json`;
-    const H = { Authorization: 'Bearer ' + cfg.token, Accept: 'application/vnd.github+json' };
-    let sha;
-    const r0 = await fetch(api + '?ref=' + encodeURIComponent(cfg.branch), { headers: H });
-    if (r0.ok) sha = (await r0.json()).sha; else if (r0.status !== 404) throw new Error('GitHub respondeu ' + r0.status + ' ao ler o arquivo (confira token e repositório).');
-    const body = { message: `Controle de OS: ${linhas.length} canceladas, ${ASSERT.size} avaliadas (${fmtD(agora)})`, content: btoa(JSON.stringify(pkg)), branch: cfg.branch };
-    if (sha) body.sha = sha;
-    const r1 = await fetch(api, { method: 'PUT', headers: { ...H, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
-    if (!r1.ok) throw new Error('GitHub respondeu ' + r1.status + ' ao gravar. ' + ((await r1.json().catch(() => ({}))).message || ''));
-    PENDENTE = false; ATUALIZADO = agora; $('#mPub').hidden = true;
-    aviso(`✓ Publicado: ${linhas.length} OS canceladas e ${ASSERT.size} OS avaliadas. O GitHub Pages leva cerca de 1 minuto para mostrar a versão nova.`, true); render(); renderAbe();
-  } catch (err) { $('#ePub').textContent = err.message; }
-  bt.disabled = false; bt.textContent = 'Publicar';
+  $('#mPub').hidden = true; publicarAgora(cfg, senha);
 });
 
 /* ---------- exportar Excel padronizado ---------- */
@@ -1353,84 +1431,399 @@ function aplicarProgresso(L) {
 }
 
 
-/* ---------- avaliação automática (CSV "OS_Em_Progresso" do Tampermonkey) ----------
-   Calibrada nas 85 OS avaliadas manualmente em 10/12/2026. Avaliação manual, quando existir, prevalece. */
+
+/* =====================================================================
+   BASE DE CONHECIMENTO — como um mecânico lê a OS
+   Montada a partir das OS do TrackOS (corretivas, condicionais e falha operacional/acidente).
+   O local NÃO é pedido: vem das tags da OS (Frente, PPT, Pulverização, Fertirrigação, Borracharia).
+   ===================================================================== */
 const SA = (s) => norm(s).toUpperCase();
-const AV_COMP = [['Pneu', /PNEU|ESTEPE/, 1], ['Mola/suspensão', /MOLA|JUMELO|BALANCA|FEIXE|SUSPENS/, 1], ['Freio', /FREIO|LONA|PASTILHA|TAMBOR|CUICA/, 1], ['Farol/lanterna/seta', /FAROL|LANTERNA|SETA|LAMPADA|ILUMINAC/, 1],
-  ['Vidro', /VIDRO|PARA-?BRISA/, 1], ['Palheta', /PALHETA/], ['Mangueira', /MANGUEIRA/], ['Ar condicionado', /AR.CONDICIONADO|NAO GELA/], ['Bateria/partida', /BATERIA|PARTIDA|MOTOR DE ARRANQUE|BENDIX/],
-  ['Alternador', /ALTERNADOR/], ['Arrefecimento', /ARREFECIMENTO|RADIADOR|TEMPERATURA/], ['Cardan/cruzeta', /CARDA[NM]|CRUZETA|HOMOCINETICA/], ['Cabo', /\bCABO/], ['Correia/corrente', /CORREIA|CORRENTE/],
-  ['Elétrica', /CHICOTE|FUSIVEL|CURTO|PARTE ELETRICA/], ['Hidráulico', /HIDRAULIC|PISTAO|CILINDRO|LEVANTA|SAPATA|CAIXOTE|CAIXA NAO/], ['Engate/quinta roda', /5.? RODA|QUINTA RODA|GAVIAO|GANCHO|ENGATE|ANELAO|TIRANTE/],
-  ['Vazamento de ar/gás', /VAZAMENTO DE AR|VAZAMENTO DE GAS|VAZAMENTO O GAS|VALVULA P\.?U/], ['Combustível/óleo', /DIESEL|OLEO|BICO|ARLA/],
-  ['Estrutura/solda', /GRADE|SOLDA|PARA LAMA|PARA-CHOQUE|SUPORTE|ESCADA|DEGRAU|BANCO|TAMPA|TRAVA|VEDAC|BATENTE|GUIA|SECAO|COXIM|CUBO|FACAO|CABECOTE|FILTRO|RESERVATORIO|REGISTRO|TERMINAL|EIXO|PINO|ESTEIRA/],
-  ['Chave/imobilizador', /CHIP|CHAVE/], ['Motor/potência', /PERCA DE (FORCA|POTENCIA)|PERDA DE|NAO ACELERA|ACELERA/]];
-const AV_GEN = /^(VERIFICAR|AVALIAR) (PARTE )?ELETRIC|PERCA DE (FORCA|POTENCIA)|^NAO ACELERA|^SEM PARTIDA|^VERIFICAR BOMBA|^AVALIAR (BATERIA|AR)|TEMPERATURA ELEVADA|^ROTOGRAMA$/;
-const AV_SINT = /FURAD|ESTOUR|VAZ|QUEBR|SOLT|TRAV|NAO (FUNCIONA|LEVANTA|ACELERA|GELA|ENGATA|SOLTA|LIGA)|SEM (PARTIDA|ILUMINAC)|DESGAST|RASG|QUEIM|BAIXO|AQUEC|DANIFIC|ESCORR|BAMBA|DESALINH|REBENT|CAIU|PERDEU|PERCA|PERDA|DESCARREG|DESLIGANDO|ELEVADA|CURTO|PEGANDO|JUNTANDO|ESTRAG|TRINC|EMPEN/;
+const LADO_RX = /L\s*[\/.]\s*[ED]\b|LADO (DIREITO|ESQUERDO)|\bL[ED]\b|ESQUERD|DIREIT|AMBOS OS LADOS|\bOS DOIS LADOS|\bOS 2\b|\bPAR\b/;
+const EIXO_RX = /\d\s*[°ºO]?\s*(E\s*\d\s*[°ºO]?\s*)?EIXO|EIXO (DIANTEIRO|TRASEIRO)|(PRIMEIRO|SEGUNDO|TERCEIRO|QUARTO|QUINTO|ULTIMO) EIXO|DIANTEIR|TRASEIR|ULTIMO EIXO/;
+const ESPEC_RX = /\d+\s*\/\s*\d+|\d+\s*(MM|POL|"|CM|AMP|AH|V\b|L\b|LITROS)|\b\d+\s+(SUPORTES|BALANCAS|MOLAS|PNEUS|CORREIAS|UNIDADES|UN\b|TALISCAS|FACAS|FACOES|ELOS|MANCAIS|LAMPADAS)|\bDUAS\b|\bDOIS\b|\bTRES\b|COMPRA (URGENTE|EMERGENCIAL|NORMAL)|AGUARDANDO (PECA|MATERIAL)|CODIGO|\bREF\b|JOGO/;
+
+/* ---------- tipo de equipamento (pelo nº da frota, modelo e tags) ---------- */
+function classeDe(at, tags) {
+  const u = SA(at), cod = (String(at).match(/^\s*(\d{5})/) || [])[1] || '', tg = SA(tags);
+  if (/^20/.test(cod) || /\bCH ?[59]\d0|A[89]\d{3}|COLHEDORA/.test(u)) return 'colhedora';
+  if (/PA 9\d\dK|MOTONIVEL|MOTO 1\d0|RETRO|ESCAVAD|PA CARREG/.test(u)) return 'amarela';
+  if (/UNIPORT|AUTOPROPEL/.test(u)) return 'autopropelido';
+  if (/^10/.test(cod) || /PUMA|FARMALL|\bJD \d|MAGNUM|NH T\d|VALTRA|\bMF \d|TRATOR/.test(u)) return /PPT/.test(tg) ? 'trator de preparo' : /FRENTE/.test(tg) ? 'trator transbordo' : 'trator';
+  if (/PRANCHA|SRBT|CARREGA TUDO|RMV/.test(u)) return /^30/.test(cod) ? 'caminhão prancha' : 'prancha';
+  if (/^30/.test(cod)) return /GRN|GRUNNER|TRANSB|TRSB/.test(u) ? 'caminhão transbordo' : /COMBOIO|TANQUE/.test(u) ? 'caminhão comboio' : 'caminhão';
+  if (/RBQ|SRBQ|REBOQUE|RODOTREM|SRCP|RSCPI|DLY|DOLLY|SRF|RCI/.test(u)) return 'reboque canavieiro';
+  if (/TRANSBORDO|VTX|TRSB/.test(u)) return 'carreta transbordo';
+  if (/TANQUE|PULV|HERBIPLUS|DISTR|ADUBO|VINHA/.test(u)) return 'implemento de aplicação';
+  if (/^50/.test(cod) || /GRADE|HIDRO HOLL|CULTIVADOR|SUBSOLADOR|ROCADEIRA|ALEIRADOR|SULCADOR|ARADO|PLANTADORA/.test(u)) return 'implemento de preparo';
+  if (/^[47]0/.test(cod)) return 'veículo leve';
+  return 'equipamento';
+}
+const POS = {
+  'caminhão': ['Qual eixo: 1º (dianteiro), 2º, 3º ou 4º (tração)? Lado LD ou LE?', '3º EIXO (TRAÇÃO) LD'],
+  'caminhão transbordo': ['Qual eixo: 1º (dianteiro), 2º, 3º ou 4º (tração)? Lado LD ou LE?', '3º EIXO (TRAÇÃO) LD'],
+  'caminhão prancha': ['Qual eixo: 1º (dianteiro), 2º, 3º ou 4º (tração)? Lado LD ou LE?', '3º EIXO LD'],
+  'caminhão comboio': ['Qual eixo: 1º (dianteiro), 2º ou 3º? Lado LD ou LE?', '2º EIXO LE'],
+  'reboque canavieiro': ['Qual carreta do conjunto (1ª, 2ª ou dolly) e qual eixo (1º ao último)? Lado LD ou LE?', '2ª CARRETA, 3º EIXO LE'],
+  'prancha': ['Qual eixo da prancha (1º ao último)? Lado LD ou LE?', '2º EIXO LE'],
+  'carreta transbordo': ['Qual rodado (dianteiro ou traseiro) e lado LD ou LE?', 'RODADO TRASEIRO LE'],
+  'trator': ['Rodado dianteiro ou traseiro? Lado LD ou LE?', 'TRASEIRO LD'],
+  'trator transbordo': ['Rodado dianteiro ou traseiro? Lado LD ou LE?', 'TRASEIRO LD'],
+  'trator de preparo': ['Rodado dianteiro ou traseiro? Lado LD ou LE?', 'TRASEIRO LD'],
+  'colhedora': ['Lado LD ou LE (olhando do banco do operador)? Parte dianteira ou traseira?', 'LD'],
+  'implemento de preparo': ['Qual seção/linha (dianteira, traseira, 1ª, 2ª) e de qual lado (LD/LE)?', 'SEÇÃO TRASEIRA LD'],
+  'implemento de aplicação': ['Qual barra/seção e de qual lado (LD/LE)?', 'BARRA LD, SEÇÃO 2'],
+};
+const posDe = (cl) => POS[cl] || ['De qual lado (LD/LE) e em qual parte do equipamento?', 'LD'];
+const DUPLO = /caminhão|reboque|prancha/;
+
+/* item de informação: [categoria, rótulo do que falta, regex de presença, pergunta ao operador] */
+const I = (cat, lbl, rx, q) => ({ cat, lbl, rx, q });
+const iLado = (q) => I('pos', 'lado (LD/LE)', LADO_RX, q || 'De qual lado: LD ou LE?');
+const iEixo = (cl) => I('pos', 'qual eixo/rodado', EIXO_RX, posDe(cl)[0]);
+
+const SERVICOS = [
+  { id: 'externo', nome: 'Serviço externo / regularização', eq: '', rx: /^NF|\bNF[- .:]|NFS |MANUTENCAO EXTERNA|REGULARIZA|^ORCAMENTO|ORCAMENTO \d|DEVOLUCAO|RETORNO DE LOCACAO/,
+    info: () => [I('comp', 'fornecedor e NF', /NF|NOTA|FORNECEDOR|ORCAMENTO|\(\w+\)/, 'Qual fornecedor e número da NF/orçamento?'), I('med', 'serviço executado', /TROCA|REVISAO|SERVICO|REFERENTE|RETIFIC|SOLDA|CALDEIRARIA|CONSERTO|REFORMA/, 'Qual serviço foi executado ou será executado pelo fornecedor?')],
+    mec: () => ['OS administrativa: conferir NF, fornecedor, frota e se o serviço foi recebido/validado pela oficina.'],
+    met: 'SERVIÇO EXTERNO: [FORNECEDOR] – NF [Nº] – FROTA [Nº] – [SERVIÇO EXECUTADO]', ex: () => 'SERVIÇO EXTERNO: TORNEADORA BARBARESCO – NF 145.517 – FROTA 50299 – CALDEIRARIA NO "H" E TROCA DA ROLDANA' },
+  { id: 'chave', nome: 'Chave / imobilizador', eq: 'ELE', rx: /CHIP|CHAVE (CODIF|NAO|QUEBR|PERD)|PERDEU (A )?CHAVE|IMOBILIZ|CODIFICA/,
+    info: () => [I('sint', 'o que houve com a chave', /PERD|QUEBR|NAO RECONHE|PISCA|SEM CHIP/, 'A chave foi perdida, quebrou ou o painel não reconhece a chave (luz do imobilizador pisca)?'),
+      I('comp', 'se existe chave reserva', /RESERVA|COPIA/, 'Existe chave reserva desse equipamento? Onde está?')],
+    mec: () => ['Codificação de chave é serviço da Elétrica ou da concessionária: a OS deve ir para a equipe ELE.', 'Confirmar o modelo do equipamento para pedir a chave com chip correta.'],
+    met: 'CHAVE [PERDIDA / QUEBRADA / SEM CHIP] – [TEM / NÃO TEM] CHAVE RESERVA – NECESSÁRIO CODIFICAR', ex: () => 'CHAVE PERDEU O CHIP – NÃO TEM RESERVA – NECESSÁRIO CODIFICAR NOVA CHAVE' },
+  { id: 'quinta', nome: 'Quinta roda / engate', eq: 'MEC', rx: /5.? ?RODA|QUINTA RODA|GAVIAO|PINO.?REI|ENGATE (DA|DO) CARRETA|ANELAO|GANCHO DE APOIO|CAMBAO|MANDIBULA/,
+    info: () => [I('comp', 'qual peça do engate', /GAVIAO|MOLA|TIRANTE|MANDIBULA|ALAVANCA|PINO|ANELAO|GANCHO|SAPATA|CORRENTE|TRAVA/, 'Qual peça: gavião/mandíbula, mola, tirante, alavanca de destrave, pino-rei, gancho ou anelão?'),
+      I('sint', 'o que acontece no engate', /TRAV|NAO (TRAVA|SOLTA|DESENGATA|ENGATA|FECHA)|FOLGA|QUEBR|SOLT|GAST|TRINC/, 'Não trava, não solta, está com folga, quebrou ou trincou?'),
+      I('pos', 'se é no cavalo ou na carreta', /CAVALO|CARRETA|PINO.?REI|5.? ?RODA|QUINTA|DOLLY|1.? CARRETA|2.? CARRETA/, 'É no cavalo (quinta roda) ou na carreta (pino-rei, cambão, dolly)?')],
+    mec: () => ['A carreta está engatada agora? Dá para desengatar com segurança para o serviço?', 'Precisa de peça (mola, tirante, gavião) ou é regulagem e lubrificação da quinta roda?'],
+    met: 'QUINTA RODA: [PEÇA] [QUEBRADA / TRAVADA / COM FOLGA] – [NÃO TRAVA / NÃO SOLTA] – [CAVALO / CARRETA]', ex: () => 'QUINTA RODA: MOLA DO GAVIÃO QUEBRADA – NÃO TRAVA O PINO-REI – CAVALO' },
+  { id: 'engate3p', nome: 'Engate (3º ponto, barra de tração, cabeçalho)', eq: 'MEC', rx: /TERCEIRO PONTO|3.? ?PONTO|TRES PONTOS|BARRA DE TRACAO|CABECALHO|TRIPE (DE )?APOIO|BRACO DO LEVANTE|ESTICADOR/,
+    info: () => [I('comp', 'qual peça do engate', /TERCEIRO PONTO|3.? ?PONTO|BARRA|CABECALHO|BRACO|PINO|TRIPE|ESTICADOR|OLHAL|TRAVA|BUCHA/, 'Qual peça: 3º ponto, braço inferior do levante, barra de tração, cabeçalho, pino ou tripé de apoio?'),
+      I('sint', 'o que houve', /GAST|QUEBR|EMPEN|TORT|FOLGA|SOLT|TRINC|SOLDA|DESGAST|PERD/, 'Está gasto/com folga, quebrou, empenou, trincou ou perdeu o pino?'), iLado()],
+    mec: () => ['Folga no 3º ponto/barra de tração faz o implemento trabalhar desalinhado: conferir pinos e buchas juntos.', 'Cabeçalho trincado precisa de solda com reforço: avaliar se o implemento pode operar.'],
+    met: 'ENGATE: [3º PONTO / BARRA DE TRAÇÃO / CABEÇALHO] [GASTO / QUEBRADO / EMPENADO] – [LD/LE] – [PINO / BUCHA]', ex: () => 'ENGATE: 3º PONTO GASTO – FOLGA NO PINO E NA BUCHA – IMPLEMENTO TRABALHANDO DESALINHADO' },
+  { id: 'ar', nome: 'Sistema de ar (freio pneumático)', eq: 'MEC', rx: /VAZAMENTO (DE |O )?(AR|GAS)|VAZANDO (AR|GAS)|VALVULA P\.?U|\bAPU\b|SECADOR|COMPRESSOR DE AR|PRESSAO (DE AR|NAO SOBE)|BOMBA DE AR|NAO ENCHE|SEM AR\b|CHIANDO|TRAVANDO (AS )?RODAS|ENGATES? DE AR/,
+    info: () => [I('comp', 'se é ar do freio ou gás do ar-condicionado', /\bAR\b|PNEUMAT|FREIO|TRAV|P\.?U|APU|CUICA|VALVULA/, 'É vazamento de AR do sistema de freio (chiado, pressão cai, roda trava) ou de GÁS do ar-condicionado (cabine não gela)?'),
+      I('comp', 'onde o ar escapa', /VALVULA|P\.?U|APU|CUICA|MANGUEIRA|CONEXAO|RESERVATORIO|COMPRESSOR|SECADOR|PEDAL|RELE|TUBO|CANO|ENGATE|BOLSA/, 'Onde se ouve o ar escapando: válvula (PU/APU, relé, pedal), cuíca, mangueira/conexão, reservatório, bolsa de ar ou engate da carreta?'),
+      I('painel', 'pressão no manômetro', /\d+ ?(BAR|PSI|LB)|MANOMETRO|PRESSAO|NAO SOBE|DEMORA/, 'Quanto o manômetro do painel marca? A pressão não sobe, demora para encher ou cai com o motor desligado?'),
+      I('quando', 'quando vaza', /SEMPRE|AO FREAR|FREIO DE MAO|CONTINUO|O TEMPO TODO|PARADO|TRAVANDO/, 'Vaza o tempo todo ou só ao frear / soltar o freio de mão? As rodas estão travando?')],
+    mec: () => ['Com motor desligado e freio solto: quanto a pressão cai em 1 minuto? (teste de estanqueidade)', 'Purgar o reservatório: se sai água ou óleo, o problema pode estar no secador/APU ou no compressor.', 'Qual válvula levar (PU/APU, relé, pedal, cuíca) e o código dela?'],
+    met: 'VAZAMENTO DE AR NA [VÁLVULA PU/APU / CUÍCA / MANGUEIRA] [POSIÇÃO] – PRESSÃO [X BAR / NÃO SOBE] – [VAZA SEMPRE / AO FREAR] – [RODAS TRAVANDO?]', ex: () => 'VAZAMENTO DE AR NA VÁLVULA APU – PRESSÃO NÃO PASSA DE 6 BAR – VAZA O TEMPO TODO – RODAS TRAVANDO' },
+  { id: 'freio', nome: 'Freio', eq: 'MEC', rx: /FREIO|LONA|PASTILHA|TAMBOR(?! DE (IGNICAO|GRAXA))|CUICA|CAMARA DE FREIO|CATRACA|SPRING|\bABS\b/,
+    info: (cl) => [I('sint', 'o que acontece no freio', /NAO FREIA|TRAV|VAZ|GAST|DESGAST|BARULHO|AQUEC|ESQUENT|NAO SOLTA|PRESO|AGARR|FRACO/, 'O que acontece: não freia, roda travando/agarrando, cuíca vazando ar, lona gasta, barulho ou roda esquentando?'),
+      I('comp', 'qual peça do freio', /LONA|PASTILHA|TAMBOR|CUICA|CATRACA|AJUSTADOR|CAMARA|SAPATA|SPRING|VALVULA|FREIOS/, 'Qual peça: lona, tambor, cuíca (câmara de freio), catraca/ajustador ou válvula?'), iEixo(cl), iLado(),
+      I('quando', 'freio de serviço ou estacionamento', /ESTACIONAMENTO|SERVICO|FREIO DE MAO|PEDAL/, 'É o freio de serviço (pedal) ou o de estacionamento (freio de mão)?')],
+    mec: () => ['A roda esquenta muito? Medir a temperatura do cubo e conferir a regulagem da catraca.', 'Com o freio aplicado e solto, há vazamento de ar na cuíca?', 'Quantos jogos de lona e quais eixos? (lona e tambor por eixo)'],
+    met: 'FREIO: [PEÇA] [SINTOMA] – [EIXO] [LD/LE] – FREIO DE [SERVIÇO / ESTACIONAMENTO]', ex: (cl) => `FREIO: CUÍCA VAZANDO AR – ${posDe(cl)[1]} – FREIO DE ESTACIONAMENTO NÃO SOLTA` },
+  { id: 'pneu', nome: 'Pneu', eq: 'BRC', rx: /PNEU|ESTEPE|CAMARA DE AR|ALINHAMENTO|BALANCEAMENTO|BORRACHARIA|RODA (FURAD|TRAV|AMASS)|ARO /,
+    info: (cl, u) => { const L = [I('sint', 'o que houve com o pneu', /FURAD|CORTAD|CORTOU|ESTOUR|RASG|BOLHA|MURCH|VAZIO|DESGAST|SOLTAND|CARECA|AMASS/, 'O pneu furou, cortou, estourou, está com bolha ou só murcho?'), iEixo(cl), iLado()];
+      if (DUPLO.test(cl) && !/DIANTEIR|1.?\s*EIXO/.test(u)) L.push(I('pos', 'interno ou externo', /INTERN|EXTERN/, 'É o pneu interno ou externo do rodado duplo?'));
+      return L; },
+    mec: () => ['Borracheiro: qual medida do pneu (ex.: 295/80 R22.5)? Levar pneu montado ou só conserto?', 'O aro (roda) foi danificado? Precisa de câmara?', 'Dá para rodar até a borracharia ou precisa de socorro no local?'],
+    met: 'PNEU [FURADO / CORTADO / ESTOURADO / COM BOLHA] – [EIXO] [LD/LE] – [INTERNO/EXTERNO]', ex: (cl) => `PNEU FURADO – ${posDe(cl)[1]}${DUPLO.test(cl) ? ' – EXTERNO' : ''}` },
+  { id: 'cubo', nome: 'Cubo e rolamento de roda', eq: 'MEC', so: /^(?!colhedora)/, rx: /\bCUBOS?\b|ROLAMENTO (DA |DE |DO )?(RODA|D[OU]L+[EY]R)|\bRALA\b|RODA (L.?[ED] )?(BAMBA|SOLTA|DESALINH|TRAVAD)|PARAFUSOS? DA RODA|PORCA DA (RODA|PONTA)|PONTA DE EIXO|RETENTOR DO CUBO|PRISIONEIRO/,
+    info: (cl) => [I('sint', 'o que acontece na roda', /FOLGA|BAMBA|ESTOUR|QUEBR|BARULHO|RONC|AQUEC|ESQUENT|VAZ|GRAXA|SOLT|TRAV|DESALINH|TRINC|PERD|FALTA/, 'O que acontece na roda: folga (bamba), barulho/ronco, esquentando, vazando graxa/óleo, rolamento estourou ou a roda travou?'),
+      iEixo(cl), iLado(),
+      I('comp', 'qual peça do cubo', /ROLAMENTO|CUBO|RETENTOR|PORCA|PARAFUSO|RALA|PONTA DE EIXO|INTERNO|EXTERNO|PRISIONEIRO/, 'Já dá para ver se é rolamento, retentor, porca/ponta de eixo ou parafusos da roda?')],
+    mec: () => ['Roda com folga ou esquentando não deve rodar carregada: risco de a roda sair.', 'Levar rolamentos interno e externo, retentor, porca e graxa do cubo daquele eixo.'],
+    met: 'CUBO DE RODA: [FOLGA / ROLAMENTO ESTOURADO / VAZANDO / FALTA PARAFUSO] – [EIXO] [LD/LE] – [RODA ESQUENTANDO?]', ex: (cl) => `CUBO DE RODA: ROLAMENTO ESTOURADO – ${posDe(cl)[1]} – RODA ESQUENTANDO E COM FOLGA` },
+  { id: 'direcao', nome: 'Direção', eq: 'MEC', rx: /DIRECAO|TERMINAL DE DIRE|TERMINAL DA (BARRA|DIRE)|BARRA (CURTA|LONGA)|SETOR DE DIRE|MUNHAO|BRACO PITMAN|VOLANTE (DURO|PESADO)|TRACAO DIANTEIRA/,
+    info: () => [I('comp', 'qual peça da direção', /TERMINAL|BARRA|SETOR|BOMBA|PISTAO|CILINDRO|MUNHAO|PINO|COLUNA|CAIXA|BRACO|RETENTOR|MANGUEIRA|ROLAMENTO|CARCACA|SEMI/, 'Qual peça da direção: terminal, barra (curta ou longa), setor/caixa, bomba, pistão/cilindro, munhão ou coluna?'),
+      I('sint', 'o que o operador sente', /FOLGA|QUEBR|SOLT|VAZ|PESAD|DURA|PUXA|TREPID|BARULHO|TORT|EMPEN|BALANC|DESGAST|CARCAC/, 'O que o operador sente: folga no volante, direção pesada, puxando para um lado, trepidando/barulho, ou a peça quebrou/vaza?'),
+      iLado()],
+    mec: () => ['Folga ou quebra na direção é item de segurança: o equipamento não deve rodar carregado até a avaliação.', 'Terminal/barra: confirmar o modelo e se troca o par; bomba de direção: conferir nível e mangueiras antes.'],
+    met: 'DIREÇÃO: [PEÇA] [COM FOLGA / QUEBRADA / VAZANDO] – [LD/LE] – [SINTOMA NO VOLANTE]', ex: (cl) => /trator/.test(cl) ? 'TRAÇÃO DIANTEIRA: PINO DO MUNHÃO LD COM FOLGA – RODA DIANTEIRA BALANÇANDO' : 'DIREÇÃO: TERMINAL DA BARRA CURTA LD COM FOLGA – VOLANTE COM FOLGA E TREPIDANDO' },
+  { id: 'suspensao', nome: 'Suspensão', eq: 'MEC', rx: /MOLA|JUMELO|BALANCA|FEIXE|SUSPENS|GRAMPO|BUCHA|TIRANTE|ESTIRANTE|ESTABILIZADOR|BEXIGAO|BOLSA DE AR|PEITO DE POMBO|PINO DE CENTRO|DESLIZANTE|DELIZANTE|ACUMULADOR|VARAO DE AJUSTE|EMBUCHAMENTO|ESTA?B?I?LIZADOR|SUSPES+AO|PINO CENTRO/,
+    info: (cl) => cl === 'colhedora' ? [I('comp', 'qual peça da suspensão', /CILINDRO|PISTAO|ACUMULADOR|BLOCO|VALVULA|MANGUEIRA|BUCHA|PINO|TRAVA|FLANGE?/, 'Qual peça da suspensão hidráulica: cilindro/pistão, acumulador, bloco/válvula, mangueira, pinos e buchas?'), iLado('Lado LD ou LE?'), I('sint', 'o que houve', /ESTOUR|VAZ|QUEBR|FOLGA|BAIX|NAO (SOBE|DESCE)|TRAV|DESCALIBR|GAST/, 'Está vazando, estourou, baixou/não sobe, perdeu calibração ou está com folga?')] : [I('comp', 'qual peça da suspensão', /MESTRA|FEIXE|JUMELO|BALANCA|GRAMPO|SUPORTE|BUCHA|LAMINA|PINO|TENSOR|CILINDRO|AMORTEC|TIRANTE|ESTIRANTE|ESTABILIZADOR|BEXIGAO|BOLSA|PEITO DE POMBO|DESLIZANTE|DELIZANTE|\d.? MOLA/, 'Qual peça: feixe de mola (mestra ou qual lâmina), jumelo, balança, peito de pombo, pino de centro, deslizante, tirante, estabilizador, bexigão (bolsa de ar), grampo ou bucha?'),
+      I('sint', 'o que houve', /QUEBR|TRINC|SOLT|ESCORR|DESLOC|FOLGA|PEGANDO|BATENDO|CEDEU|ABAIX|VAZ/, 'Quebrou, trincou, soltou ou a mola escorregou (está pegando no pneu)?'), iEixo(cl), iLado(),
+      I('med', 'quantidade de peças', /\d+ ?(LAMINAS|MOLAS|SUPORTES|BALANCAS|BUCHAS)|\bOS 2\b|DUAS|DOIS|AMBOS|\d.? MOLA/, 'Quantas peças estão danificadas?')],
+    mec: () => ['Pode rodar descarregado até a oficina ou precisa ser atendido no local?', 'Tem a peça no almoxarifado (feixe original ou recondicionado)? Confirmar o modelo da suspensão do implemento.'],
+    met: 'SUSPENSÃO: [PEÇA] [QUEBRADA / TRINCADA / SOLTA] – [EIXO] [LD/LE] – [QTD] – [PEGANDO NO PNEU?]', ex: (cl) => `SUSPENSÃO: FEIXE DE MOLA QUEBRADO (MESTRA) – ${posDe(cl)[1]} – 1 FEIXE – PEGANDO NO PNEU` },
+  { id: 'ac', nome: 'Ar-condicionado', eq: '', rx: /AR.?CONDICIONAD?O?\b|AR CONDICIONA|NAO GELA|GELANDO POUCO|CLIMATIZ|GAS DO AR|AR NAO (ESTA )?VENTIL|CONDENSADOR|EVAPORAD|TROCADOR DE CALOR|\bA\/C\b/,
+    info: () => [I('sint', 'o que acontece no ar', /NAO (GELA|LIGA|SOPRA|LIGOU|FUNCIONA)|PINGA|GOTEJA|CHEIRO|BARULHO|PAROU DE GELAR|ESQUENTA|FRACO/, 'O que acontece: não gela, não liga, ventilador não sopra ou pinga água na cabine?'),
+      I('comp', 'compressor e ventilador', /COMPRESSOR|VENTILADOR|EVAPORADOR|CONDENSADOR|FILTRO|GAS|MANGUEIRA|CORREIA|EMBREAGEM|ARMA/, 'O compressor arma (ouve o estalo da embreagem)? O ventilador sopra?'),
+      I('quando', 'como parou', /PAROU|DIMINUIU|DE REPENTE|AOS POUCOS|AS VEZES|QUANDO/, 'Parou de gelar de repente ou foi diminuindo?')],
+    mec: () => ['Medir a pressão do gás (precisa de recarga?) e procurar vazamento com detector ou UV.', 'Filtro da cabine e condensador estão limpos? (palha e poeira travam a troca de calor)'],
+    met: 'AR-CONDICIONADO [NÃO GELA / NÃO LIGA] – VENTILADOR [SOPRA / NÃO SOPRA] – COMPRESSOR [ARMA / NÃO ARMA] – [PAROU DE REPENTE / FOI DIMINUINDO]', ex: () => 'AR-CONDICIONADO NÃO GELA – VENTILADOR SOPRA – COMPRESSOR NÃO ARMA – PAROU DE REPENTE' },
+  { id: 'partida', nome: 'Partida / bateria', eq: '', rx: /PARTIDA ISOLADA|ISOLOU A PARTIDA|CHAVE ISOLADA|INTERRUP\w{0,2}TOR DE PARTIDA|TAMBOR DE IGNICAO|COMUTADOR|SEM PARTIDA|NAO (DA |DA )?PARTIDA|NAO LIGA|NAO PEGA|BATERIA|DESCARREG|MOTOR DE ARRANQUE|ARRANQUE|BENDIX|CHAVE GERAL/,
+    info: (cl, u) => [...(/ISOLAD|ISOLOU/.test(u) ? [I('comp', 'qual peça da partida falhou', /INTERRUP|COMUTADOR|TAMBOR|RELE|CHAVE DE|CHICOTE|ARRANQUE/, 'A partida está isolada (ligando direto). Qual peça falhou: chave/comutador de ignição, relé de partida ou chicote?')] : []), I('painel', 'se o painel acende', /PAINEL|ACENDE|APAGAD/, 'Ao virar a chave, o painel acende?'),
+      I('sint', 'o que o arranque faz', /CLIQUE|ESTALO|GIRA|NAO GIRA|FRACO|DEVAGAR|NAO PEGA|DESCARREG|ARRANQUE|VAZOU|ESTUFOU/, 'O motor de arranque gira? Gira fraco, só dá clique, ou gira normal e o motor não pega?'),
+      I('quando', 'o que aconteceu antes', /PARADO|NOITE|LIGAD|CHUVA|LAVAGEM|DE MANHA|FRIO|CHUPETA|AUXILIAR/, 'Ficou algo ligado ou parado muito tempo? Já tentou com chupeta/bateria auxiliar?')],
+    mec: () => ['Medir a tensão da bateria e verificar cabos, bornes e aterramento antes de condenar o arranque.', 'Se pegou na chupeta: testar a carga do alternador antes de liberar (bateria pode estar boa).', 'Se gira e não pega: tem diesel? Luz do imobilizador pisca?', 'Precisa levar bateria? Qual (amperagem)?'],
+    met: 'SEM PARTIDA – PAINEL [ACENDE / NÃO ACENDE] – ARRANQUE [NÃO GIRA / GIRA FRACO / SÓ CLIQUE / GIRA E NÃO PEGA] – CHUPETA [PEGOU / NÃO PEGOU]', ex: () => 'SEM PARTIDA – PAINEL ACENDE – ARRANQUE SÓ DÁ CLIQUE – NÃO PEGOU NA CHUPETA' },
+  { id: 'alternador', nome: 'Alternador / carga', eq: '', rx: /ALTERNADOR|NAO CARREGA|LUZ DA BATERIA/,
+    info: () => [I('sint', 'sintoma da carga', /LUZ|NAO CARREGA|DESCARREG|BARULHO|QUEIM|CHEIRO|ROMP|CORREIA/, 'Qual sintoma: luz da bateria acesa no painel, bateria descarregando, barulho ou cheiro de queimado?'),
+      I('painel', 'leitura do voltímetro', /\d+ ?V\b|VOLT|TENS/, 'Quanto o voltímetro do painel marca com o motor ligado?')],
+    mec: () => ['Medir a carga com o motor ligado. A correia do alternador está boa e esticada?', 'Tem alternador no almoxarifado? Confirmar o código para o modelo.'],
+    met: 'ALTERNADOR NÃO CARREGA – [LUZ DA BATERIA ACESA] – VOLTÍMETRO [X V] COM MOTOR LIGADO – CORREIA [OK / ROMPIDA]', ex: () => 'ALTERNADOR NÃO CARREGA – LUZ DA BATERIA ACESA – VOLTÍMETRO 23 V COM MOTOR LIGADO – CORREIA OK' },
+  { id: 'arla', nome: 'ARLA 32', eq: '', rx: /ARLA|\bSCR\b|UREIA/,
+    info: () => [I('painel', 'luz ou código do ARLA', /LUZ|CODIGO|ALERTA|FALHA|LIMITA|SPN|FMI/, 'A luz do ARLA está acesa? Qual código aparece? O motor está limitando a potência?'),
+      I('sint', 'onde está o problema', /NAO (BOMBEIA|FUNCIONA)|VAZ|CRISTAL|NIVEL|BOMBA|CHICOTE|SENSOR|AQUEC|ROMP|DANIFIC/, 'O problema é nível, vazamento, bomba que não liga ou chicote/sensor danificado?'),
+      I('quando', 'abastecimento do ARLA', /ABASTEC|COMPLET|NIVEL/, 'O tanque de ARLA está abastecido? Abasteceu onde?')],
+    mec: () => ['Ler o código de falha do SCR antes de ir e testar bomba e aquecedor do ARLA.', 'Chicote do módulo dosador: levar terminais e emendas do conector.'],
+    met: 'ARLA: [LUZ / CÓDIGO] – NÍVEL [OK / BAIXO] – [BOMBA / CHICOTE / SENSOR] – LIMITANDO POTÊNCIA [SIM / NÃO]', ex: () => 'ARLA: LUZ ACESA, CÓDIGO ___ – NÍVEL OK – CHICOTE DA BOMBA ROMPIDO – LIMITANDO POTÊNCIA' },
+  { id: 'potencia', nome: 'Perda de potência', eq: '', rx: /PERCA DE (FORCA|POTENCIA)|PERDA DE (FORCA|POTENCIA)|SEM FORCA|NAO ACELERA|FALHANDO|ENGASGA|MOTOR FALHA|ACELERA SOZINHO|SEM POTENCIA/,
+    info: () => [I('quando', 'quando perde força', /CARREG|SUBIDA|SEMPRE|FRIO|QUENTE|DEPOIS|AO ACELERAR|RPM|KM.?H|VAZIO/, 'Perde força o tempo todo ou só carregado/em subida? Não passa de quantos rpm ou km/h?'),
+      I('painel', 'luz ou código no painel', /LUZ|CODIGO|FALHA|ALERTA|ARLA|SPN|FMI|DTC/, 'Acende luz ou código no painel (motor, ARLA, temperatura)? Qual?'),
+      I('sint', 'fumaça ou ruído', /FUMACA|FUMAC|ASSOBIO|CHIADO|BARULHO|VAZAMENTO DE AR|TURBO|FALHA/, 'Sai fumaça (preta, branca ou azul)? Tem assobio/chiado de ar no turbo ou barulho diferente?'),
+      I('comp', 'combustível e filtros', /ABASTEC|DIESEL|FILTRO|AGUA NO|COMBUST/, 'Abasteceu recentemente? Onde? O filtro de diesel foi trocado?')],
+    mec: () => ['Ler os códigos de falha (scanner) antes de ir: perda de força com luz acesa costuma ser o motor em proteção (ARLA, temperatura, pressão do turbo).', 'Checar restrição do filtro de ar, filtros de diesel/separador de água e mangueiras do turbo/intercooler.', 'Se a luz do ARLA estiver acesa, tratar como falha do ARLA (nível, bomba, chicote).'],
+    met: 'PERDA DE POTÊNCIA [SEMPRE / CARREGADO / EM SUBIDA] – PAINEL [LUZ / CÓDIGO] – FUMAÇA [PRETA / BRANCA / AZUL / SEM] – [RUÍDO]', ex: () => 'PERDA DE POTÊNCIA CARREGADO EM SUBIDA – LUZ DE FALHA DO MOTOR (CÓDIGO ___) – FUMAÇA PRETA – ASSOBIO NO TURBO' },
+  { id: 'acelerador', nome: 'Acelerador e rotação', eq: '', rx: /ACELERACAO|ACELERADOR|CONTROLADOR DE ROTACAO|ROTACAO (ALTA|BAIXA|OSCIL)|REDUCAO SOZINH|EXCESSO DE VELOCIDADE|MARCHA LENTA|NAO DESACELERA|ACELERA SOZINHO|NAO DESLIGA/,
+    info: () => [I('sint', 'o que acontece', /ALTA|BAIXA|OSCIL|SOZINH|NAO (VOLTA|DESACELERA|RESPONDE|DESLIGA|FUNCIONA)|ROMP|ARREBENT|DURO|PRESO|EXCESSO|CAINDO/, 'O que acontece: rotação alta/oscilando, acelera sozinho, não volta para a marcha lenta, pedal sem resposta ou o cabo arrebentou?'),
+      I('comp', 'onde está a falha', /CABO|PEDAL|SENSOR|CONTROLADOR|MANETE|BOTAO|REDUCAO|MODULO|REGULAGEM/, 'É no cabo, no pedal/sensor do pedal, no manete/controlador de rotação ou no botão da redução?'),
+      I('painel', 'luz ou código', /CODIGO|LUZ|ALERTA|FALHA/, 'Aparece luz ou código no painel?')],
+    mec: () => ['Acelerando sozinho ou sem desligar é risco de acidente: equipamento parado até avaliar.', 'Acelerador eletrônico: ler o código e testar o sensor do pedal antes de trocar peça.'],
+    met: 'ACELERADOR: [SINTOMA] – [CABO / PEDAL / CONTROLADOR] – PAINEL [CÓDIGO]', ex: () => 'ACELERADOR: ROTAÇÃO NÃO VOLTA PARA A MARCHA LENTA – CABO DO ACELERADOR PRESO – SEM CÓDIGO' },
+  { id: 'motor', nome: 'Motor (interno, coxins, código de stop)', eq: '', rx: /MOTOR (FUNDIDO|BATENDO|FALHANDO|NAO DESLIGA)|COMPRESSAO|BLOCO DO MOTOR|RACHOU BLOCO|DESGASTE INTERNO|RETIFIC|COXIM D[OE]S? MOTOR|COXIM DIANTEIRO E TRASEIRO DO MOTOR|VOLANTE DO MOTOR|MAL FUNCIONAMENTO DO MOTOR|AVALIAR MOTOR|CODIGO DE STOP|\bSTOP\b|JUNTA (DO CABECOTE|DA TAMPA)|TAMPA DE VALVULA|AGUA NO OLEO|OLEO NA AGUA|CONSUMINDO OLEO|FALHA NO MOTOR|MONTAGEM DE MOTOR|ANALISE DE OLEO|CONTAMINA|FOLGA DAS VALVULAS|VARETA/,
+    info: () => [I('sint', 'o que o motor apresenta', /BATENDO|FALH|FUMAC|CONSUM|COMPRESS|RACH|FUND|BARULHO|STOP|NAO DESLIGA|AQUEC|VAZ|AGUA NO OLEO|OLEO NA AGUA|VIBRA|SOLT|QUEBR|DESGAST/, 'O que o motor apresenta: batida/barulho, fumaça (cor), consumo de óleo, passando compressão para o cárter, água no óleo, vibração ou código de STOP?'),
+      I('painel', 'código ou luz', /CODIGO|STOP|LUZ|ALERTA|SPN|FMI|PRESSAO/, 'Qual código ou luz aparece no painel (pressão de óleo, temperatura, STOP)?'),
+      I('quando', 'quando acontece', /SEMPRE|FRIO|QUENTE|CARREG|LIGAR|MARCHA LENTA|ACELER|DEPOIS/, 'Acontece sempre, só frio/quente, carregado ou em marcha lenta?')],
+    mec: () => ['Código de STOP: parar o motor e não rodar até ler o código (pode ser pressão de óleo ou temperatura).', 'Antes de abrir o motor: medir pressão de óleo e compressão e verificar se há água no óleo.'],
+    met: 'MOTOR: [SINTOMA] – PAINEL [CÓDIGO / LUZ] – [QUANDO ACONTECE] – [FUMAÇA / CONSUMO]', ex: () => 'MOTOR: PASSANDO COMPRESSÃO PARA O CÁRTER – SEM CÓDIGO – FUMAÇA AZUL E CONSUMINDO ÓLEO' },
+  { id: 'turbo', nome: 'Turbo, intercooler e mangotes', eq: 'MEC', rx: /TURBO|TURBINA|INTERC[OU]+LER|MANGON?TE|VORTEX|PRE.?FILTRO/,
+    info: () => [I('comp', 'qual peça', /MANGON?TE|ABRACADEIRA|TURBINA|TURBO|INTERC|\bL\b|CURVA|VORTEX|ARRUELA|PRE/, 'Qual peça: mangote (turbo–intercooler ou intercooler–motor), abraçadeira, turbina, intercooler ou anti-vortex?'),
+      I('sint', 'o que houve', /RACH|ESTOUR|SOLT|VAZ|FURAD|ASSOBIO|CHIADO|FOLGA|QUEBR|PERD|SEM |DESGAST|FUMAC|OLEO|DANIFIC/, 'O mangote rachou/soltou, a abraçadeira quebrou, a turbina tem folga/óleo, ou há assobio/chiado?'),
+      I('quando', 'efeito no motor', /POTENCIA|FORCA|FUMAC|NORMAL/, 'O motor perdeu força ou está soltando fumaça por causa disso?')],
+    mec: () => ['Turbina com folga no eixo ou óleo na admissão: não rodar, risco de dano ao motor.', 'Levar o mangote certo (diâmetro e formato) e as abraçadeiras.'],
+    met: 'TURBO / INTERCOOLER: [PEÇA] [RACHADA / SOLTA / VAZANDO] – [ENTRE TURBO E INTERCOOLER / INTERCOOLER E MOTOR] – [PERDEU FORÇA?]', ex: () => 'MANGOTE DO INTERCOOLER (LADO DO MOTOR) RACHADO – ABRAÇADEIRA SOLTA – PERDEU FORÇA E FAZ CHIADO' },
+  { id: 'escape', nome: 'Escapamento', eq: 'MEC', rx: /ESCAPAMENTO|ESCAPE|SANFONADO|MANTA TERMICA|SILENCIOSO|CATALIS/,
+    info: () => [I('comp', 'qual parte', /MANTA|SANFON|SILENC|CANO|ABRACADEIRA|ISOLADOR|CATALIS|COLETOR|PONTEIRA|SUPORTE|PROTETORA/, 'Qual parte: coletor, sanfonado, cano, silencioso/catalisador, manta térmica ou suporte?'),
+      I('sint', 'o que houve', /QUEBR|FURAD|RACH|SOLT|VAZ|BARULHO|DANIFIC|QUEIM|CAIU|FALHA|SEM /, 'Furou, rachou, soltou, está vazando gás ou fazendo barulho?')],
+    mec: () => ['Manta térmica ou escapamento furado perto de palha é risco de incêndio: priorizar.'],
+    met: 'ESCAPAMENTO: [PEÇA] [FURADA / SOLTA / DANIFICADA] – [POSIÇÃO]', ex: () => 'ESCAPAMENTO: MANTA TÉRMICA DO SANFONADO DANIFICADA – RISCO DE INCÊNDIO NA PALHA' },
+  { id: 'arrefecimento', nome: 'Arrefecimento / temperatura', eq: '', rx: /ARREFECIMENTO|RADIADOR|TEMPERATURA|AQUECENDO O MOTOR|MOTOR AQUEC|FERVEND|AGUA (DO|NO) MOTOR|VENTOINHA|BOMBA D.?AGUA|AQUECIMENTO DO MOTOR|TANQ(UE)?\.? (DE )?EXPANS|ADITIVO|RESERVATORIO (DE |DO )?(AGUA|LIQUIDO)|HELICE DO (MOTOR|RADIADOR)/,
+    info: () => [I('sint', 'o que acontece', /BAIXO|VAZ|FERV|ELEVADA|ALTA|SUBIU|ALARME|PINGANDO|QUEBR|TRINC|DANIFIC|ESQUENT/, 'A temperatura subiu (alarme) ou o líquido só está baixando?'),
+      I('fluido', 'onde vaza', /VAZ|PING|ESCORR|MANGUEIRA|RADIADOR|BOMBA|TAMPA|RESERVATORIO|COLMEIA/, 'Tem vazamento visível? Onde pinga: radiador, mangueira, bomba d’água ou reservatório?'),
+      I('med', 'quanto completou', /\d+ ?L\b|LITRO|COMPLET/, 'Já completou? Quantos litros?'),
+      I('painel', 'leitura da temperatura', /\d+ ?(°|GRAUS)|PONTEIRO|ALARME|LUZ|VERMELH/, 'Até quanto subiu o ponteiro? Acendeu alarme?')],
+    mec: () => ['Não abrir a tampa com o motor quente; fazer teste de pressão no sistema para achar o vazamento.', 'A colmeia do radiador/intercooler está entupida de palha? A ventoinha e a correia estão boas?'],
+    met: 'ARREFECIMENTO: TEMPERATURA [ALTA / NORMAL] – LÍQUIDO [BAIXANDO] – VAZAMENTO EM [PONTO] – COMPLETADO [X L]', ex: () => 'ARREFECIMENTO: LÍQUIDO BAIXANDO – VAZAMENTO NA MANGUEIRA INFERIOR DO RADIADOR – COMPLETADO 10 L – TEMPERATURA NORMAL' },
+  { id: 'bico', nome: 'Injeção e combustível', eq: '', rx: /\bBICO\b(?! DE PULV)|INJETOR|BOMBA INJETORA|TUBO DE ALTA|SUSPIRO DO TANQUE|SISTEMA (DE )?COMBUSTIVEL|TANQUE DE COMBUST|BOMBA (DE )?COMBUST|BOIA/,
+    info: () => [I('comp', 'qual bico/cilindro', /CILINDRO|\d.? ?BICO|BICO \d|TODOS/, 'Qual bico/cilindro? Dá para ver o número?'),
+      I('sint', 'o que acontece', /VAZ|FALH|FUMAC|BATENDO|DIESEL|PORCA|TUBO|RETORNO/, 'Vaza diesel por fora (porca, tubo, retorno) ou o motor está falhando/fumaçando?')],
+    mec: () => ['Vazamento externo: levar anéis de vedação, tubo de alta e torque correto.', 'Falha/fumaça: ler códigos e fazer teste de balanceamento dos cilindros.'],
+    met: 'BICO INJETOR [Nº DO CILINDRO]: [VAZANDO DIESEL NA PORCA / NO TUBO / MOTOR FALHANDO] – [FUMAÇA?]', ex: () => 'BICO INJETOR DO 3º CILINDRO VAZANDO DIESEL NA PORCA DO TUBO DE ALTA – MOTOR SEM FALHA' },
+  { id: 'mangueira', nome: 'Mangueira', eq: 'MEC', rx: /MANGUEIRA/,
+    info: (cl) => [I('comp', 'função da mangueira', /DO |DA |CILINDRO|MOTOR|COMANDO|BLOCO|DIRECAO|FREIO|BASCUL|ELEVADOR|PICADOR|CORTE|GIRO|TURBO|RADIADOR|SAPATA|EXTRATOR|ROLO|BOMBA/, 'Qual função essa mangueira alimenta (ex.: motor do elevador, corte de base, direção, cilindro de basculamento)?'),
+      I('sint', 'onde rompeu', /ESTOUR|VAZ|RASG|FURAD|TERMINAL|CONEX|SOLT|ROMP/, 'Estourou no meio ou vaza no terminal/conexão?'),
+      I('med', 'medida da mangueira', /BITOLA|\d+ ?(\/\d+|MM|POL|")|COMPRIMENTO|AMOSTRA|CODIGO/, 'Qual bitola e comprimento? Dá para mandar a mangueira de amostra ou o código?'), iLado()],
+    mec: () => ['Para prensar a mangueira nova: medida, tipo de terminal (reto/curvo) e comprimento.', 'Quanto óleo hidráulico levar para completar?'],
+    met: 'MANGUEIRA [ESTOURADA / VAZANDO NO TERMINAL] – [FUNÇÃO / COMPONENTE] – [LD/LE] – [BITOLA x COMPRIMENTO]', ex: (cl) => cl === 'colhedora' ? 'MANGUEIRA ESTOURADA – MOTOR HIDRÁULICO DO EXTRATOR SECUNDÁRIO – LD – 1/2" x 1,2 m' : 'MANGUEIRA VAZANDO NO TERMINAL – CILINDRO DE BASCULAMENTO LE – 3/4" x 0,8 m' },
+  { id: 'comandohid', nome: 'Comando e válvulas hidráulicas', eq: 'MEC', rx: /VALVULA (DE |DO |DA )?(COMANDO|DISTRIBUI|PRESSAO HIDR|COMPENSA|PWM|ALIVIO)|VALVULA PWM|BLOCO DE VALVULA|UNIDADE HIDRAULICA|ENGATES? RAPIDO|\bVCR\b|JOYSTI|BOMBA HIDRAULICA|COMANDO (HIDRAULICO|QUEBRAD|DO IMPLEMENTO)/,
+    info: () => [I('comp', 'qual peça', /VALVULA|PWM|SOLENOIDE|BLOCO|UNIDADE|ENGATE|JOYSTI|ALAVANCA|BOMBA|BOTAO/, 'Qual peça: válvula (de qual função), solenoide, bloco de válvulas, engate rápido, joystick/alavanca ou bomba?'),
+      I('comp', 'qual função parou', /\bDO |\bDA |FUNCAO|SAPATA|CAIXOTE|BASCUL|ELEVADOR|DIRECAO|GIRO|IMPLEMENTO|TDP|REMOTO|VCR|LEVANTE|3.? PONTO|COMPENSA|DISTRIBUI/, 'Qual função para de funcionar (levante, sapata, basculamento, giro, controle remoto do implemento)?'),
+      I('sint', 'o que acontece', /QUEBR|VAZ|TRAV|NAO (FUNCIONA|RESPONDE|ATUA)|QUEIM|SEM FORCA|DEVAGAR|DEFEITO|GAST/, 'A função não responde, fica sem força/devagar, trava, vaza ou a peça quebrou/queimou?')],
+    mec: () => ['Testar se o comando chega (sinal elétrico na solenoide) antes de trocar a válvula.', 'Confirmar o código da válvula/unidade hidráulica no catálogo do modelo.'],
+    met: 'COMANDO HIDRÁULICO: [VÁLVULA / ENGATE / UNIDADE] DA FUNÇÃO [X] – [NÃO RESPONDE / VAZANDO / QUEBRADA]', ex: () => 'COMANDO HIDRÁULICO: ENGATE RÁPIDO DA 2ª VCR VAZANDO – IMPLEMENTO NÃO LEVANTA' },
+  { id: 'levante', nome: 'Hidráulico de levante (caixote, sapata, cilindro)', eq: 'MEC', rx: /NAO (ESTA )?LEVANT|CAIXA NAO|CAIXOTE|BASCUL|CILINDRO|PISTAO|SAPATA|COMANDO HIDRAUL|NAO DESCE|DESCE SOZINH|NAO LEVANTA/,
+    info: () => [I('sint', 'como falha', /NAO (LEVANTA|DESCE|SOBE)|DEVAGAR|SEM FORCA|DESCE SOZINH|TRAV|VAZ|META|LEVANTA POUCO/, 'Não levanta nada, levanta devagar/sem força ou levanta e desce sozinho?'),
+      I('comp', 'o que responde', /CILINDRO|PISTAO|BOMBA|COMANDO|VALVULA|MANGUEIRA|TOMADA DE FORCA|PTO|TDP|ALAVANCA|CHICOTE|SOLENOIDE|BOTAO/, 'O comando responde? Ouve a bomba trabalhar? Algum cilindro vaza (qual)?'),
+      I('pos', 'qual cilindro/lado', /LD|LE|L\/D|L\/E|DIANTEIR|TRASEIR|DIREIT|ESQUERD|AMBOS|OS DOIS/, 'Qual cilindro/lado: LD, LE ou os dois?'),
+      I('painel', 'tomada de força', /TOMADA DE FORCA|PTO|TDP|ENGAT|LUZ/, 'A tomada de força (PTO/TDP) engata? A luz dela acende no painel?')],
+    mec: () => ['Conferir o nível do óleo hidráulico e o engate da tomada de força antes de abrir o comando.', 'O comando é elétrico (solenoide, botão, chicote) ou mecânico (cabo, alavanca)? Leva peça de qual sistema?'],
+    met: '[CAIXOTE / CAIXA / SAPATA / CILINDRO] [NÃO LEVANTA / LEVANTA DEVAGAR / DESCE SOZINHO] – [CILINDRO LD/LE VAZANDO] – COMANDO [RESPONDE / NÃO RESPONDE] – PTO [ENGATA / NÃO ENGATA]',
+    ex: (cl) => /reboque|prancha/.test(cl) ? 'SAPATA LE NÃO LEVANTA – COMANDO NÃO RESPONDE – CHICOTE DA TOMADA DANIFICADO' : 'CAIXOTE NÃO LEVANTA – BOMBA TRABALHA – VAZAMENTO NO CILINDRO DE BASCULAMENTO LE – PTO ENGATA' },
+  { id: 'elevador', nome: 'Elevador da colhedora', eq: 'MEC', so: /colhedora/, rx: /ELEVADOR|TALISCA|FLAP|PISO DO ELEV|CAPUZ|MESA (DO |DE )?GIRO|GIRO DO ELEV/,
+    info: () => [I('comp', 'qual parte do elevador', /CORRENTE|TALISCA|PISO|ASSOALHO|ROLETE|RODA DENTADA|ENGRENAGEM|MOTOR|FLAP|PARA.?CHOQUE|BATENTE|CAPUZ|SECUNDARIO|EXTRATOR|MANCAL|EIXO|CILINDRO|GIRO|VEDAC/, 'Qual parte do elevador: corrente, taliscas, piso, roletes, roda dentada, motor hidráulico, flap, para-choque/batente, giro ou capuz do extrator secundário?'),
+      I('sint', 'o que houve', /QUEBR|PARTI|SAIU|FROUXA|TORT|EMPEN|TRAV|NAO GIRA|BARULHO|VAZ|SOLT|GAST|FURAD|RASG|AMASS/, 'Quebrou, partiu, saiu da roda dentada, está frouxa, travando ou com barulho? O elevador ainda gira?'),
+      iLado('Lado LD ou LE do elevador (corrente ou roda dentada)?'),
+      I('med', 'quantidade', /\d+ (TALISCAS|ELOS)|QUANTAS|VARIAS|JOGO/, 'Quantas taliscas ou elos estão danificados?')],
+    mec: () => ['O elevador travou com carga? Conferir a pressão do motor hidráulico e a tensão da corrente.', 'Levar taliscas, elos/emendas de corrente e parafusos na quantidade informada.'],
+    met: 'ELEVADOR: [PEÇA] [QUEBRADA / PARTIDA / SOLTA] – [LD/LE] – [QTD] – ELEVADOR [GIRA / TRAVADO]', ex: () => 'ELEVADOR: 3 TALISCAS QUEBRADAS E CORRENTE LE FROUXA – ELEVADOR GIRA COM BARULHO' },
+  { id: 'colheita', nome: 'Corte, picador e rolos (colhedora)', eq: 'MEC', so: /colhedora/, rx: /PICADOR|FACAO|FACA|CORTE DE BASE|DISCO DE CORTE|ROLO|DIVISOR|EXTRATOR|COPA|DESPONTADOR|BLOCO SECUNDARIO|PRIMARIO|SECUNDARIO|\bDISCOS?\b|PLACA DE DESGASTE|CORTE LATERAL|CHAPA FLUTUANTE|FACOES/,
+    info: () => [I('comp', 'qual conjunto', /PICADOR|CORTE DE BASE|ROLO|DIVISOR|EXTRATOR|CAPUZ|DESPONTADOR|SECUNDARIO|PRIMARIO|COPA/, 'Qual conjunto: corte de base, rolo alimentador (qual nº), picador, divisor de linha, extrator primário/secundário ou despontador?'),
+      I('comp', 'qual peça', /FACA|FACAO|DISCO|LAMINA|COXIM|ROLAMENTO|MANCAL|MOTOR|CAIXA|EIXO|CILINDRO|MANGUEIRA|SUPORTE|HELICE|PAS/, 'Qual peça: facas/facões, disco, coxim, rolamento, motor hidráulico, caixa ou hélice?'),
+      I('sint', 'o que houve', /QUEBR|TRINC|EMPEN|GAST|TRAV|BARULHO|VIBRA|SOLT|VAZ|AQUEC|ESTOUR/, 'Quebrou, empenou, gastou, trava, vibra ou faz barulho?'),
+      I('med', 'quantidade', /\d+|JOGO|PAR\b/, 'Quantas facas/peças? Precisa trocar o jogo inteiro?')],
+    mec: () => ['Facas e facões: trocar o jogo completo para não desbalancear o picador.', 'Caixa do picador vibrando: conferir coxins e o nível de óleo da caixa.'],
+    met: '[CONJUNTO]: [PEÇA] [QUEBRADA / GASTA / VIBRANDO] – [LD/LE ou Nº] – [QTD]', ex: () => 'PICADOR: 2 FACÕES QUEBRADOS – TROCAR O JOGO – CAIXA DO PICADOR VIBRANDO (COXINS)' },
+  { id: 'rodante', nome: 'Esteira rodante / cubos (colhedora)', eq: 'MEC', so: /colhedora/, rx: /MOTOR DE RODA|ESTEIRA|SAPATA DA ESTEIRA|ROLETE|RODA GUIA|RODA MOTRIZ|TENSIONA|CUBO|BUJ|SUSPENSAO|REDUTOR/,
+    info: () => [I('comp', 'qual peça', /SAPATA|ROLETE|RODA GUIA|MOTRIZ|CORRENTE|ELO|TENSOR|CUBO|BUJ|REDUTOR|CILINDRO/, 'Qual peça: sapata, rolete (superior/inferior), roda guia, roda motriz, corrente/elo, tensionador, cubo ou redutor?'),
+      iLado('Esteira/rodado LD ou LE?'),
+      I('sint', 'o que houve', /SOLT|QUEBR|FROUXA|SAIU|VAZ|TRAV|BARULHO|GAST/, 'A esteira saiu, está frouxa, quebrou sapata ou vaza óleo no cubo/redutor?')],
+    mec: () => ['Tensionamento da esteira: muito esticada gasta buchas, frouxa danifica roletes. Conferir antes de trocar peça.', 'Vazamento no cubo: levar bujões, retentor e óleo do redutor.'],
+    met: 'ESTEIRA RODANTE [LD/LE]: [PEÇA] [SINTOMA] – [QTD]', ex: () => 'ESTEIRA RODANTE LD: SAIU DA RODA GUIA – 2 SAPATAS QUEBRADAS' },
+  { id: 'transmissao', nome: 'Transmissão / cardan / cabos', eq: 'MEC', rx: /CARDA[NM]|CRUZETA|MANCAL CENTRAL|HOMOCINETIC|SEMI.?EIXO|CAMBIO|MARCHA|EMBREAGEM|DIFERENCIAL|TRANSMISS|CABO (A|B|DE MARCHAS?|DA EMBREAGEM|DE EMBREAGEM|SELETOR|DO CAMBIO)\b|CABOS? A E B|TDP|TOMADA DE FORCA|GARFO|PACOTES? DE TRANSM|SEMI.?EIXO|ENGRENAGENS DO CAMBIO|NAO ANDA|PULANDO MARCHA|ENGATANDO SO|ATE A \d|PROBLEMA NAS MARCHAS|PASSA?R? MA?R?CHA|MUDA[NC]?A DE MA?R?CHA|COIFA/,
+    info: () => [I('comp', 'qual peça da transmissão', /CARDA|CRUZETA|MANCAL|HOMOCINETIC|SEMI|CAMBIO|EMBREAGEM|DIFERENCIAL|CABO|DISCO|PLATO|ATUADOR|REDUTOR|TDP/, 'Qual peça: cardan (qual: motor-câmbio, câmbio-diferencial, da TDP), cruzeta, mancal, cabo (de marchas A/B, embreagem), embreagem ou câmbio?'),
+      I('sint', 'o que houve', /CAIU|QUEBR|FOLGA|BARULHO|NAO ENGATA|ROMP|REBENT|PATINA|DURA|ESCAP|VIBRA|RASG/, 'Caiu/quebrou, está com folga ou barulho, não engata marcha, patina ou o cabo rompeu?'),
+      I('quando', 'em que situação', /MARCHA|RE\b|ALTA|BAIXA|ARRANCADA|CARREG|SEMPRE/, 'Acontece em todas as marchas ou em quais? Só carregado ou na arrancada?')],
+    mec: () => ['Cardan caído: verificar cruzeta, mancal central e parafusos; levar cruzeta e mancal do modelo.', 'Cabo de marcha/embreagem: confirmar qual cabo (A ou B), o código e o comprimento.'],
+    met: 'TRANSMISSÃO: [PEÇA] [QUEBRADA / COM FOLGA / ROMPIDA] – [QUAL CARDAN / CABO] – [SINTOMA: NÃO ENGATA X]', ex: () => 'TRANSMISSÃO: CABO DE MARCHAS (B) ROMPIDO – NÃO ENGATA 3ª E 4ª' },
+  { id: 'correia', nome: 'Correia / corrente', eq: 'MEC', rx: /CORREIA|CORRENTE/,
+    info: () => [I('comp', 'de qual componente', /ALTERNADOR|VENTILADOR|COMPRESSOR|GERADOR|BOMBA|CAPUZ|ELEVADOR|ROLO|PICADOR|SUSTENTA|BARRA|MOTOR|DO |DA /, 'É a correia/corrente de qual componente (alternador, ventilador, compressor, gerador, capuz, barra)?'),
+      I('sint', 'o que houve', /ROMP|PARTI|ARREBENT|SOLT|FROUXA|PATIN|DESGAST|SAIU|QUEBR/, 'Partiu, saiu do lugar, está frouxa/patinando ou desgastada?'),
+      I('med', 'código/medida', /CODIGO|MEDIDA|\d{2,}|ELOS|PASSO/, 'Qual o código/medida da correia ou o passo e nº de elos da corrente?')],
+    mec: () => ['Correia que parte de novo: conferir tensor e alinhamento das polias.', 'Levar o código exato da correia (ou a correia velha de amostra).'],
+    met: 'CORREIA/CORRENTE DO [COMPONENTE] [PARTIDA / FROUXA / DESGASTADA] – [CÓDIGO / MEDIDA]', ex: () => 'CORRENTE DO CAPUZ DO EXTRATOR SECUNDÁRIO PARTIDA – PASSO ___, ___ ELOS' },
+  { id: 'sinalizacao', nome: 'Sinalização e faixas refletivas', eq: '', rx: /FAIXAS? (REFLETIVA|DO PARA|LATERA)|ADESIVO|FITAS? (DE )?L[EI]?D|\bLEDS?\b|SIRENE|ALARME DE RE|REFLETIV/,
+    info: (cl) => [I('comp', 'qual item', /FAIXA|ADESIVO|FITA|LED|SIRENE|PLACA|REFLET|ALARME/, 'Qual item: faixa refletiva, adesivo, fita de LED, sirene de ré ou placa?'),
+      I('pos', 'posição', /LATERAL|TRASEIR|DIANTEIR|PARA.?CHOQUE|L\.?\s*[ED]\b|\bL[ED]\b|PLACA|CABINE|CAPO/, 'Em qual posição: lateral LD/LE, traseira, para-choque ou capô?' + (/reboque|prancha/.test(cl) ? ' Em qual carreta do conjunto?' : '')),
+      I('med', 'quantidade', /\d+|METRO|UNID|DUAS|TODAS/, 'Quantas faixas ou quantos metros de fita?')],
+    mec: () => ['Faixas refletivas e sinalização traseira são exigência de trânsito: o conjunto não deve ir para rodovia sem elas.'],
+    met: 'SINALIZAÇÃO: [ITEM] [DANIFICADO / FALTANDO] – [POSIÇÃO] – [QTD]', ex: () => 'SINALIZAÇÃO: 6 FAIXAS REFLETIVAS DANIFICADAS NA LATERAL LE – 2ª CARRETA' },
+  { id: 'iluminacao', nome: 'Iluminação / sinalização', eq: 'ELE', rx: /FAROL|LANTERNA|SETA|ILUMINAC|LAMPADA|LUZ (DE|DO|ALTA|BAIXA|FREIO)|TOMADA|LUZES|GIROFLEX|SINALEIRO|PISCA|CHAVE DE LUZ/,
+    info: () => [I('comp', 'qual luz', /FAROL|LANTERNA|SETA|LUZ DE (FREIO|RE)|GIROFLEX|TRABALHO|BARRA|TOMADA|PISCA|CHICOTE/, 'Qual luz: farol (alto/baixo), farol de trabalho, seta, luz de freio, lanterna, giroflex ou a tomada da carreta?'),
+      I('pos', 'posição', /DIANTEIR|TRASEIR|\bLD\b|\bLE\b|L\/D|L\/E|DIREIT|ESQUERD|CABINE|CARRETA|BARRA|CAVALO/, 'Dianteira ou traseira? LD ou LE? No cavalo, na cabine ou na carreta?'),
+      I('sint', 'o que acontece', /NAO (FUNCIONA|ACENDE)|QUEIM|PISCA|FRACA|QUEBR|SEM ILUMINA|DANIFIC|SEM LUZ/, 'Não acende, pisca, está fraca ou a peça quebrou?'),
+      I('comp', 'se é uma luz ou o circuito todo', /\bSO\b|TODAS|TODOS|AMBOS|UM LADO|DOIS LADOS|BARRAS|NENHUMA/, 'É só essa luz ou todas do mesmo circuito (ex.: todas da carreta)?')],
+    mec: () => ['Se apagou tudo da carreta, verificar tomada e chicote de engate antes de trocar lâmpada.', 'Levar a lâmpada/lanterna certa (LED, 24 V, modelo).'],
+    met: '[LUZ] [NÃO ACENDE / QUEBRADA] – [DIANTEIRA/TRASEIRA] [LD/LE] – [CAVALO / CARRETA] – [SÓ ELA / TODAS DO CIRCUITO]', ex: (cl) => /implemento/.test(cl) ? 'SEM ILUMINAÇÃO NAS BARRAS LD E LE – TODAS AS LUZES APAGADAS – TOMADA DO TRATOR OK' : 'SETA TRASEIRA LE NÃO ACENDE – NA 2ª CARRETA – DEMAIS LUZES FUNCIONAM' },
+  { id: 'eletrica', nome: 'Elétrica (painel, chicote, curto)', eq: 'ELE', rx: /ELETRIC|CHICOTE|FUSIVEL|CURTO|BUZINA|PAINEL|SENSOR|LIMPADOR|RELE|MODULO|TACOGRAFO|CODIGO DE FALHA|LUZ NO PAINEL|BANCO NAO|VIDRO ELETRIC|MAQUINA DO VIDRO/,
+    info: () => [I('comp', 'o que não funciona', /BUZINA|PAINEL|SENSOR|LIMPADOR|FAROL|VIDRO|TOMADA|CHICOTE (DA|DO|DE) \w+|FUSIVEL|RELE|MODULO|ROTOGRAMA|TACOGRAFO|ARLA|SAPATA|BANCO|CAIXA DE FUSIVEL|LEVANT/, 'O que exatamente não funciona? (ex.: painel, buzina, limpador, vidro, sensor, tomada da carreta, banco)'),
+      I('sint', 'como falha', /NAO FUNCIONA|APAG|QUEIM|AQUEC|CURTO|INTERMIT|AS VEZES|DESLIGA|CHEIRO|FUMACA|DANIFIC|ROMP|NAO LEVANTA/, 'Parou de vez, falha às vezes, desligou sozinho, esquentou ou cheirou queimado?'),
+      I('painel', 'luz ou código', /CODIGO|LUZ|ALERTA|FALHA|SPN|FMI|DTC/, 'Aparece luz ou código no painel? Qual? (foto do painel ajuda)'),
+      I('quando', 'quando começou', /CHUVA|LAVAGEM|BATIDA|SOLDA|DEPOIS|APOS|AO LIGAR|DESDE/, 'Começou depois de chuva, lavagem, solda ou batida?')],
+    mec: (u) => [...(/CURTO|AQUEC|FUMACA|CHEIRO|QUEIM/.test(u) ? ['Risco de incêndio: orientar o operador a desligar a chave geral até a avaliação.'] : []), 'Ler os códigos com scanner ou no painel antes de ir a campo.', 'Verificar fusível, relé e aterramento do circuito; se for chicote, levar terminais e emendas.'],
+    met: '[ITEM] NÃO FUNCIONA – [SEMPRE / ÀS VEZES] – PAINEL [CÓDIGO / LUZ / SEM CÓDIGO] – COMEÇOU [APÓS CHUVA / LAVAGEM / SOLDA]', ex: () => 'LIMPADOR DO PARA-BRISA NÃO FUNCIONA – PAROU DE VEZ – SEM CÓDIGO NO PAINEL – COMEÇOU APÓS LAVAGEM' },
+  { id: 'filtro', nome: 'Filtros / admissão', eq: '', rx: /FILTRO|CABECOTE DE FILTRO|ADMISS|JUNTANDO (TERRA|POEIRA)|VALVULA DE PO/,
+    info: () => [I('comp', 'qual filtro e peça', /AR\b|DIESEL|OLEO|HIDRAUL|CABINE|SEPARADOR|CABECOTE|VALVULA|TAMPA|TRAVA|CARCACA|ELEMENTO/, 'Qual filtro: de ar, diesel, óleo, hidráulico ou da cabine? É o elemento, o cabeçote, a carcaça, a tampa/trava ou a válvula de pó?'),
+      I('sint', 'o que houve', /QUEBR|TRINC|VAZ|ENTUP|JUNTANDO|SUJO|SOLT|TRAV|DANIFIC|NAO FECHA/, 'Quebrou, trincou, vaza, entupiu ou está deixando passar poeira?')],
+    mec: () => ['Poeira passando no filtro de ar danifica o motor: conferir vedação da carcaça e mangueiras de admissão.', 'Levar o código do cabeçote/carcaça para o modelo do motor.'],
+    met: 'FILTRO DE [AR / DIESEL / ÓLEO]: [PEÇA] [QUEBRADA / VAZANDO / DEIXANDO PASSAR POEIRA] – [CÓDIGO]', ex: () => 'FILTRO DE AR: VÁLVULA DE PÓ DANIFICADA – ACUMULANDO TERRA NA CARCAÇA' },
+  { id: 'vazamento', nome: 'Vazamento de óleo / diesel', eq: '', rx: /VAZAMENTO|VAZANDO|PINGANDO|ESCORRENDO|COMPLET\w* (DE |O )?OLEO|(OLEO|DIESEL|COMBUSTIVEL).{0,25}(VAZ|PING|ESCORR|BAIX|PERD)|(VAZ|PING|ESCORR|PERD).{0,25}(OLEO|DIESEL|COMBUSTIVEL)/,
+    info: () => [I('fluido', 'qual fluido', /DIESEL|COMBUST|OLEO (DO )?MOTOR|HIDRAULIC|CAMBIO|DIFERENCIAL|TRANSMISS|AGUA|ARLA|OLEO DO/, 'Qual fluido: diesel, óleo do motor, hidráulico, do câmbio ou do diferencial?'),
+      I('comp', 'de onde sai', /MANGUEIRA|CANO|TUBO|CONEXAO|RETENTOR|JUNTA|BOMBA|CILINDRO|PISTAO|BICO|FILTRO|TANQUE|CARTER|BUJAO|VALVULA|COMANDO|BLOCO|GIRO/, 'De onde sai exatamente: mangueira, cano, conexão, retentor, cilindro, bomba, filtro, tanque?'),
+      I('sint', 'intensidade', /PINGA|GOTEJ|ESCORR|JORR|SUAND|MUITO|GRANDE|POUCO|QUEBRADO/, 'Está suando, pingando, escorrendo ou jorrando?'),
+      I('med', 'quanto perdeu', /\d+ ?L\b|LITRO|NIVEL|COMPLET/, 'O nível baixou? Precisou completar quanto?')],
+    mec: () => ['Limpar e localizar o ponto exato do vazamento antes de pedir peça.', 'Hidráulico: qual função para de funcionar com o vazamento? Levar o óleo para completar.'],
+    met: 'VAZAMENTO DE [FLUIDO] NA [PEÇA] DO [SISTEMA / FUNÇÃO] – [PINGANDO / ESCORRENDO] – COMPLETADO [X L]', ex: () => 'VAZAMENTO DE ÓLEO HIDRÁULICO NO RETENTOR DO CILINDRO DO GIRO – ESCORRENDO – COMPLETADO 20 L' },
+  { id: 'implemento', nome: 'Implemento (seção, barra, mancal)', eq: 'MEC', so: /implemento|autopropelido|amarela/, rx: /LAMINAS?\b|PINO ELASTICO|ESTEIRA DO ADUBO|DISCO|HASTE|BRACO|BARRA|GANG|MANCAL|ROLO|GUIA|BOMBA DE (CALDA|VINHA)|ROCADEIRA|PONTEIRA|ARTICULA/,
+    info: (cl) => [I('comp', 'qual peça', /MANCAL|ROLAMENTO|DISCO|HASTE|PONTEIRA|EIXO|GUIA|BARRA|MOLA|CORRENTE|BICO|BOMBA|MANGUEIRA|FACA|CARDAN|CORREIA|PARAFUSO|ESTRUTURA|SUPORTE|ARTICULA/, 'Qual peça: mancal/rolamento, disco, haste/ponteira, barra, bico, bomba, corrente ou estrutura?'),
+      I('pos', 'seção e lado', /SECAO (DIANTEIR|TRASEIR)|\d.? ?(SECAO|LINHA)|\bLD\b|\bLE\b|L\/D|L\/E|DIANTEIR|TRASEIR|CENTRAL|DIREIT|ESQUERD/, posDe(cl)[0]),
+      I('sint', 'o que houve', /BAMBA|FOLGA|QUEBR|TRINC|SOLT|DESALINH|TORT|EMPEN|VAZ|ENTUP|NAO (GIRA|FUNCIONA)|TRAV/, 'Está com folga (bamba), quebrou, trincou, soltou, desalinhou, travou ou vaza?')],
+    mec: () => ['Folga em seção de grade geralmente é mancal/rolamento: levar mancal completo e parafusos.', 'Pulverizador/tanque: qual seção da barra parou e se a bomba mantém pressão.'],
+    met: '[IMPLEMENTO]: [PEÇA] [SINTOMA] – [SEÇÃO / LINHA] [LD/LE] – [QTD]', ex: () => 'GRADE: SEÇÃO TRASEIRA LD BAMBA – MANCAL COM FOLGA – TROCAR 1 MANCAL' },
+  { id: 'cabine', nome: 'Cabine (coxim, banco, porta, vidro, retrovisor)', eq: '', rx: /CABINE|GABINE|ESTR\w{0,2}BO|MACANETA|FORRO DA PORTA|FORRO DE PORTA|FECHADURA|CARENAGEM|BANCO|ASSENTO|CINTO|RETROVISOR|ESPELHO|\bPORTAS?\b|SOLEIRA|VIDRO|PALHETA|PARA.?BRISA|VEDAC.{0,4}(PORTA|CABINE)|AMORTECEDOR (A GAS|GAS|DA PORTA|DO CAPO)|ISOLA(NTE|DORES) (ACUSTICO|TRASEIRO DA)/,
+    info: () => [I('comp', 'qual peça da cabine', /COXIM|AMORTECEDOR|ESTRIBO|MACANETA|FORRO|FECHADURA|CARENAGEM|BANCO|ASSENTO|TRILHO|CINTO|RETROVISOR|ESPELHO|HASTE|PORTA|SOLEIRA|VIDRO|MAQUINA|MANIVELA|PALHETA|PARA.?BRISA|VEDAC|ISOLA|TRAVA|INTERRUP|ALAVANCA/, 'Qual peça: coxim/amortecedor da cabine, estribo, porta (maçaneta, fechadura, forro), banco (trilho, regulagem), cinto, vidro (máquina), retrovisor ou palheta?'),
+      I('pos', 'lado', LADO_RX, 'De qual lado: motorista (LE) ou passageiro (LD)? Dianteiro ou traseiro?'),
+      I('sint', 'o que houve', /QUEBR|TRINC|SOLT|RASG|DESGAST|TRAV|NAO (FECHA|ABRE|SOBE|DESCE|RECOLHE|FUNCIONA)|FALTA|DANIFIC|FOLGA|GAST|RACH|SEM /, 'Quebrou, trincou, soltou, travou, não abre/fecha, não sobe/desce ou está faltando?')],
+    mec: () => ['Cinto, banco, retrovisor, para-brisa e porta são itens de segurança da inspeção: priorizar se impedem a operação.', 'Confirmar o código da peça para o modelo (cabines mudam por versão).'],
+    met: 'CABINE: [PEÇA] [QUEBRADA / SOLTA / NÃO FUNCIONA] – [LD/LE, DIANTEIRO/TRASEIRO] – [TROCAR / REGULAR]', ex: (cl, u) => /VIDRO|MAQUINA/.test(u) ? 'CABINE: MÁQUINA DO VIDRO LE NÃO SOBE – VIDRO ELÉTRICO – TROCAR MÁQUINA' : /PALHETA/.test(u) ? 'CABINE: PALHETAS DO PARA-BRISA DESGASTADAS – TROCAR O PAR' : 'CABINE: COXIM TRASEIRO DA CABINE LD QUEBRADO – CABINE BATENDO – TROCAR' },
+  { id: 'lubrificacao', nome: 'Lubrificação / engraxamento', eq: '', rx: /LUBRIFICA|ENGRAX|TAMBOR DE GRAXA|GRAXEIRA|BOMBA DE GRAXA|TROCA[R]? (DE |DO )?OLEO/,
+    info: () => [I('comp', 'qual ponto ou equipamento de lubrificação', /GRAXEIRA|REVOLVER|TAMBOR|BOMBA|MANGUEIRA|PINO|PONTO|CENTRAL/, 'É lubrificação de rotina ou uma peça do sistema (revólver, bomba, mangueira, graxeira, central automática)?'),
+      I('sint', 'o que houve', /QUEBR|VAZ|ENTUP|NAO (FUNCIONA|PUXA|SAI)|FALTA|SECO|TRAV/, 'O ponto está sem graxa/travado ou a peça do sistema quebrou, entupiu ou vaza?')],
+    mec: () => ['Lubrificação de rotina é preventiva: deve sair do plano de lubrificação, não como corretiva.'],
+    met: 'LUBRIFICAÇÃO: [PONTO / PEÇA] [SEM GRAXA / QUEBRADO / ENTUPIDO] – [POSIÇÃO]', ex: () => 'LUBRIFICAÇÃO: REVÓLVER DE ENGRAXAMENTO DO COMBOIO QUEBRADO – NÃO SAI GRAXA' },
+  { id: 'estrutura', nome: 'Estrutura e solda', eq: 'MEC', rx: /SOLDA|SOLDAR|CALDEIRARIA|SUPORTE|PARA.?LAMA|PARA.?CHOQUE|GRADE (FRONTAL|DE PROTE|DO CAPO|SUPERIOR)|ESCADA|DEGRAU|TAMPA|TRAVA|CAPO|PROTECAO|CHAPA|ESTRUTURA|TRINCA|GANCHO|BATENTE|BERCO|\bH\b|ASSOALHO|TABUA|CHASSI|CORUJA|PORTA DE VISITA|EXTINTOR|CUNHA|CALCO DE RODA|BOCA DE LOBO|PLACA SOLAR|CARRETEL|REGISTRO|VASO|CONTRA ?PINO|LENCOL/,
+    info: () => [I('comp', 'qual peça', /SUPORTE|PARA.?LAMA|PARA.?CHOQUE|GRADE|ESCADA|DEGRAU|BANCO|PORTA|VEDAC|TAMPA|TRAVA|ADESIVO|ESPELHO|RETROVISOR|CAPO|PROTECAO|CHAPA|GANCHO|CINTO|PALHETA|VIDRO|PARA.?BRISA|BATENTE|BORRACHA|MAQUINA/, 'Qual peça exatamente e em qual parte do equipamento?'),
+      I('pos', 'posição', /\bLD\b|\bLE\b|L\/D|L\/E|DIREIT|ESQUERD|DIANTEIR|TRASEIR|SUPERIOR|INFERIOR|MOTORISTA|PASSAGEIRO|FRONTAL|CAPO/, 'De qual lado (LD/LE) e se é dianteiro ou traseiro?'),
+      I('sint', 'o que houve', /QUEBR|TRINC|SOLT|AMASS|RASG|DESGAST|TRAV|NAO (FECHA|ABRE|SOBE|DESCE|LEVANTA)|FALTA|PERD|SEM |DANIFIC/, 'Quebrou, trincou, soltou, amassou, travou ou falta a peça?'),
+      I('med', 'solda ou peça nova', /SOLDA|TROCA|SUBSTITU|RECUPER|FABRIC|CODIGO|JA ESTAO/, 'Dá para soldar/recuperar ou precisa de peça nova (código)?')],
+    mec: () => ['Solda em equipamento com eletrônica: desligar a bateria/módulos antes de soldar.', 'Se for peça nova, confirmar o código e se já está no almoxarifado.'],
+    met: '[PEÇA] [QUEBRADA / TRINCADA / SOLTA] – [LD/LE, DIANTEIRO/TRASEIRO] – [SOLDAR / TROCAR]', ex: (cl, u) => /VIDRO|MAQUINA/.test(u) ? 'MÁQUINA DO VIDRO LD NÃO SOBE – VIDRO ELÉTRICO – TROCAR MÁQUINA' : /PALHETA/.test(u) ? 'PALHETAS DO PARA-BRISA DESGASTADAS – TROCAR O PAR' : 'SUPORTE DO PARA-LAMA TRASEIRO LD QUEBRADO – SOLDAR' },
+];
+const SERV_GEN = { id: 'geral', nome: 'Serviço não identificado', eq: '',
+  info: () => [I('comp', 'qual peça ou sistema', /$^/, 'Qual peça ou sistema está com problema?'), I('sint', 'o que acontece', /$^/, 'O que o operador percebeu: barulho, vazamento, não liga, quebrou, travou?'), I('quando', 'quando acontece', /SEMPRE|AS VEZES|CARREG|DESDE/, 'Acontece sempre ou só em alguma situação (carregado, frio, ao ligar)?')],
+  mec: () => ['Sem saber o defeito, o mecânico vai a campo só para avaliar: confirmar com o operador antes de deslocar a equipe.'],
+  met: '[PEÇA / SISTEMA] – [O QUE ACONTECE] – [POSIÇÃO: EIXO, LADO] – [QUANDO ACONTECE]', ex: () => 'COMPONENTE ___ – O QUE ACONTECE ___ – POSIÇÃO ___ – QUANDO ACONTECE ___' };
+
+const FALTA_CAT = { sint: 'Sintoma: o que está acontecendo', comp: 'Componente exato (qual peça ou sistema)', pos: 'Posição: eixo, lado, interno/externo', med: 'Medida, quantidade ou código da peça', painel: 'Luz, código ou leitura do painel', quando: 'Quando acontece', fluido: 'Qual fluido e onde vaza' };
+const AV_GEN = /^(VERIFICAR|AVALIAR) (PARTE )?ELETRIC|PERCA DE (FORCA|POTENCIA)$|^NAO ACELERA$|^SEM PARTIDA$|^VERIFICAR BOMBA|^AVALIAR (BATERIA|AR)|^TEMPERATURA ELEVADA$|^ROTOGRAMA$/;
 const AV_ACAO = /TROCA|TROCAR|SUBSTITU|CONSERTAR|RECUPERAR|SOLDAR|COLOCAR|COMPLETAR|REGULAR|INSTALAR/;
-const AV_EIXO = /\d\s*[°ºO]?\s*(E\s*\d\s*[°ºO]?\s*)?EIXO|EIXO (DIANTEIRO|TRASEIRO)|(PRIMEIRO|SEGUNDO|TERCEIRO|QUARTO|QUINTO|ULTIMO) EIXO|DIANTEIR|TRASEIR/;
-const AV_LADO = /L\s*\/\s*[ED]\b|\bL[ED]\b|ESQUERD|DIREIT|AMBOS OS LADOS|\bOS 2\b|\bPAR\b/;
-const AV_LOCAL = /FAZ|FRENTE|PATIO|BARRACAO|TRAJETO|USINA|OFICINA|TALHAO|\b\d{4}\b.*(ALEGRE|JOSE|JAMAICA)|SENTIDO|BLOCO|CANAPOLIS|PIRAPITINGA|RANCHO|SACI|GOIABEIRA|BABILONIA|PLANALTO|PRIMAVERA/;
-const AV_ESPEC = /\d+\s*\/\s*\d+|\d+\s*(MM|POL|"|CM|AMP|V\b)|\b\d+\s+(SUPORTES|BALANCAS|MOLAS|PNEUS|CORREIAS|UNIDADES|UN\b)|\bDUAS\b|\bDOIS\b|COMPRA (URGENTE|EMERGENCIAL|NORMAL)|AGUARDANDO (PECA|MATERIAL)|CODIGO|\bREF\b/;
-const AV_MODELO = { 'Pneu': 'PNEU ___ (furado/cortado) – ___º EIXO – LD/LE – INTERNO/EXTERNO – PARADO EM ___', 'Mola/suspensão': '___ (mola/jumelo/balança) QUEBRADA – ___º EIXO – LD/LE – PARADO EM ___',
-  'Freio': 'FREIO ___ (lona/cuíca) ___ – ___º EIXO – LD/LE – PARADO EM ___', 'Farol/lanterna/seta': '___ (farol/seta/lanterna) NÃO FUNCIONA – DIANTEIRO/TRASEIRO – LD/LE – EQUIPAMENTO EM ___',
-  'Mangueira': 'VAZAMENTO NA MANGUEIRA DO ___ (bitola ___) – EQUIPAMENTO EM ___', 'Hidráulico': '___ NÃO LEVANTA / VAZANDO NO CILINDRO DO ___ – COMANDO RESPONDE? ___ – PARADO EM ___',
-  'Vazamento de ar/gás': 'VAZAMENTO DE ___ EM ___ (mangueira/válvula/cano) – POSIÇÃO ___ – PARADO EM ___', 'Combustível/óleo': 'VAZAMENTO DE ___ (óleo/diesel) EM ___ – POSIÇÃO ___ – PARADO EM ___',
-  'Elétrica': '___ NÃO FUNCIONA (farol/partida/painel) – O QUE ACONTECE: ___ – PARADO EM ___', 'Bateria/partida': 'SEM PARTIDA – painel acende? motor de arranque gira? ___ – PARADO EM ___',
-  'Motor/potência': 'PERDA DE FORÇA – QUANDO: ___ – SINAIS: ___ (fumaça, luz no painel, código) – PARADO EM ___' };
-const ELETR = /Farol|Bateria|Alternador|Elétrica|Chave|Ar condicionado/;
+
+/* ---------- orientar: serviços, perguntas e método de escrita para uma OS ---------- */
+const limpaTit = (t) => String(t || '').replace(/^\s*INSP\s*-?\s*[A-Z0-9]{2,6}\s*-\s*/i, '').replace(/^\s*OS:\s*\d+\s*-\s*/i, '').replace(/^\s*\d{8}\s*-\s*/, '');
+function orientar(o) {
+  o = { ...o, tit: limpaTit(o.tit || (o.txt || '').split(' | ')[0]), desc: o.tit ? o.desc : (o.txt || '').split(' | ').slice(1).join(' | ') };
+  const txt = [o.tit, o.desc].filter(Boolean).join(' | ');
+  const u = SA(txt), t = SA(o.tit || o.txt || '').split('|')[0].trim(), cl = classeDe(o.at, o.tags);
+  const tipo = o.tipo || (/^MA02/.test(o.cat) ? 'Condicional' : /^MA07/.test(o.cat) ? 'Falha operacional' : 'Corretiva');
+  let sv = SERVICOS.filter((s) => (!s.so || s.so.test(cl)) && s.rx.test(u));
+  // "vazamento de gás" em caminhão: se não fala de ar-condicionado, é sistema de ar
+  if (sv.some((s) => s.id === 'ar') && sv.some((s) => s.id === 'ac') && !/AR.?CONDICIONADO|NAO GELA/.test(u)) sv = sv.filter((s) => s.id !== 'ac');
+  if (sv.some((s) => s.id === 'externo')) sv = sv.filter((s) => s.id === 'externo');
+  if (sv.some((s) => s.id === 'quinta')) sv = sv.filter((s) => s.id !== 'suspensao');
+  if (sv.some((s) => s.id === 'cabine') && /BANCO|CABINE|GABINE|PORTA/.test(u)) sv = sv.filter((s) => s.id !== 'suspensao' && s.id !== 'estrutura');
+  if (sv.some((s) => s.id === 'turbo' || s.id === 'escape')) sv = sv.filter((s) => !['estrutura', 'filtro', 'potencia'].includes(s.id) || /PERCA|PERDA|SEM FORCA/.test(u) && s.id === 'potencia');
+  if (sv.some((s) => s.id === 'direcao')) sv = sv.filter((s) => s.id !== 'cubo' && s.id !== 'levante' || /ROLAMENTO|RODA/.test(u));
+  if (sv.some((s) => s.id === 'sinalizacao')) sv = sv.filter((s) => s.id !== 'iluminacao' && s.id !== 'estrutura');
+  if (sv.some((s) => s.id === 'motor')) sv = sv.filter((s) => s.id !== 'potencia' || /PERCA|PERDA|SEM FORCA/.test(u));
+  if (sv.some((s) => s.id === 'comandohid')) sv = sv.filter((s) => s.id !== 'levante' || /NAO (LEVANTA|DESCE)|CAIXOTE/.test(u));
+  if (sv.some((s) => s.id === 'suspensao') && /PEGANDO NO PNEU|NO PNEU|ENCOSTAND/.test(u)) sv = sv.filter((s) => s.id !== 'pneu');
+  if (sv.some((s) => s.id === 'arla')) sv = sv.filter((s) => s.id !== 'eletrica' && s.id !== 'potencia');
+  if (sv.some((s) => ['mangueira', 'arrefecimento', 'bico', 'ar', 'levante'].includes(s.id))) sv = sv.filter((s) => s.id !== 'vazamento');
+  if (sv.some((s) => ['elevador', 'colheita', 'rodante'].includes(s.id))) sv = sv.filter((s) => s.id !== 'estrutura' && s.id !== 'correia' || /CORRENTE DO CAPUZ/.test(u));
+  if (sv.some((s) => s.id === 'iluminacao')) sv = sv.filter((s) => s.id !== 'eletrica' || /CURTO|FUSIVEL|PAINEL/.test(u));
+  if (sv.some((s) => ['suspensao', 'direcao', 'elevador', 'colheita', 'comandohid', 'freio', 'rodante'].includes(s.id))) sv = sv.filter((s) => s.id !== 'levante' || /CAIXOTE|CAIXA NAO|BASCUL|SAPATA/.test(u));
+  if (sv.length > 1) sv = sv.filter((s) => s.id !== 'estrutura' || /SOLDA|CALDEIRARIA|PARA.?LAMA|ESCADA|GRADE|PARA.?CHOQUE/.test(u));
+  sv = sv.slice(0, 2);
+  const gen = !sv.length || AV_GEN.test(t) || (/^(VERIFICAR|AVALIAR|REVISAR|CHECAR)\b/.test(t) && !/QUEBR|VAZ|ESTOUR|FURAD|SOLT|TRAV|NAO /.test(u));
+  const base = sv.length ? sv : [SERV_GEN];
+  // itens de informação (sem repetir categoria/rótulo)
+  const vistos = new Set(), itens = [];
+  base.forEach((s) => s.info(cl, u).forEach((it) => { const k = it.lbl; if (!vistos.has(k)) { vistos.add(k); itens.push({ ...it, ok: it.rx.test(u), sv: s.nome }); } }));
+  const op = [], fk = [], falta = [];
+  if (gen && sv.length) op.push(`"${(o.tit || t).split('|')[0].trim()}" não diz o defeito. O que o operador percebeu?`);
+  itens.filter((i) => !i.ok).forEach((i) => { op.push(i.q); falta.push(i.lbl); if (!fk.includes(i.cat)) fk.push(i.cat); });
+  if (tipo === 'Condicional') {
+    if (!ESPEC_RX.test(u)) { op.push(sv.length && !gen ? 'Qual o código (ou referência do catálogo) e a quantidade da peça a comprar?' : 'Qual peça precisa comprar: nome, código (se souber), medida e quantidade?'); falta.push(sv.length && !gen ? 'código e quantidade da peça' : 'peça a comprar (código, medida, quantidade)'); if (!fk.includes('med')) fk.push('med'); }
+    op.push('O equipamento segue operando? Até quando aguenta sem a peça?');
+  }
+  if (tipo === 'Falha operacional') {
+    if (!/BAT|TOMB|TOCO|BURACO|MANOBRA|COLIS|ENROSC|PASSOU|ACIDENTE|PERDEU|ATING/.test(u)) { op.unshift('O que aconteceu exatamente: batida, tombamento, toco, buraco, manobra, perda de peça? Quando?'); falta.push('como aconteceu a falha/acidente'); }
+    op.push('Quais peças foram danificadas? Liste todas na OS.', 'O equipamento consegue se deslocar sozinho?');
+  }
+  const mec = [...new Set(base.flatMap((s) => s.mec(u, cl)))].slice(0, 4);
+  // como esta OS deveria ficar: o texto da própria OS + lacunas só no que falta
+  const titU = limpaTit(o.tit).toUpperCase().replace(/\s+/g, ' ').replace(/[.\s]+$/, '').trim();
+  const lac = [...new Set(itens.filter((i) => !i.ok).map((i) => '[' + i.lbl.toUpperCase() + ']'))];
+  if (tipo === 'Condicional' && !ESPEC_RX.test(u)) lac.push('[CÓDIGO / QTD]');
+  if (tipo === 'Falha operacional' && !/BAT|TOMB|TOCO|BURACO|MANOBRA|COLIS|ENROSC|PASSOU|ACIDENTE|PERDEU|ATING/.test(u)) lac.unshift('[O QUE ACONTECEU]');
+  const sug = titU.length < 4 ? '' : (tipo === 'Condicional' && !/^(COMPRA|REQUISI)/.test(titU) ? 'COMPRA: ' : tipo === 'Falha operacional' ? 'FALHA OPERACIONAL: ' : '') + titU + (lac.length ? ' – ' + lac.join(' – ') : '');
+  if (tipo === 'Falha operacional') mec.push('Registrar fotos do dano para a análise da falha operacional (e do sinistro, se houver).');
+  const sep = sv.length > 1 || (String(o.tit || '').match(/\s\/\s|;/g) || []).length >= 1;
+  let met = base.map((s) => s.met).join('  +  ');
+  let ex = base.map((s) => s.ex(cl, u)).join('  /  ');
+  if (tipo === 'Condicional') { met = 'COMPRA: [PEÇA] [CÓDIGO / MEDIDA] – [QTD] – MOTIVO: ' + base[0].met; ex = 'COMPRA: ' + base[0].ex(cl, u) + ' – EQUIPAMENTO SEGUE OPERANDO'; }
+  if (tipo === 'Falha operacional') { met = 'FALHA OPERACIONAL: [O QUE ACONTECEU] – DANOS: [PEÇA 1, PEÇA 2] – ' + base[0].met; ex = 'FALHA OPERACIONAL: ' + base[0].ex(cl, u); }
+  return { cl, sv: sv.map((s) => s.nome), svIds: sv.map((s) => s.id), eqEsperada: sv[0] ? sv[0].eq : '', gen, itens, op: op.slice(0, 6), mec, met, ex, sug, falta, fk, sep, tipo };
+}
+
+/* ---------- avaliação automática (CSV "OS_Em_Progresso" do Tampermonkey) ----------
+   Nota calibrada nas OS avaliadas manualmente. O local não conta: vem das tags da OS. */
 function avaliarAuto(x, todos) {
   const txt = [x.tit, x.desc].filter(Boolean).join(' | '), u = SA(txt), t = SA(x.tit).trim();
-  const comps = AV_COMP.filter((c) => c[1].test(u)), nomes = comps.map((c) => c[0]);
-  const sint = AV_SINT.test(u), acao = AV_ACAO.test(u), espec = AV_ESPEC.test(u), local = AV_LOCAL.test(u);
-  const gen = AV_GEN.test(t) || (/^(VERIFICAR|AVALIAR|REVISAR|CHECAR)\b/.test(t) && !sint);
-  const posic = comps.some((c) => c[2]), pneu = /PNEU/.test(u), mf = /MOLA|FREIO|CUICA|BALANCA|SUSPENS/.test(u);
-  const need = []; if (posic) { if (pneu || mf) need.push(['eixo', AV_EIXO.test(u)]); need.push(['lado', AV_LADO.test(u)]); }
-  const vazio = t.length < 4, curto = txt.length < 18, tipo = /^MA02/.test(x.cat) ? 'Condicional' : /^MA07/.test(x.cat) ? 'Falha operacional' : 'Corretiva';
-  const multi = (String(x.tit).match(/\s\/\s|\s-\s|;|\d\)/g) || []).length >= 2;
+  const o = orientar({ tit: x.tit, desc: x.desc, at: x.at, cat: x.cat, tags: x.tags });
+  const vazio = t.length < 4, espec = ESPEC_RX.test(u), curto = txt.length < 18, tipo = o.tipo;
+  const sintI = o.itens.filter((i) => i.cat === 'sint'), outI = o.itens.filter((i) => i.cat !== 'sint');
   let n = 0;
   if (!vazio) {
-    n += comps.length && !gen ? 30 : 5;
-    n += sint ? 20 : acao ? 12 : 0;
-    n += posic ? Math.round(15 * need.filter((q) => q[1]).length / need.length) : 15;
-    n += espec ? 15 : comps.length && !gen ? 8 : 0;
-    n += local ? 15 : 0;
-    if (gen) n = Math.min(n, 35);
+    n += o.sv.length && !o.gen ? 30 : 5;
+    n += (sintI.length ? sintI.every((i) => i.ok) : /QUEBR|VAZ|ESTOUR|FURAD|SOLT|TRAV|NAO /.test(u)) ? 20 : AV_ACAO.test(u) ? 12 : 0;
+    n += outI.length ? Math.round(15 * outI.filter((i) => i.ok).length / outI.length) : 15;
+    n += espec ? 15 : o.sv.length && !o.gen ? 8 : 0;
+    n += 15; // local: informado pelas tags
+    if (o.gen) n = Math.min(n, 35);
     if (curto && !espec) n -= 10;
     n = Math.max(0, Math.min(100, n));
   }
-  // o que falta + perguntas ao operador
-  const falta = [], perg = [];
-  if (vazio) { falta.push('OS sem título e sem descrição'); perg.push('Qual o serviço? O que aconteceu com o equipamento?'); }
-  else {
-    if (!comps.length || gen) { falta.push('qual componente exato'); perg.push('Qual peça ou sistema está com problema?'); }
-    if (!sint) { falta.push('sintoma (o que está acontecendo)'); perg.push('O que está acontecendo: vaza, quebrou, não liga, não levanta?'); }
-    need.filter((q) => !q[1]).forEach((q) => { falta.push(q[0] === 'eixo' ? 'qual eixo' : 'qual lado (LD/LE)'); perg.push(q[0] === 'eixo' ? `Em qual eixo${pneu ? ' (e é interno ou externo)' : ''}?` : 'De qual lado: LD ou LE?'); });
-    if (!local) { falta.push('onde está o equipamento'); perg.push('Onde o equipamento está agora (frente, fazenda, pátio)?'); }
-    if (tipo === 'Condicional' && !espec) { falta.push('quantidade ou medida da peça a comprar'); perg.push('Qual peça precisa comprar, medida e quantidade?'); }
-  }
-  // coerência
-  const pb = [], eq = SA(x.eq);
+  const pb = [], eq = /TERCEIRO/i.test(x.eq || '') ? '' : SA(x.eq);
   if (vazio) pb.push('OS sem título');
-  if (multi) pb.push('várias falhas na mesma OS (mistura serviços)');
-  if (nomes.length && nomes.every((k) => ELETR.test(k)) && /^MEC|MECANICA/.test(eq) && !/ELE/.test(eq)) pb.push('serviço elétrico direcionado para Mecânica');
-  if (nomes.length && !nomes.some((k) => ELETR.test(k)) && /^ELE|ELETRICA/.test(eq) && /Mangueira|Hidráulico|Mola|Freio|Cardan|Estrutura/.test(nomes.join())) pb.push('serviço mecânico em equipe errada (Elétrica)');
-  if (tipo === 'Corretiva' && /SOLICITAR|PEDIDO DE COMPRA|QUANDO (POSSIVEL|PUDER)|PROGRAMAR|PREVENTIV/.test(u)) pb.push('parece condicional: equipamento segue operando');
-  if (tipo === 'Condicional' && /SEM PARTIDA|NAO LIGA|PAROU|PARADO|NAO ANDA|NAO LEVANTA|ESTOUR|FURAD/.test(u)) pb.push('deveria ser corretiva: a falha impede operar (corretiva)');
-  if (tipo === 'Condicional' && (gen || !comps.length)) pb.push('condicional sem dizer a peça a comprar');
-  const chave = (o) => SA(o.tit).replace(/[^A-Z0-9 ]/g, ' ').split(/\s+/).filter((w) => w.length > 3 && !/^(VERIFICAR|AVALIAR|TROCAR|FAZER|PARA|COM|DO|DA|NO|NA)$/.test(w));
-  const kx = chave(x), dias = (o) => Math.abs(new Date(o.dc || 0) - new Date(x.dc || 0)) / 864e5;
-  const dup = !gen && kx.length >= 2 && todos.find((o) => o !== x && o.at && o.at === x.at && dias(o) <= 15 && (() => { const ko = new Set(chave(o)); return kx.filter((w) => ko.has(w)).length >= 2; })());
+  const segs = String(x.tit).split(/\s+\/\s*|\s*\/\s+|;/).map((g) => g.trim()).filter((g) => g.length > 3);
+  const ids = new Set(segs.map((g) => (orientar({ tit: g, at: x.at, cat: x.cat, tags: x.tags }).svIds[0])).filter(Boolean));
+  if (!vazio && (ids.size >= 2 || segs.length >= 3)) pb.push('várias falhas na mesma OS (mistura serviços): abrir uma OS por falha');
+  if (o.eqEsperada === 'ELE' && /^(MEC|LUB|BRC)/.test(eq)) pb.push(`serviço elétrico (${o.sv[0]}) direcionado para Mecânica: equipe errada`);
+  if (o.eqEsperada === 'BRC' && eq && !/BRC|BORR/.test(eq)) pb.push('pneu fora da Borracharia: equipe errada');
+  if (o.eqEsperada === 'MEC' && /^ELE/.test(eq) && !o.sv.some((s) => /Elétrica|Ilumina|Partida|ARLA|Ar-cond|Alternador|Chave/.test(s))) pb.push(`serviço mecânico (${o.sv[0]}) na Elétrica: equipe errada`);
+  if (tipo === 'Corretiva' && /TROCA DE OLEO|LUBRIFICA|ENGRAX|REVISAO DE/.test(u)) pb.push('serviço preventivo aberto como corretiva');
+  if (tipo === 'Corretiva' && /SOLICITAR|PEDIDO DE COMPRA|COMPRA NORMAL|QUANDO (POSSIVEL|PUDER)|PROGRAMAR/.test(u)) pb.push('parece condicional: equipamento segue operando');
+  if (tipo === 'Condicional' && /SEM PARTIDA|NAO LIGA|PAROU|PARADO|NAO ANDA|NAO LEVANTA|ESTOUR|FURAD|CAIU|ROMP|REBENT|SEM FREIO|NAO ENGATA/.test(u)) pb.push('deveria ser corretiva: a falha impede operar (corretiva)');
+  if (tipo === 'Condicional' && !espec && (o.gen || !o.sv.length)) pb.push('condicional sem dizer a peça a comprar');
+  const chave = (q) => SA(q.tit).replace(/[^A-Z0-9 ]/g, ' ').split(/\s+/).filter((w) => w.length > 3 && !/^(VERIFICAR|AVALIAR|TROCAR|FAZER|PARA|COM)$/.test(w));
+  const kx = chave(x), dias = (q) => Math.abs(new Date(q.dc || 0) - new Date(x.dc || 0)) / 864e5;
+  const dup = !o.gen && kx.length >= 2 && todos.find((q) => q !== x && q.at && q.at === x.at && dias(q) <= 15 && (() => { const ko = new Set(chave(q)); return kx.filter((w) => ko.has(w)).length >= 2; })());
   if (dup) pb.push(`possível duplicidade com a OS ${dup.os}`);
-  if (pb.some((q) => /condicional|corretiva/.test(q))) perg.push('O equipamento parou ou segue operando?');
-  if (dup) perg.push(`É a mesma falha da OS ${dup.os}?`);
-  if (pb.some((q) => /várias falhas/.test(q))) perg.push('Qual dessas falhas parou o equipamento? Dá para abrir uma OS por falha?');
   const cl = clDe(n), ent = n >= 75 ? 'Sim' : n >= 50 ? 'Parcial' : 'Não';
-  const peca = !nomes.length || gen ? 'Nenhuma definida' : nomes.join(', ') + (espec ? '' : ' – confirmar medida/quantidade no local');
-  const leit = vazio ? 'Não há o que fazer com essa OS.' : ent === 'Sim' ? `Dá para sair com a peça: ${nomes.join(', ').toLowerCase()}${local ? ', e sabe onde o equipamento está' : ''}.`
-    : ent === 'Parcial' ? `Entende que é ${nomes.length ? nomes.join(', ').toLowerCase() : 'um defeito'}, mas precisa confirmar ${falta.slice(0, 2).join(' e ') || 'detalhes'} antes de ir.`
-    : `Não dá para saber o serviço sem ligar para o operador: falta ${falta.slice(0, 2).join(' e ') || 'informação'}.`;
-  return { os: x.os, nt: x.nt, at: x.at, cat: x.cat, tipo, eq: x.eq, cr: x.cr, dc: x.dc, txt: txt || '(vazio)', ent, nota: n, cl, peca,
-    coer: pb.length ? 'Atenção: ' + pb.join('; ') : 'Coerente', leit, falta: falta.join(', ') || '—', perg: perg.join(' '), escr: AV_MODELO[nomes[0]] || 'COMPONENTE ___ – O QUE ACONTECE ___ – POSIÇÃO (eixo/lado) ___ – EQUIPAMENTO EM ___', ab: x.ab, auto: true };
+  const servs = o.sv.join(' e ').toLowerCase();
+  const peca = vazio || o.gen || !o.sv.length ? 'Nenhuma definida: o defeito não foi descrito' : `${o.sv.join(', ')}${espec ? '' : ' – confirmar peça, medida ou código antes de sair'}`;
+  const leit = vazio ? 'Não há o que fazer com essa OS: sem título e sem descrição.' : ent === 'Sim' ? `Dá para sair com a peça certa: ${servs}, com o que precisa saber descrito.`
+    : ent === 'Parcial' ? `Entende que é ${servs || 'um defeito'}, mas precisa confirmar ${o.falta.slice(0, 2).join(' e ') || 'detalhes'} antes de sair.`
+    : `Não dá para saber o serviço sem falar com o operador: falta ${o.falta.slice(0, 2).join(' e ') || 'informação'}.`;
+  return { os: x.os, nt: x.nt, at: x.at, cat: x.cat, tipo, eq: x.eq, cr: x.cr, dc: x.dc, tit: x.tit, desc: x.desc, tags: x.tags, txt: txt || '(vazio)', ent, nota: n, cl, peca,
+    coer: pb.length ? 'Atenção: ' + pb.join('; ') : 'Coerente', leit, falta: vazio ? 'OS sem título e sem descrição' : o.falta.join(', ') || '—', fk: vazio ? ['comp', 'sint'] : o.fk, ab: x.ab, auto: true };
 }
+function reavaliar() { const L = [...ASSERT.values()].filter((a) => a.auto).map((a) => ({ ...a, tit: a.tit ?? a.txt, desc: a.desc ?? '' })); L.forEach((x) => ASSERT.set(x.os, avaliarAuto(x, L))); }
 const NO_ESCOPO = (x) => /^MA0[127]/.test(x.cat) && (membro(x.cr) || x.ab);
 
 /* ---------- rotas (abas) ---------- */
@@ -1446,6 +1839,7 @@ window.addEventListener('hashchange', irPara);
 
 /* ---------- regras de leitura ---------- */
 const COER = [
+  ['Serviço preventivo aberto como corretiva', /preventivo aberto como corretiva/i, 'fa-calendar-check'],
   ['Corretiva que deixa o equipamento operar (deveria ser condicional)', /parece condicional|é preventiva/i, 'fa-right-left'],
   ['Condicional que parou o equipamento (deveria ser corretiva)', /deveria ser corretiva|impede operar \(corretiva\)|exigir parar|impedir a partida/i, 'fa-circle-stop'],
   ['Condicional sem dizer a peça a comprar', /condicional sem dizer|não é pedido de peça|condicional deveria dizer/i, 'fa-cart-shopping'],
@@ -1454,21 +1848,17 @@ const COER = [
   ['Possível OS duplicada', /duplicidade/i, 'fa-clone'],
   ['OS vazia', /OS sem título/i, 'fa-file-circle-xmark'],
 ];
-const FALTA = [
-  ['Sintoma: o que está acontecendo', /sintoma|o que acontece|o que h[áa]|causa observada|o que est[áa]|motivo|o que o chicote|qual o problema|o que j[áa] foi|h[áa] vazamento|onde vaza|que g[áa]s|o que é|o que aconteceu|quebrou ou só/i],
-  ['Componente exato (qual peça ou circuito)', /qual (mangueira|correia|cardan|tirante|filtro|tomada|cano|bico|componente|chicote|circuito|defeito)|o que [ée] para fazer|separar os|peça aguardada/i],
-  ['Onde o equipamento está', /onde est[áa]/i],
-  ['Posição: eixo, lado, dianteiro ou traseiro', /lado|eixo|dianteir|qual se[cç][aã]o|qual guia|barra|quais cubos|traseiro/i],
-  ['Quantidade ou medida', /quant|bitola|medida/i],
-];
+const FALTA = Object.values(FALTA_CAT).map((k) => [k]);
+const orientacao = (a) => { if (!a._o) a._o = orientar({ tit: a.tit ?? a.txt, desc: a.desc ?? '', at: a.at, cat: a.cat, tipo: a.tipo, tags: a.tags }); return a._o; };
 const probsDe = (a) => { if (!a._p) a._p = COER.filter(([, re]) => re.test(a.coer + ' ' + a.leit)).map((c) => c[0]); return a._p; };
-const faltaDe = (a) => { if (!a._f) a._f = !a.falta || a.falta === '—' ? [] : FALTA.filter(([, re]) => re.test(a.falta)).map((c) => c[0]); return a._f; };
+const FALTA_RX = { sint: /sintoma|o que acontece|o que h[áa]|o que est[áa]|qual o problema|o que é|o que aconteceu|quebrou ou só/i, comp: /qual (mangueira|correia|cardan|tirante|filtro|tomada|cano|bico|componente|chicote|circuito|defeito|pe[çc]a)|separar os|peça aguardada/i, pos: /lado|eixo|dianteir|qual se[cç][aã]o|qual guia|barra|quais cubos|traseiro|interno|externo/i, med: /quant|bitola|medida|c[óo]digo/i, painel: /painel|c[óo]digo de falha|luz/i, quando: /quando|sempre|às vezes/i, fluido: /fluido|vaza/i };
+const faltaDe = (a) => { if (!a._f) a._f = (a.fk || (!a.falta || a.falta === '—' ? [] : Object.keys(FALTA_RX).filter((k) => FALTA_RX[k].test(a.falta)))).map((k) => FALTA_CAT[k]).filter(Boolean); return a._f; };
 const CL_COR = { Boa: '#3C7A35', Regular: '#B98A2E', Insuficiente: '#A8442A' };
 const clDe = (n) => n >= 75 ? 'Boa' : n >= 50 ? 'Regular' : 'Insuficiente';
 const media = (arr) => arr.length ? Math.round(arr.reduce((s, a) => s + a.nota, 0) / arr.length) : null;
 
 /* ---------- filtros da página 2 ---------- */
-const FA = { rec: 'todas', tipo: '', cl: new Set(), pes: '', inc: '', falta: '', q: '' };
+const FA = { rec: 'todas', tipo: '', cl: new Set(), pes: '', inc: '', falta: '', serv: '', q: '' };
 let pagAbe = 0;
 const POR_PAG_ABE = 15;
 function filtrarAbe(ign) {
@@ -1476,7 +1866,8 @@ function filtrarAbe(ign) {
   return [...ASSERT.values()].filter((a) =>
     (ign === 'rec' || FA.rec === 'todas' || a.ab) && (ign === 'tipo' || !FA.tipo || a.tipo === FA.tipo) && (ign === 'cl' || !FA.cl.size || FA.cl.has(a.cl)) &&
     (ign === 'pes' || !FA.pes || membro(a.cr) === EQUIPE.find((e) => e.k === FA.pes)) && (ign === 'inc' || !FA.inc || probsDe(a).includes(FA.inc)) &&
-    (ign === 'falta' || !FA.falta || faltaDe(a).includes(FA.falta)) && (!q || norm([a.os, a.nt, a.at, a.txt, a.cr, a.cat].join(' ')).includes(q)))
+    (ign === 'falta' || !FA.falta || faltaDe(a).includes(FA.falta)) && (ign === 'serv' || !FA.serv || (orientacao(a).sv[0] || 'Não identificado') === FA.serv) &&
+    (!q || norm([a.os, a.nt, a.at, a.txt, a.cr, a.cat, orientacao(a).sv.join(' '), orientacao(a).cl].join(' ')).includes(q)))
     .sort((x, y) => x.nota - y.nota || String(x.os).localeCompare(String(y.os)));
 }
 document.querySelectorAll('#abRecorte button').forEach((b) => b.addEventListener('click', () => { FA.rec = b.dataset.r; renderAbe(); }));
@@ -1486,7 +1877,7 @@ let tBuscaAbe; $('#abBusca').addEventListener('input', (e) => { clearTimeout(tBu
 $('#abSoAbertas').addEventListener('click', () => { FA.rec = FA.rec === 'abertas' ? 'todas' : 'abertas'; renderAbe(); });
 $('#abAnt').addEventListener('click', () => { pagAbe = Math.max(0, pagAbe - 1); listaAbe(filtrarAbe(), true); });
 $('#abProx').addEventListener('click', () => { pagAbe++; listaAbe(filtrarAbe(), true); });
-function limparAbe() { Object.assign(FA, { rec: 'todas', tipo: '', pes: '', inc: '', falta: '', q: '' }); FA.cl.clear(); $('#abBusca').value = ''; renderAbe(); }
+function limparAbe() { Object.assign(FA, { rec: 'todas', tipo: '', pes: '', inc: '', falta: '', serv: '', q: '' }); FA.cl.clear(); $('#abBusca').value = ''; renderAbe(); }
 
 /* ---------- desenho ---------- */
 function gauge(v, tam = 96) {
@@ -1520,6 +1911,7 @@ function renderAbe() {
   if (FA.pes) chips.push(['pes', EQUIPE.find((e) => e.k === FA.pes).nome, 'Colaborador']);
   if (FA.inc) chips.push(['inc', FA.inc, 'Incoerência']);
   if (FA.falta) chips.push(['falta', FA.falta, 'Falta']);
+  if (FA.serv) chips.push(['serv', FA.serv, 'Serviço']);
   if (FA.q) chips.push(['q', FA.q, 'Busca']);
   $('#abAplicados').innerHTML = chips.length ? `<span class="res"><b>${fmtN(n)}<\/b> de ${fmtN(all.length)} OS<\/span>` + chips.map(([k, v, r]) => `<span class="chip"><span>${r}:<\/span> ${esc(v)}<button type="button" data-k="${esc(k)}" aria-label="Remover ${r}"><i class="fa-solid fa-xmark"><\/i><\/button><\/span>`).join('') + '<button type="button" class="lnk" id="abLimpar">Limpar tudo<\/button>' : '';
   $('#abAplicados').querySelectorAll('.chip button').forEach((b) => b.onclick = () => { const k = b.dataset.k;
@@ -1537,7 +1929,7 @@ function renderAbe() {
   // KPIs
   const ent = V.filter((a) => /^sim/i.test(a.ent)).length, inc = V.filter((a) => probsDe(a).length).length, boa = V.filter((a) => a.cl === 'Boa').length;
   const K = [
-    { id: 'med', r: 'Nota média', gauge: m, nota: n ? `${clDe(m)} · de 0 a 100` : '' },
+    { id: 'med', r: 'Nota média', gauge: m, nota: n ? 'de 0 a 100' : '' },
     { id: 'n', ic: 'fa-clipboard-list', r: FA.rec === 'abertas' ? 'Abertas avaliadas' : 'OS avaliadas', v: n, nota: `${V.filter((a) => a.tipo === 'Corretiva').length} corretivas · ${V.filter((a) => a.tipo === 'Condicional').length} condicionais · ${V.filter((a) => a.tipo === 'Falha operacional').length} falha op./acidente` },
     { id: 'ent', ic: 'fa-screwdriver-wrench', r: 'Mecânico entende', v: n ? Math.round(ent / n * 100) : 0, un: '%', nota: 'Sabe o serviço e a peça só lendo' },
     { id: 'ins', ic: 'fa-circle-exclamation', r: 'Insuficientes', v: n ? Math.round(ins / n * 100) : 0, un: '%', al: n && ins / n > .25, nota: `${ins} OS precisam de ligação ou visita` },
@@ -1550,7 +1942,7 @@ function renderAbe() {
   kb.querySelectorAll('.kpi:not(.kpi--gauge) .cv').forEach((el, i) => contar(el, K[i + 1].v));
   animarGauges(kb);
 
-  agora(); notasPessoas(); pilhas(V); histograma(V); faltaRank(V); incoerencias(); listaAbe(V);
+  agora(); notasPessoas(); pilhas(V); histograma(V); servRank(); faltaRank(V); incoerencias(); listaAbe(V);
 }
 
 function agora() {
@@ -1568,7 +1960,7 @@ function agora() {
   box.querySelectorAll('.ag').forEach((b) => b.onclick = () => { const a = ASSERT.get(b.dataset.os); if (!a) return; abrirOS(b.dataset.os); });
 }
 function abrirOS(os) {
-  Object.assign(FA, { tipo: '', pes: '', inc: '', falta: '', q: '' }); FA.cl.clear(); $('#abBusca').value = '';
+  Object.assign(FA, { tipo: '', pes: '', inc: '', falta: '', serv: '', q: '' }); FA.cl.clear(); $('#abBusca').value = '';
   renderAbe();
   const V = filtrarAbe(), i = V.findIndex((a) => a.os === os); if (i < 0) return;
   pagAbe = Math.floor(i / POR_PAG_ABE); listaAbe(V, true);
@@ -1613,6 +2005,18 @@ function histograma(V) {
   box.querySelectorAll('.col').forEach((c, i) => { c.onmousemove = (e) => mostrarTip(e, `<b>Nota ${fx[i][0]} a ${fx[i][1]}<\/b><br>${q[i]} OS · ${clDe(fx[i][0])}`); c.onmouseleave = esconderTip; });
   crescer(box);
 }
+let SERV_TODOS = false;
+function servRank() {
+  const B = filtrarAbe('serv'), box = $('#abServ'), g = new Map();
+  B.forEach((a) => { const k = orientacao(a).sv[0] || 'Não identificado'; if (!g.has(k)) g.set(k, []); g.get(k).push(a); });
+  const L = [...g].map(([k, S]) => [k, S.length, media(S)]).sort((x, y) => x[2] - y[2] || y[1] - x[1]);
+  const vis = SERV_TODOS || L.length <= 9 ? L : L.slice(0, 8);
+  box.innerHTML = L.length ? vis.map(([k, q, m]) => `<div class="rk${FA.serv === k ? ' on' : ''}" data-k="${esc(k)}" role="button" tabindex="0" style="cursor:pointer"><span class="nm"><span>${esc(k)}<\/span><small>${q} OS<\/small><\/span><span class="vl" style="color:${CL_COR[clDe(m)]}">${m}<small>nota<\/small><\/span><span class="tr"><span class="fl" data-w="${m}%" style="background:${CL_COR[clDe(m)]}"><\/span><\/span><\/div>`).join('')
+    + (L.length > 9 ? `<button type="button" class="lnk mais" id="abServMais">${SERV_TODOS ? 'Mostrar só os 8 piores' : `Ver todos os ${L.length} serviços`}<\/button>` : '') : '<p class="vazio">Nada no filtro escolhido.<\/p>';
+  const mb = $('#abServMais'); if (mb) mb.onclick = () => { SERV_TODOS = !SERV_TODOS; servRank(); };
+  box.querySelectorAll('.rk').forEach((r) => { const f = () => { FA.serv = FA.serv === r.dataset.k ? '' : r.dataset.k; renderAbe(); }; r.onclick = f; r.onkeydown = (e) => { if (e.key === 'Enter') f(); }; });
+  crescer(box);
+}
 function faltaRank(V) {
   const B = filtrarAbe('falta'), n = B.length || 1;
   const pares = FALTA.map(([k]) => [k, B.filter((a) => faltaDe(a).includes(k)).length]).filter((p) => p[1]).sort((a, b) => b[1] - a[1]);
@@ -1632,17 +2036,28 @@ function listaAbe(V, manter) {
   const pags = Math.max(1, Math.ceil(V.length / POR_PAG_ABE)); pagAbe = Math.min(pagAbe, pags - 1);
   $('#abN').textContent = fmtN(V.length); $('#abPg').textContent = `${pagAbe + 1} de ${pags}`; $('#abAnt').disabled = pagAbe === 0; $('#abProx').disabled = pagAbe >= pags - 1;
   const bl = (ic, t, v, cls) => v ? `<div class="bloco${cls ? ' ' + cls : ''}"><h4><i class="fa-solid ${ic}"><\/i>${t}<\/h4><p>${esc(v)}<\/p><\/div>` : '';
-  $('#abLista').innerHTML = V.slice(pagAbe * POR_PAG_ABE, (pagAbe + 1) * POR_PAG_ABE).map((a) => { const pr = probsDe(a);
+  const lst = (arr, tag) => `<${tag}>${arr.map((q) => `<li>${esc(q)}<\/li>`).join('')}<\/${tag}>`;
+  const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+  $('#abLista').innerHTML = V.slice(pagAbe * POR_PAG_ABE, (pagAbe + 1) * POR_PAG_ABE).map((a) => { const pr = probsDe(a), o = orientacao(a);
+    const op = a.auto || !a.perg ? o.op : [a.perg];
     return `<details class="osr" data-os="${esc(a.os)}"><summary><span class="nb nb--${a.cl}">${a.nota}<\/span><span class="id"><b>${esc(a.os)}<\/b><small>${esc(a.tipo === 'Falha operacional' ? 'Falha op./acidente' : a.tipo)}${a.auto ? '<span class="selo-auto" title="Nota calculada automaticamente pelo painel">auto<\/span>' : ''}${a.ab ? '<span class="selo-ab"><span class="vivo"><\/span>aberta<\/span>' : ''}<\/small><\/span>
-      <span class="tx"><b>${esc(a.txt)}<\/b><small>${esc(a.at)}${a.eq ? ' · ' + esc(a.eq.split(' - ')[0]) : ''}<\/small><\/span>
+      <span class="tx"><b>${esc(a.txt)}<\/b><small>${esc(a.at)}${a.eq ? ' · ' + esc(a.eq.split(' - ')[0]) : ''}<\/small><span class="tags-os">${o.sv.map((x) => `<span class="t-serv">${esc(x)}<\/span>`).join('')}<span class="t-eq">${esc(cap(o.cl))}<\/span><\/span><\/span>
       <span class="quem">${avatar(a.cr, true)}<span>${esc(nomeCurto(a.cr))}<\/span><\/span><span class="ent">Mecânico entende<b>${esc(a.ent || '–')}<\/b><\/span><i class="fa-solid fa-chevron-down seta"><\/i><\/summary>
-      <div class="osr__corpo">${bl('fa-user-gear', 'Leitura do mecânico', a.leit)}${bl('fa-box-open', 'Peça a levar ou solicitar', a.peca)}${bl('fa-puzzle-piece', 'O que falta', a.falta === '—' ? '' : a.falta)}
-      ${bl('fa-scale-balanced', 'Coerência', a.coer, pr.length ? 'bloco--alerta' : '')}${bl('fa-comments', 'Como eu poderia ter questionado o operador', a.perg, 'bloco--pergunta')}${bl('fa-pen-to-square', 'Como poderia ter sido escrito', a.escr, 'bloco--escrita')}<\/div><\/details>`; }).join('') || '<p class="vazio">Nenhuma OS no filtro escolhido.<\/p>';
+      <div class="osr__corpo">
+        <div class="osr__diag">${bl('fa-user-gear', 'Leitura do mecânico', a.leit)}${bl('fa-box-open', 'Peça a levar ou solicitar', a.peca)}${bl('fa-puzzle-piece', 'O que falta', a.falta === '—' ? '' : a.falta)}${bl('fa-scale-balanced', 'Coerência', a.coer, pr.length ? 'bloco--alerta' : '')}<\/div>
+        <div class="roteiro">
+          <div class="rot rot--op"><h4><i class="fa-solid fa-comments"><\/i>Pergunte ao operador<\/h4>${op.length ? lst(op, 'ol') : '<p>A descrição já traz o que o mecânico precisa.<\/p>'}<\/div>
+          <div class="rot rot--mec"><h4><i class="fa-solid fa-user-tie"><\/i>Se ele não souber, chame o líder de manutenção ou o mecânico e confirme<\/h4>${lst(o.mec, 'ul')}<\/div>
+          <div class="rot rot--met"><h4><i class="fa-solid fa-pen-to-square"><\/i>Método de escrita<\/h4>${o.sug ? `<p class="exemplo exemplo--os"><span>Como esta OS deveria ficar<\/span>${esc(o.sug)}<\/p>` : ''}<code class="modelo">${esc(o.met)}<\/code><p class="exemplo"><span>Exemplo bem escrito<\/span>${esc(o.ex)}<\/p>
+            <button type="button" class="btn btn--mini copiar" data-t="${esc(o.met)}"><i class="fa-regular fa-copy"><\/i><span>Copiar modelo<\/span><\/button><\/div>
+        <\/div>
+      <\/div><\/details>`; }).join('') || '<p class="vazio">Nenhuma OS no filtro escolhido.<\/p>';
+  $('#abLista').querySelectorAll('.copiar').forEach((b) => b.onclick = async () => { try { await navigator.clipboard.writeText(b.dataset.t); b.querySelector('span').textContent = 'Copiado'; setTimeout(() => { b.querySelector('span').textContent = 'Copiar modelo'; }, 1600); } catch (e) {} });
 }
 function exportarAbe() {
   const V = filtrarAbe();
-  const H = ['Nº OS', 'Nº Tractian', 'Ativo', 'Categoria', 'Tipo de OS', 'Equipe', 'Aberto por', 'Data de criação', 'Texto da OS', 'Mecânico entende', 'Nota', 'Classificação', 'Peça', 'Coerência', 'Incoerência', 'Leitura do mecânico', 'O que falta', 'Perguntas ao operador', 'Como poderia ter sido escrito', 'Aberta no momento', 'Avaliação'];
-  const rows = V.map((a) => [a.os, a.nt, a.at, a.cat, a.tipo, a.eq, a.cr, a.dc ? new Date(a.dc) : '', a.txt, a.ent, a.nota, a.cl, a.peca, a.coer, probsDe(a).join('; '), a.leit, a.falta, a.perg, a.escr, a.ab ? 'Sim' : 'Não', a.auto ? 'Automática' : 'Manual']);
+  const H = ['Nº OS', 'Nº Tractian', 'Ativo', 'Categoria', 'Tipo de OS', 'Equipe', 'Aberto por', 'Data de criação', 'Texto da OS', 'Mecânico entende', 'Nota', 'Classificação', 'Peça', 'Coerência', 'Incoerência', 'Leitura do mecânico', 'O que falta', 'Pergunte ao operador', 'Como esta OS deveria ficar', 'Aberta no momento', 'Avaliação', 'Serviço', 'Equipamento', 'Confirmar com líder/mecânico', 'Método de escrita'];
+  const rows = V.map((a) => [a.os, a.nt, a.at, a.cat, a.tipo, a.eq, a.cr, a.dc ? new Date(a.dc) : '', a.txt, a.ent, a.nota, a.cl, a.peca, a.coer, probsDe(a).join('; '), a.leit, a.falta, (a.auto || !a.perg ? orientacao(a).op.join(' | ') : a.perg), orientacao(a).sug, a.ab ? 'Sim' : 'Não', a.auto ? 'Automática' : 'Manual', orientacao(a).sv.join(', '), orientacao(a).cl, orientacao(a).mec.join(' | '), orientacao(a).met]);
   const ws = XLSX.utils.aoa_to_sheet([H, ...rows], { cellDates: true, dateNF: 'dd/mm/yyyy hh:mm' });
   ws['!cols'] = [10, 9, 24, 22, 12, 20, 24, 15, 50, 10, 7, 12, 34, 38, 34, 44, 30, 50, 46, 10].map((w) => ({ wch: w }));
   const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'Chamados'); XLSX.writeFile(wb, `Assertividade_OS_${dKey(new Date())}.xlsx`);
