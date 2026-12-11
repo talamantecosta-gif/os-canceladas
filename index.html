@@ -423,6 +423,7 @@ button,input,select{font:inherit;color:var(--ink)}
 .selo-ab{display:inline-flex;align-items:center;gap:4px;font-size:10.5px;font-weight:700;color:var(--canavial);background:var(--v100);border-radius:6px;padding:1px 6px;margin-left:6px;vertical-align:1px}
 @media(max-width:900px){#pgAbe .barra__in{flex-wrap:wrap}}
 @media(max-width:720px){.kpi--gauge{grid-column:1/-1}}
+.selo-auto{display:inline-flex;font-size:10px;font-weight:700;color:var(--mudo);background:var(--v100);border-radius:6px;padding:0 5px;margin-left:6px;vertical-align:1px}
 </style>
 </head>
 <body>
@@ -549,7 +550,7 @@ button,input,select{font:inherit;color:var(--ink)}
       <button type="button" role="radio" data-t="" class="on" aria-checked="true">Todas</button>
       <button type="button" role="radio" data-t="Corretiva" aria-checked="false">Corretivas</button>
       <button type="button" role="radio" data-t="Condicional" aria-checked="false">Condicionais</button>
-      <button type="button" role="radio" data-t="Falha operacional" aria-checked="false">Falha operacional</button>
+      <button type="button" role="radio" data-t="Falha operacional" aria-checked="false">Falha op./Acidente</button>
     </div>
     <div class="classes" id="abClasse" role="group" aria-label="Classificação">
       <button type="button" data-c="Boa" class="cl cl--boa">Boa</button><button type="button" data-c="Regular" class="cl cl--reg">Regular</button><button type="button" data-c="Insuficiente" class="cl cl--ins">Insuficiente</button>
@@ -584,7 +585,7 @@ button,input,select{font:inherit;color:var(--ink)}
     </section>
 
     <section class="card c6 entra">
-      <header class="card__cab"><div><h2>Corretivas e condicionais</h2><p>Corretiva: o equipamento parou. Condicional: opera e a OS pede peça.</p></div></header>
+      <header class="card__cab"><div><h2>Corretivas e condicionais</h2><p>Corretiva: o equipamento parou. Condicional: opera e a OS pede peça. Falha operacional/acidente: dano causado na operação.</p></div></header>
       <div class="pilhas" id="abTipos"></div>
     </section>
     <section class="card c6 entra">
@@ -888,7 +889,7 @@ async function receber(files) {
     try {
       const L = await lerArquivo(f);
       if (L && L.tipo === 'assert') { const nv = somarAssert(L.linhas); PENDENTE = true; msgs.push(`✓ ${f.name}: ${L.linhas.length} OS avaliadas lidas (${nv} novas) na página Ordens abertas.`); if (location.hash !== '#abertas') location.hash = '#abertas'; continue; }
-      if (L && L.tipo === 'prog') { const q = aplicarProgresso(L.linhas); PENDENTE = true; const sem = [...ABERTAS.keys()].filter((k) => !ASSERT.has(k)).length; msgs.push(`✓ ${f.name}: ${L.linhas.length} OS em progresso, ${q} abertas no momento${sem ? ` (${sem} ainda sem avaliação; envie a exportação para análise)` : ''}.`); if (location.hash !== '#abertas') location.hash = '#abertas'; continue; }
+      if (L && L.tipo === 'prog') { const q = aplicarProgresso(L.linhas); PENDENTE = true; msgs.push(`✓ ${f.name}: ${L.linhas.length} OS em progresso. ${q.av} corretivas, condicionais e falhas operacionais/acidentes da equipe avaliadas${q.man ? ` (${q.man} com avaliação manual mantida)` : ''}; ${q.ab} abertas no momento.`); if (location.hash !== '#abertas') location.hash = '#abertas'; continue; }
       if (!L) { msgs.push(`⚠ ${f.name}: não encontrei a coluna "Motivo do Cancelamento" ou "Justificativa".`); continue; }
       const novas = somar(L); PENDENTE = true;
       msgs.push(`✓ ${f.name}: ${L.length} OS lidas, ${novas} novas.`);
@@ -1327,25 +1328,110 @@ function linhasAssert(tab) {
   });
 }
 function linhasProgresso(tab) {
-  const hi = tab.findIndex((r) => r.some((c) => /aberta no momento/.test(norm(c))) && r.some((c) => /titulo da ordem/.test(norm(c))));
+  const hi = tab.findIndex((r) => r.some((c) => /titulo da ordem/.test(norm(c))) && r.some((c) => /descricao do servico/.test(norm(c))));
   if (hi < 0) return null;
-  const h = tab[hi].map(norm), I = { os: hIdx(h, /^n. os$|^nº os$|^no os$/), tit: hIdx(h, /titulo da ordem/), desc: hIdx(h, /descricao do servico/), at: hIdx(h, /^ativo/), cat: hIdx(h, /^categoria/), cr: hIdx(h, /criado por/), dc: hIdx(h, /data de cria/), dias: hIdx(h, /dias em aberto/), nt: hIdx(h, /tractian/), tags: hIdx(h, /^tags/), ab: hIdx(h, /aberta no momento/) };
+  const h = tab[hi].map(norm), I = { os: hIdx(h, /^n. os$|^nº os$|^no os$/), tit: hIdx(h, /titulo da ordem/), desc: hIdx(h, /descricao do servico/), at: hIdx(h, /^ativo/), cat: hIdx(h, /^categoria/), cr: hIdx(h, /criado por/), dc: hIdx(h, /data de cria/), dias: hIdx(h, /dias em aberto/), nt: hIdx(h, /tractian/), tags: hIdx(h, /^tags/), ab: hIdx(h, /aberta no momento/), eq: hIdx(h, /^equipe/) };
   if (I.os < 0) I.os = 0;
   const g = (r, k) => (I[k] >= 0 ? r[I[k]] : '');
   return tab.slice(hi + 1).filter((r) => String(g(r, 'os')).trim()).map((r) => { const dt = g(r, 'dc') instanceof Date ? g(r, 'dc') : toDate(g(r, 'dc'));
-    return { os: String(g(r, 'os')).trim(), tit: fixTxt(g(r, 'tit')), desc: fixTxt(g(r, 'desc')), at: fixTxt(g(r, 'at')), cat: fixTxt(g(r, 'cat')), cr: fixTxt(g(r, 'cr')), dc: dt ? dt.toISOString() : '', nt: fixTxt(g(r, 'nt')), tags: fixTxt(g(r, 'tags')), ab: /^sim/i.test(String(g(r, 'ab'))) }; });
+    return { os: String(g(r, 'os')).trim(), tit: fixTxt(g(r, 'tit')), desc: fixTxt(g(r, 'desc')), at: fixTxt(g(r, 'at')), cat: fixTxt(g(r, 'cat')), cr: fixTxt(g(r, 'cr')), dc: dt ? dt.toISOString() : '', nt: fixTxt(g(r, 'nt')), tags: fixTxt(g(r, 'tags')), eq: fixTxt(g(r, 'eq')), ab: /^sim/i.test(String(g(r, 'ab'))) }; });
 }
 function somarAssert(L) {
   let n = 0;
-  L.forEach((a) => { if (!ASSERT.has(a.os)) n++; ASSERT.set(a.os, a); if (a.ab && !ABERTAS.has(a.os)) ABERTAS.set(a.os, { os: a.os, tit: a.txt, at: a.at, cat: a.cat, cr: a.cr, dc: a.dc, nt: a.nt, tags: '' }); });
+  L.forEach((a) => { const ant = ASSERT.get(a.os); if (!ant) n++; if (ant && ant.ab) a.ab = true; ASSERT.set(a.os, a); if (a.ab && !ABERTAS.has(a.os)) ABERTAS.set(a.os, { os: a.os, tit: a.txt, at: a.at, cat: a.cat, cr: a.cr, dc: a.dc, nt: a.nt, tags: '' }); });
   return n;
 }
 function aplicarProgresso(L) {
   const ab = L.filter((x) => x.ab);
   ABERTAS = new Map(ab.map((x) => [x.os, x])); ABERTAS_EM = new Date();
-  ASSERT.forEach((a) => { a.ab = ABERTAS.has(a.os); });
-  return ab.length;
+  const esc = L.filter(NO_ESCOPO), novo = new Map();
+  let man = 0;
+  esc.forEach((x) => { const m = ASSERT.get(x.os);
+    if (m && !m.auto) { man++; novo.set(x.os, { ...m, ab: x.ab, _p: undefined, _f: undefined }); } else novo.set(x.os, avaliarAuto(x, esc)); });
+  ASSERT = novo;
+  return { ab: ab.length, av: esc.length, man };
 }
+
+
+/* ---------- avaliação automática (CSV "OS_Em_Progresso" do Tampermonkey) ----------
+   Calibrada nas 85 OS avaliadas manualmente em 10/12/2026. Avaliação manual, quando existir, prevalece. */
+const SA = (s) => norm(s).toUpperCase();
+const AV_COMP = [['Pneu', /PNEU|ESTEPE/, 1], ['Mola/suspensão', /MOLA|JUMELO|BALANCA|FEIXE|SUSPENS/, 1], ['Freio', /FREIO|LONA|PASTILHA|TAMBOR|CUICA/, 1], ['Farol/lanterna/seta', /FAROL|LANTERNA|SETA|LAMPADA|ILUMINAC/, 1],
+  ['Vidro', /VIDRO|PARA-?BRISA/, 1], ['Palheta', /PALHETA/], ['Mangueira', /MANGUEIRA/], ['Ar condicionado', /AR.CONDICIONADO|NAO GELA/], ['Bateria/partida', /BATERIA|PARTIDA|MOTOR DE ARRANQUE|BENDIX/],
+  ['Alternador', /ALTERNADOR/], ['Arrefecimento', /ARREFECIMENTO|RADIADOR|TEMPERATURA/], ['Cardan/cruzeta', /CARDA[NM]|CRUZETA|HOMOCINETICA/], ['Cabo', /\bCABO/], ['Correia/corrente', /CORREIA|CORRENTE/],
+  ['Elétrica', /CHICOTE|FUSIVEL|CURTO|PARTE ELETRICA/], ['Hidráulico', /HIDRAULIC|PISTAO|CILINDRO|LEVANTA|SAPATA|CAIXOTE|CAIXA NAO/], ['Engate/quinta roda', /5.? RODA|QUINTA RODA|GAVIAO|GANCHO|ENGATE|ANELAO|TIRANTE/],
+  ['Vazamento de ar/gás', /VAZAMENTO DE AR|VAZAMENTO DE GAS|VAZAMENTO O GAS|VALVULA P\.?U/], ['Combustível/óleo', /DIESEL|OLEO|BICO|ARLA/],
+  ['Estrutura/solda', /GRADE|SOLDA|PARA LAMA|PARA-CHOQUE|SUPORTE|ESCADA|DEGRAU|BANCO|TAMPA|TRAVA|VEDAC|BATENTE|GUIA|SECAO|COXIM|CUBO|FACAO|CABECOTE|FILTRO|RESERVATORIO|REGISTRO|TERMINAL|EIXO|PINO|ESTEIRA/],
+  ['Chave/imobilizador', /CHIP|CHAVE/], ['Motor/potência', /PERCA DE (FORCA|POTENCIA)|PERDA DE|NAO ACELERA|ACELERA/]];
+const AV_GEN = /^(VERIFICAR|AVALIAR) (PARTE )?ELETRIC|PERCA DE (FORCA|POTENCIA)|^NAO ACELERA|^SEM PARTIDA|^VERIFICAR BOMBA|^AVALIAR (BATERIA|AR)|TEMPERATURA ELEVADA|^ROTOGRAMA$/;
+const AV_SINT = /FURAD|ESTOUR|VAZ|QUEBR|SOLT|TRAV|NAO (FUNCIONA|LEVANTA|ACELERA|GELA|ENGATA|SOLTA|LIGA)|SEM (PARTIDA|ILUMINAC)|DESGAST|RASG|QUEIM|BAIXO|AQUEC|DANIFIC|ESCORR|BAMBA|DESALINH|REBENT|CAIU|PERDEU|PERCA|PERDA|DESCARREG|DESLIGANDO|ELEVADA|CURTO|PEGANDO|JUNTANDO|ESTRAG|TRINC|EMPEN/;
+const AV_ACAO = /TROCA|TROCAR|SUBSTITU|CONSERTAR|RECUPERAR|SOLDAR|COLOCAR|COMPLETAR|REGULAR|INSTALAR/;
+const AV_EIXO = /\d\s*[°ºO]?\s*(E\s*\d\s*[°ºO]?\s*)?EIXO|EIXO (DIANTEIRO|TRASEIRO)|(PRIMEIRO|SEGUNDO|TERCEIRO|QUARTO|QUINTO|ULTIMO) EIXO|DIANTEIR|TRASEIR/;
+const AV_LADO = /L\s*\/\s*[ED]\b|\bL[ED]\b|ESQUERD|DIREIT|AMBOS OS LADOS|\bOS 2\b|\bPAR\b/;
+const AV_LOCAL = /FAZ|FRENTE|PATIO|BARRACAO|TRAJETO|USINA|OFICINA|TALHAO|\b\d{4}\b.*(ALEGRE|JOSE|JAMAICA)|SENTIDO|BLOCO|CANAPOLIS|PIRAPITINGA|RANCHO|SACI|GOIABEIRA|BABILONIA|PLANALTO|PRIMAVERA/;
+const AV_ESPEC = /\d+\s*\/\s*\d+|\d+\s*(MM|POL|"|CM|AMP|V\b)|\b\d+\s+(SUPORTES|BALANCAS|MOLAS|PNEUS|CORREIAS|UNIDADES|UN\b)|\bDUAS\b|\bDOIS\b|COMPRA (URGENTE|EMERGENCIAL|NORMAL)|AGUARDANDO (PECA|MATERIAL)|CODIGO|\bREF\b/;
+const AV_MODELO = { 'Pneu': 'PNEU ___ (furado/cortado) – ___º EIXO – LD/LE – INTERNO/EXTERNO – PARADO EM ___', 'Mola/suspensão': '___ (mola/jumelo/balança) QUEBRADA – ___º EIXO – LD/LE – PARADO EM ___',
+  'Freio': 'FREIO ___ (lona/cuíca) ___ – ___º EIXO – LD/LE – PARADO EM ___', 'Farol/lanterna/seta': '___ (farol/seta/lanterna) NÃO FUNCIONA – DIANTEIRO/TRASEIRO – LD/LE – EQUIPAMENTO EM ___',
+  'Mangueira': 'VAZAMENTO NA MANGUEIRA DO ___ (bitola ___) – EQUIPAMENTO EM ___', 'Hidráulico': '___ NÃO LEVANTA / VAZANDO NO CILINDRO DO ___ – COMANDO RESPONDE? ___ – PARADO EM ___',
+  'Vazamento de ar/gás': 'VAZAMENTO DE ___ EM ___ (mangueira/válvula/cano) – POSIÇÃO ___ – PARADO EM ___', 'Combustível/óleo': 'VAZAMENTO DE ___ (óleo/diesel) EM ___ – POSIÇÃO ___ – PARADO EM ___',
+  'Elétrica': '___ NÃO FUNCIONA (farol/partida/painel) – O QUE ACONTECE: ___ – PARADO EM ___', 'Bateria/partida': 'SEM PARTIDA – painel acende? motor de arranque gira? ___ – PARADO EM ___',
+  'Motor/potência': 'PERDA DE FORÇA – QUANDO: ___ – SINAIS: ___ (fumaça, luz no painel, código) – PARADO EM ___' };
+const ELETR = /Farol|Bateria|Alternador|Elétrica|Chave|Ar condicionado/;
+function avaliarAuto(x, todos) {
+  const txt = [x.tit, x.desc].filter(Boolean).join(' | '), u = SA(txt), t = SA(x.tit).trim();
+  const comps = AV_COMP.filter((c) => c[1].test(u)), nomes = comps.map((c) => c[0]);
+  const sint = AV_SINT.test(u), acao = AV_ACAO.test(u), espec = AV_ESPEC.test(u), local = AV_LOCAL.test(u);
+  const gen = AV_GEN.test(t) || (/^(VERIFICAR|AVALIAR|REVISAR|CHECAR)\b/.test(t) && !sint);
+  const posic = comps.some((c) => c[2]), pneu = /PNEU/.test(u), mf = /MOLA|FREIO|CUICA|BALANCA|SUSPENS/.test(u);
+  const need = []; if (posic) { if (pneu || mf) need.push(['eixo', AV_EIXO.test(u)]); need.push(['lado', AV_LADO.test(u)]); }
+  const vazio = t.length < 4, curto = txt.length < 18, tipo = /^MA02/.test(x.cat) ? 'Condicional' : /^MA07/.test(x.cat) ? 'Falha operacional' : 'Corretiva';
+  const multi = (String(x.tit).match(/\s\/\s|\s-\s|;|\d\)/g) || []).length >= 2;
+  let n = 0;
+  if (!vazio) {
+    n += comps.length && !gen ? 30 : 5;
+    n += sint ? 20 : acao ? 12 : 0;
+    n += posic ? Math.round(15 * need.filter((q) => q[1]).length / need.length) : 15;
+    n += espec ? 15 : comps.length && !gen ? 8 : 0;
+    n += local ? 15 : 0;
+    if (gen) n = Math.min(n, 35);
+    if (curto && !espec) n -= 10;
+    n = Math.max(0, Math.min(100, n));
+  }
+  // o que falta + perguntas ao operador
+  const falta = [], perg = [];
+  if (vazio) { falta.push('OS sem título e sem descrição'); perg.push('Qual o serviço? O que aconteceu com o equipamento?'); }
+  else {
+    if (!comps.length || gen) { falta.push('qual componente exato'); perg.push('Qual peça ou sistema está com problema?'); }
+    if (!sint) { falta.push('sintoma (o que está acontecendo)'); perg.push('O que está acontecendo: vaza, quebrou, não liga, não levanta?'); }
+    need.filter((q) => !q[1]).forEach((q) => { falta.push(q[0] === 'eixo' ? 'qual eixo' : 'qual lado (LD/LE)'); perg.push(q[0] === 'eixo' ? `Em qual eixo${pneu ? ' (e é interno ou externo)' : ''}?` : 'De qual lado: LD ou LE?'); });
+    if (!local) { falta.push('onde está o equipamento'); perg.push('Onde o equipamento está agora (frente, fazenda, pátio)?'); }
+    if (tipo === 'Condicional' && !espec) { falta.push('quantidade ou medida da peça a comprar'); perg.push('Qual peça precisa comprar, medida e quantidade?'); }
+  }
+  // coerência
+  const pb = [], eq = SA(x.eq);
+  if (vazio) pb.push('OS sem título');
+  if (multi) pb.push('várias falhas na mesma OS (mistura serviços)');
+  if (nomes.length && nomes.every((k) => ELETR.test(k)) && /^MEC|MECANICA/.test(eq) && !/ELE/.test(eq)) pb.push('serviço elétrico direcionado para Mecânica');
+  if (nomes.length && !nomes.some((k) => ELETR.test(k)) && /^ELE|ELETRICA/.test(eq) && /Mangueira|Hidráulico|Mola|Freio|Cardan|Estrutura/.test(nomes.join())) pb.push('serviço mecânico em equipe errada (Elétrica)');
+  if (tipo === 'Corretiva' && /SOLICITAR|PEDIDO DE COMPRA|QUANDO (POSSIVEL|PUDER)|PROGRAMAR|PREVENTIV/.test(u)) pb.push('parece condicional: equipamento segue operando');
+  if (tipo === 'Condicional' && /SEM PARTIDA|NAO LIGA|PAROU|PARADO|NAO ANDA|NAO LEVANTA|ESTOUR|FURAD/.test(u)) pb.push('deveria ser corretiva: a falha impede operar (corretiva)');
+  if (tipo === 'Condicional' && (gen || !comps.length)) pb.push('condicional sem dizer a peça a comprar');
+  const chave = (o) => SA(o.tit).replace(/[^A-Z0-9 ]/g, ' ').split(/\s+/).filter((w) => w.length > 3 && !/^(VERIFICAR|AVALIAR|TROCAR|FAZER|PARA|COM|DO|DA|NO|NA)$/.test(w));
+  const kx = chave(x), dias = (o) => Math.abs(new Date(o.dc || 0) - new Date(x.dc || 0)) / 864e5;
+  const dup = !gen && kx.length >= 2 && todos.find((o) => o !== x && o.at && o.at === x.at && dias(o) <= 15 && (() => { const ko = new Set(chave(o)); return kx.filter((w) => ko.has(w)).length >= 2; })());
+  if (dup) pb.push(`possível duplicidade com a OS ${dup.os}`);
+  if (pb.some((q) => /condicional|corretiva/.test(q))) perg.push('O equipamento parou ou segue operando?');
+  if (dup) perg.push(`É a mesma falha da OS ${dup.os}?`);
+  if (pb.some((q) => /várias falhas/.test(q))) perg.push('Qual dessas falhas parou o equipamento? Dá para abrir uma OS por falha?');
+  const cl = clDe(n), ent = n >= 75 ? 'Sim' : n >= 50 ? 'Parcial' : 'Não';
+  const peca = !nomes.length || gen ? 'Nenhuma definida' : nomes.join(', ') + (espec ? '' : ' – confirmar medida/quantidade no local');
+  const leit = vazio ? 'Não há o que fazer com essa OS.' : ent === 'Sim' ? `Dá para sair com a peça: ${nomes.join(', ').toLowerCase()}${local ? ', e sabe onde o equipamento está' : ''}.`
+    : ent === 'Parcial' ? `Entende que é ${nomes.length ? nomes.join(', ').toLowerCase() : 'um defeito'}, mas precisa confirmar ${falta.slice(0, 2).join(' e ') || 'detalhes'} antes de ir.`
+    : `Não dá para saber o serviço sem ligar para o operador: falta ${falta.slice(0, 2).join(' e ') || 'informação'}.`;
+  return { os: x.os, nt: x.nt, at: x.at, cat: x.cat, tipo, eq: x.eq, cr: x.cr, dc: x.dc, txt: txt || '(vazio)', ent, nota: n, cl, peca,
+    coer: pb.length ? 'Atenção: ' + pb.join('; ') : 'Coerente', leit, falta: falta.join(', ') || '—', perg: perg.join(' '), escr: AV_MODELO[nomes[0]] || 'COMPONENTE ___ – O QUE ACONTECE ___ – POSIÇÃO (eixo/lado) ___ – EQUIPAMENTO EM ___', ab: x.ab, auto: true };
+}
+const NO_ESCOPO = (x) => /^MA0[127]/.test(x.cat) && (membro(x.cr) || x.ab);
 
 /* ---------- rotas (abas) ---------- */
 function irPara() {
@@ -1422,7 +1508,6 @@ function renderAbe() {
   // estado dos controles
   document.querySelectorAll('#abRecorte button').forEach((b) => { const on = b.dataset.r === FA.rec; b.classList.toggle('on', on); b.setAttribute('aria-checked', on); });
   document.querySelectorAll('#abTipo button').forEach((b) => { const on = b.dataset.t === FA.tipo; b.classList.toggle('on', on); b.setAttribute('aria-checked', on); });
-  $('#abTipo [data-t="Falha operacional"]').hidden = !all.some((a) => a.tipo === 'Falha operacional');
   const semCl = filtrarAbe('cl');
   document.querySelectorAll('#abClasse .cl').forEach((b) => { b.classList.toggle('on', FA.cl.has(b.dataset.c)); b.innerHTML = `${b.dataset.c} <b>${semCl.filter((a) => a.cl === b.dataset.c).length}<\/b>`; });
   $('#abSoAbertas span').textContent = FA.rec === 'abertas' ? 'Ver todas em progresso' : 'Ver só as abertas';
@@ -1447,13 +1532,13 @@ function renderAbe() {
   const dts = all.map((a) => a.dc && new Date(a.dc)).filter(Boolean).sort((a, b) => a - b);
   $('#abData').textContent = dts.length ? `OS criadas de ${dts[0].toLocaleDateString('pt-BR')} a ${dts.at(-1).toLocaleDateString('pt-BR')}` : '';
   $('#abTitulo').textContent = !all.length ? 'Assertividade das ordens abertas' : !n ? 'Nenhuma OS no filtro escolhido' : `Nota média ${m} de 100 nas ${fmtN(n)} OS ${FA.rec === 'abertas' ? 'abertas no momento' : 'avaliadas'}`;
-  $('#abSub').textContent = !all.length ? 'Suba a planilha de assertividade (aba Chamados) para ver as notas.' : !n ? 'Remova algum filtro para ver os dados.' : `${Math.round(ins / n * 100)}% não deixam o mecânico entender o serviço${fl[0] ? `. O que mais falta: ${fl[0][0].split(':')[0].toLowerCase()}` : ''}.`;
+  $('#abSub').textContent = !all.length ? 'Clique em Subir Excel e escolha o arquivo OS_Em_Progresso baixado pelo Tampermonkey.' : !n ? 'Remova algum filtro para ver os dados.' : `${Math.round(ins / n * 100)}% não deixam o mecânico entender o serviço${fl[0] ? `. O que mais falta: ${fl[0][0].split(':')[0].toLowerCase()}` : ''}.`;
 
   // KPIs
   const ent = V.filter((a) => /^sim/i.test(a.ent)).length, inc = V.filter((a) => probsDe(a).length).length, boa = V.filter((a) => a.cl === 'Boa').length;
   const K = [
     { id: 'med', r: 'Nota média', gauge: m, nota: n ? `${clDe(m)} · de 0 a 100` : '' },
-    { id: 'n', ic: 'fa-clipboard-list', r: FA.rec === 'abertas' ? 'Abertas avaliadas' : 'OS avaliadas', v: n, nota: `${V.filter((a) => a.tipo === 'Corretiva').length} corretivas · ${V.filter((a) => a.tipo === 'Condicional').length} condicionais` },
+    { id: 'n', ic: 'fa-clipboard-list', r: FA.rec === 'abertas' ? 'Abertas avaliadas' : 'OS avaliadas', v: n, nota: `${V.filter((a) => a.tipo === 'Corretiva').length} corretivas · ${V.filter((a) => a.tipo === 'Condicional').length} condicionais · ${V.filter((a) => a.tipo === 'Falha operacional').length} falha op./acidente` },
     { id: 'ent', ic: 'fa-screwdriver-wrench', r: 'Mecânico entende', v: n ? Math.round(ent / n * 100) : 0, un: '%', nota: 'Sabe o serviço e a peça só lendo' },
     { id: 'ins', ic: 'fa-circle-exclamation', r: 'Insuficientes', v: n ? Math.round(ins / n * 100) : 0, un: '%', al: n && ins / n > .25, nota: `${ins} OS precisam de ligação ou visita` },
     { id: 'inc', ic: 'fa-triangle-exclamation', r: 'Com incoerência', v: inc, nota: 'Categoria, equipe ou texto não batem' },
@@ -1512,10 +1597,10 @@ function notasPessoas() {
 }
 
 function pilhas(V) {
-  const tipos = ['Corretiva', 'Condicional', 'Falha operacional'].filter((t) => t !== 'Falha operacional' || V.some((a) => a.tipo === t));
+  const tipos = ['Corretiva', 'Condicional', 'Falha operacional'];
   const box = $('#abTipos');
   box.innerHTML = tipos.map((t) => { const S = V.filter((a) => a.tipo === t), m = media(S);
-    return `<div><div class="pilha__cab"><div><b>${t === 'Falha operacional' ? 'Falha operacional' : t + 's'}<\/b> <span>${S.length} OS<\/span><\/div><span>média <em>${m ?? '–'}<\/em><\/span><\/div>
+    return `<div><div class="pilha__cab"><div><b>${t === 'Falha operacional' ? 'Falha operacional / acidente' : t + 's'}<\/b> <span>${S.length} OS<\/span><\/div><span>média <em>${m ?? '–'}<\/em><\/span><\/div>
     <div class="barra-pilha">${['Boa', 'Regular', 'Insuficiente'].map((c) => { const q = S.filter((a) => a.cl === c).length; return q ? `<i data-t="${t}" data-c="${c}" data-q="${q}" data-n="${S.length}" style="background:${CL_COR[c]}" data-w="${q / S.length * 100}%">${q / S.length >= .12 ? Math.round(q / S.length * 100) + '%' : ''}<\/i>` : ''; }).join('') || ''}<\/div><\/div>`; }).join('') || '<p class="vazio">Nada no filtro escolhido.<\/p>';
   box.querySelectorAll('.barra-pilha i').forEach((i) => { i.onmousemove = (e) => mostrarTip(e, `<b>${i.dataset.t} · ${i.dataset.c}<\/b><br>${i.dataset.q} de ${i.dataset.n} OS`); i.onmouseleave = esconderTip;
     i.onclick = () => { FA.tipo = i.dataset.t; FA.cl = new Set([i.dataset.c]); esconderTip(); renderAbe(); }; });
@@ -1548,7 +1633,7 @@ function listaAbe(V, manter) {
   $('#abN').textContent = fmtN(V.length); $('#abPg').textContent = `${pagAbe + 1} de ${pags}`; $('#abAnt').disabled = pagAbe === 0; $('#abProx').disabled = pagAbe >= pags - 1;
   const bl = (ic, t, v, cls) => v ? `<div class="bloco${cls ? ' ' + cls : ''}"><h4><i class="fa-solid ${ic}"><\/i>${t}<\/h4><p>${esc(v)}<\/p><\/div>` : '';
   $('#abLista').innerHTML = V.slice(pagAbe * POR_PAG_ABE, (pagAbe + 1) * POR_PAG_ABE).map((a) => { const pr = probsDe(a);
-    return `<details class="osr" data-os="${esc(a.os)}"><summary><span class="nb nb--${a.cl}">${a.nota}<\/span><span class="id"><b>${esc(a.os)}<\/b><small>${esc(a.tipo)}${a.ab ? '<span class="selo-ab"><span class="vivo"><\/span>aberta<\/span>' : ''}<\/small><\/span>
+    return `<details class="osr" data-os="${esc(a.os)}"><summary><span class="nb nb--${a.cl}">${a.nota}<\/span><span class="id"><b>${esc(a.os)}<\/b><small>${esc(a.tipo === 'Falha operacional' ? 'Falha op./acidente' : a.tipo)}${a.auto ? '<span class="selo-auto" title="Nota calculada automaticamente pelo painel">auto<\/span>' : ''}${a.ab ? '<span class="selo-ab"><span class="vivo"><\/span>aberta<\/span>' : ''}<\/small><\/span>
       <span class="tx"><b>${esc(a.txt)}<\/b><small>${esc(a.at)}${a.eq ? ' · ' + esc(a.eq.split(' - ')[0]) : ''}<\/small><\/span>
       <span class="quem">${avatar(a.cr, true)}<span>${esc(nomeCurto(a.cr))}<\/span><\/span><span class="ent">Mecânico entende<b>${esc(a.ent || '–')}<\/b><\/span><i class="fa-solid fa-chevron-down seta"><\/i><\/summary>
       <div class="osr__corpo">${bl('fa-user-gear', 'Leitura do mecânico', a.leit)}${bl('fa-box-open', 'Peça a levar ou solicitar', a.peca)}${bl('fa-puzzle-piece', 'O que falta', a.falta === '—' ? '' : a.falta)}
@@ -1556,8 +1641,8 @@ function listaAbe(V, manter) {
 }
 function exportarAbe() {
   const V = filtrarAbe();
-  const H = ['Nº OS', 'Nº Tractian', 'Ativo', 'Categoria', 'Tipo de OS', 'Equipe', 'Aberto por', 'Data de criação', 'Texto da OS', 'Mecânico entende', 'Nota', 'Classificação', 'Peça', 'Coerência', 'Incoerência', 'Leitura do mecânico', 'O que falta', 'Perguntas ao operador', 'Como poderia ter sido escrito', 'Aberta no momento'];
-  const rows = V.map((a) => [a.os, a.nt, a.at, a.cat, a.tipo, a.eq, a.cr, a.dc ? new Date(a.dc) : '', a.txt, a.ent, a.nota, a.cl, a.peca, a.coer, probsDe(a).join('; '), a.leit, a.falta, a.perg, a.escr, a.ab ? 'Sim' : 'Não']);
+  const H = ['Nº OS', 'Nº Tractian', 'Ativo', 'Categoria', 'Tipo de OS', 'Equipe', 'Aberto por', 'Data de criação', 'Texto da OS', 'Mecânico entende', 'Nota', 'Classificação', 'Peça', 'Coerência', 'Incoerência', 'Leitura do mecânico', 'O que falta', 'Perguntas ao operador', 'Como poderia ter sido escrito', 'Aberta no momento', 'Avaliação'];
+  const rows = V.map((a) => [a.os, a.nt, a.at, a.cat, a.tipo, a.eq, a.cr, a.dc ? new Date(a.dc) : '', a.txt, a.ent, a.nota, a.cl, a.peca, a.coer, probsDe(a).join('; '), a.leit, a.falta, a.perg, a.escr, a.ab ? 'Sim' : 'Não', a.auto ? 'Automática' : 'Manual']);
   const ws = XLSX.utils.aoa_to_sheet([H, ...rows], { cellDates: true, dateNF: 'dd/mm/yyyy hh:mm' });
   ws['!cols'] = [10, 9, 24, 22, 12, 20, 24, 15, 50, 10, 7, 12, 34, 38, 34, 44, 30, 50, 46, 10].map((w) => ({ wch: w }));
   const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'Chamados'); XLSX.writeFile(wb, `Assertividade_OS_${dKey(new Date())}.xlsx`);
