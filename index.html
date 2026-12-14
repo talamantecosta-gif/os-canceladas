@@ -834,6 +834,14 @@ function parseCSV(txt) {
   return out.filter((r) => r.some((x) => String(x).trim()));
 }
 
+/* Nº da OS: quando o export veio "Sem nº" (título "10061211 -Texto", sem espaço após o hífen),
+   tira o número do início do título. Sem número nenhum, usa o Nº Tractian para não misturar OS. */
+function separaOS(os, tit, nt) {
+  os = String(os ?? '').trim(); let t = String(tit ?? '');
+  if (!/^\d{6,}$/.test(os)) { const m = t.match(/^\s*(\d{6,})\s*[-–—:|]*\s*(.*)$/s); if (m) { os = m[1]; t = m[2]; } }
+  if (!/^\d{6,}$/.test(os)) os = 'Sem nº' + (String(nt || '').trim() ? ' ' + String(nt).trim() : '');
+  return { os, tit: t };
+}
 function linhasDeTabela(tab) {
   const hi = tab.findIndex((r) => r.some((c) => /motivo do cancel|justificativa/.test(norm(c))));
   if (hi < 0) return null;
@@ -886,7 +894,8 @@ function enriquecer(L) {
   const p = classificar(mo), x = extrair(mo);
   const dc = dcI ? new Date(dcI) : null, dx = dxI ? new Date(dxI) : null;
   const pessoa = (v, vazio) => !v ? vazio : /^[0-9a-f]{24}$/i.test(v) ? `Não identificado (…${v.slice(-6)})` : v;
-  return { raw: L, os: os || 'Sem nº', ds, cr: pessoa(cr, '(sem criador registrado)'), dc, mo, ca: pessoa(ca, '(sem registro)'), dx, nt, at, cod: p.c, mp: p.m, ori: p.o, ...x, min: dc && dx ? (dx - dc) / 6e4 : null, padrao: PADRAO_RE.test(mo) };
+  const so = separaOS(os, ds, nt);
+  return { raw: L, os: so.os, ds: so.tit, cr: pessoa(cr, '(sem criador registrado)'), dc, mo, ca: pessoa(ca, '(sem registro)'), dx, nt, at, cod: p.c, mp: p.m, ori: p.o, ...x, min: dc && dx ? (dx - dc) / 6e4 : null, padrao: PADRAO_RE.test(mo) };
 }
 function somar(linhas) { let n = 0; for (const L of linhas) { if (!DADOS.has(L[7])) n++; DADOS.set(L[7], enriquecer(L)); } return n; }
 
@@ -1425,7 +1434,8 @@ function linhasProgresso(tab) {
   if (I.os < 0) I.os = 0;
   const g = (r, k) => (I[k] >= 0 ? r[I[k]] : '');
   return tab.slice(hi + 1).filter((r) => String(g(r, 'os')).trim()).map((r) => { const dt = g(r, 'dc') instanceof Date ? g(r, 'dc') : toDate(g(r, 'dc'));
-    return { os: String(g(r, 'os')).trim(), tit: fixTxt(g(r, 'tit')), desc: fixTxt(g(r, 'desc')), at: fixTxt(g(r, 'at')), cat: fixTxt(g(r, 'cat')), cr: fixTxt(g(r, 'cr')), dc: dt ? dt.toISOString() : '', nt: fixTxt(g(r, 'nt')), tags: fixTxt(g(r, 'tags')), eq: fixTxt(g(r, 'eq')), ab: /^sim/i.test(String(g(r, 'ab'))) }; });
+    const so = separaOS(g(r, 'os'), fixTxt(g(r, 'tit')), fixTxt(g(r, 'nt')));
+    return { os: so.os, tit: so.tit, desc: fixTxt(g(r, 'desc')), at: fixTxt(g(r, 'at')), cat: fixTxt(g(r, 'cat')), cr: fixTxt(g(r, 'cr')), dc: dt ? dt.toISOString() : '', nt: fixTxt(g(r, 'nt')), tags: fixTxt(g(r, 'tags')), eq: fixTxt(g(r, 'eq')), ab: /^sim/i.test(String(g(r, 'ab'))) }; });
 }
 function somarAssert(L) {
   let n = 0;
