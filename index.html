@@ -260,7 +260,7 @@ button,input,select{font:inherit;color:var(--ink)}
 .col .b{width:100%;max-width:56px;border-radius:8px 8px 4px 4px;background:var(--broto);height:0;transition:height .7s var(--ease)}
 .col.forte .b{background:var(--canavial)}
 .col b{font-size:var(--f-md);font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums}
-.col span{font-size:11.5px;color:var(--mudo);text-align:center;line-height:1.25;min-height:2.5em}
+.col > span{font-size:11.5px;color:var(--mudo);text-align:center;line-height:1.25;min-height:2.5em}
 
 /* tabelas */
 .rolar{overflow-x:auto}
@@ -377,7 +377,7 @@ button,input,select{font:inherit;color:var(--ink)}
 .barra-pilha{display:flex;height:34px;border-radius:10px;overflow:hidden;background:var(--v100);gap:3px}
 .barra-pilha i{display:flex;align-items:center;justify-content:center;height:100%;width:0;color:#fff;font-size:12px;font-weight:700;font-style:normal;white-space:nowrap;overflow:hidden;transition:width .9s var(--ease);cursor:pointer}
 .colunas--10{grid-template-columns:repeat(10,minmax(0,1fr));gap:6px}
-.colunas--10 .col span{font-size:10.5px;min-height:1.4em}
+.colunas--10 .col > span{font-size:10.5px;min-height:1.4em}
 
 /* incoerências */
 .incoer{display:flex;flex-direction:column;gap:8px}
@@ -529,9 +529,75 @@ body.modo-enc .so-abe{display:none !important}
 .tab--mes tbody tr.on td{background:var(--p50)}
 .tab--mes .quem{display:inline-flex;align-items:center;gap:8px;font-weight:600;color:var(--ink)}
 .tab--mes td small{display:block;font-size:10.5px;color:var(--mudo);margin-top:2px}
-.nt{display:inline-block;min-width:34px;padding:3px 0;border-radius:7px;font-weight:800;font-variant-numeric:tabular-nums;color:#fff}
+.nt{display:inline-block;text-align:center;min-width:34px;padding:3px 0;border-radius:7px;font-weight:800;font-variant-numeric:tabular-nums;color:#fff}
 .nt--Boa{background:#3C7A35}.nt--Regular{background:#B98A2E}.nt--Insuficiente{background:#A8442A}
 .var{font-weight:800;font-variant-numeric:tabular-nums;color:var(--mudo)}.var.sobe{color:#2F6B2A}.var.desce{color:#A8442A}
+
+/* ---------- frota, ofensores, tempo, horário ---------- */
+.hist--frota{display:flex;flex-direction:column;gap:6px}
+.hist--frota p{margin:0}
+.hist__sv{display:flex;flex-wrap:wrap;gap:5px}
+.hist__sv span{font-size:11px;background:var(--v50);border:1px solid var(--linha);border-radius:999px;padding:2px 8px;color:var(--ink)}
+.hist__sv span b{font-variant-numeric:tabular-nums;margin-left:2px}
+.hist__sv span.on{background:var(--p50);border-color:var(--p100);font-weight:700}
+.hist__rep.al{color:#8E3720;font-weight:600}
+.frota-card{border-color:var(--p100)}
+.ft-linha{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--e3);margin-bottom:var(--e4)}
+.ft{background:var(--v50);border-radius:var(--r-m);padding:var(--e3) var(--e4);display:flex;flex-direction:column;gap:2px}
+.ft span{font-size:var(--f-xs);color:var(--mudo)}
+.ft b{font-size:26px;font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums;line-height:1.15}
+.ft small{font-size:11px;color:var(--mudo)}
+.ft-cols{display:grid;grid-template-columns:1fr 1fr;gap:var(--e5)}
+.ft-cols h4,.mini-tit{font-size:var(--f-sm);font-weight:700;color:var(--ink);margin:0 0 var(--e2)}
+.ft-os{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
+.ft-os li{display:flex;gap:var(--e3);align-items:flex-start;padding:6px var(--e2);border-radius:var(--r-m)}
+.ft-os--clic li[data-os]{cursor:pointer}.ft-os--clic li[data-os]:hover{background:var(--v50)}
+.ft-os .nt{flex:none;font-size:12px}
+.ft-os__t{font-size:var(--f-sm);color:var(--ink);min-width:0}
+.ft-os__t small{display:block;color:var(--mudo);font-size:11px;margin-top:1px}
+.idade{flex:none;width:78px;text-align:center;font-size:12px;font-weight:800;border-radius:7px;padding:3px 6px;background:#F6EBD5;color:#7A5A14;font-variant-numeric:tabular-nums}
+.idade.al{background:#F6E2DB;color:#8E3720}
+.idade-grade{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:var(--e5);align-items:stretch}
+.idade-grade .colunas{height:auto;min-height:240px}
+.col--al .b{background:#C0634A !important}
+.rk--par.top .cd{background:var(--p100);color:#7A2E1A}
+.rk--fam .nm .nt{flex:none;min-width:30px;text-align:center;font-size:11px;padding:2px 0}
+.tm-res{display:flex;gap:var(--e3);margin-bottom:var(--e3)}
+.tm-num{flex:1;background:var(--v50);border-radius:var(--r-m);padding:var(--e2) var(--e3)}
+.tm-num span{display:block;font-size:var(--f-xs);color:var(--mudo)}
+.tm-num b{font-size:22px;font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums}
+.tm-num.al b{color:#A8442A}
+.prova{display:flex;flex-direction:column;gap:var(--e3);margin-top:var(--e2)}
+.prova__cab,.prova__l{display:grid;grid-template-columns:150px minmax(0,1fr) 84px 96px;gap:var(--e3);align-items:center}
+.prova__cab span{font-size:var(--f-xs);color:var(--mudo)}
+.prova__cab span:nth-child(n+3),.prova__v{text-align:right}
+.prova__c{display:flex;align-items:center;gap:8px;font-weight:700;color:var(--ink);font-size:var(--f-sm)}
+.prova__c i{width:10px;height:10px;border-radius:3px}
+.prova__c small{color:var(--mudo);font-weight:500;font-size:11px}
+.prova__b{display:flex;align-items:center;gap:var(--e2)}
+.prova__b .tr{flex:1;height:10px;background:var(--v50);border-radius:5px;overflow:hidden}
+.prova__b .fl{display:block;height:100%;border-radius:5px}
+.prova__b b{min-width:58px;text-align:right;font-size:var(--f-sm);font-variant-numeric:tabular-nums}
+.prova__v{font-weight:700;font-size:var(--f-sm);font-variant-numeric:tabular-nums;color:var(--ink)}
+.prova__conc{margin:var(--e4) 0 var(--e2);padding:var(--e3) var(--e4);border-radius:var(--r-m);background:var(--v50);font-size:var(--f-sm);line-height:1.5;color:var(--ink)}
+.prova__conc.ok{background:#E7F1E3}.prova__conc.al{background:#F6E6E0}.prova__conc.neutro{background:#F6EFDF}
+.prova__nota{font-size:11px;color:var(--mudo);margin:0}
+.turnos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--e3);margin-bottom:var(--e4)}
+.turno{background:var(--v50);border-radius:var(--r-m);padding:var(--e3) var(--e4);display:grid;grid-template-columns:1fr auto;gap:2px var(--e3);align-items:center}
+.turno span{font-weight:700;color:var(--ink);font-size:var(--f-sm)}
+.turno span small{font-weight:500;color:var(--mudo);margin-left:4px}
+.turno .nt{grid-row:span 2;font-size:18px;min-width:44px;text-align:center;padding:4px 0}
+.turno>small{font-size:11px;color:var(--mudo)}
+.horas{display:grid;grid-template-columns:repeat(24,minmax(0,1fr));gap:4px;height:180px}
+.hr{display:flex;flex-direction:column;align-items:center;gap:6px;min-height:0;cursor:default}
+.hr .trilho{flex:1;width:100%;min-height:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;padding-top:20px;font-style:normal;border-bottom:1px solid var(--linha-forte)}
+.hr .b{width:100%;max-width:26px;border-radius:5px 5px 0 0;position:relative;display:block}
+.hr .b b{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);padding-bottom:3px;font-size:10px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums}
+.hr>span{font-size:10.5px;color:var(--mudo);font-variant-numeric:tabular-nums}
+.hr.poucas .b{opacity:.35}
+@media (max-width:900px){.ft-linha{grid-template-columns:repeat(2,1fr)}.ft-cols,.idade-grade{grid-template-columns:1fr}.turnos{grid-template-columns:1fr}.horas{gap:2px}.hr .b b{display:none}.prova__cab,.prova__l{grid-template-columns:96px minmax(0,1fr) 56px 56px}}
+
+.col--at .b{background:#D9A441 !important}
 </style>
 </head>
 <body>
@@ -687,6 +753,11 @@ body.modo-enc .so-abe{display:none !important}
   <section class="kpis kpis--5" id="abKpis" aria-label="Indicadores de assertividade"></section>
 
   <div class="grade">
+    <section class="card c12 entra frota-card" id="abFrotaCard" hidden>
+      <header class="card__cab"><div><h2 id="abFrotaTit"></h2><p id="abFrotaSub"></p></div></header>
+      <div id="abFrota"></div>
+    </section>
+
     <section class="card c12 entra so-enc">
       <header class="card__cab"><div><h2>Evolução da nota</h2><p id="abEvolSub"></p></div><div id="abEvolRes"></div></header>
       <div class="evol" id="abEvol"></div>
@@ -702,10 +773,35 @@ body.modo-enc .so-abe{display:none !important}
       <div class="agora__grade" id="abAgora"></div>
     </section>
 
+    <section class="card c12 entra so-abe">
+      <header class="card__cab"><div><h2>Corretivas em progresso há mais de 24 h</h2><p id="abIdadeSub"></p></div><div id="abIdadeRes"></div></header>
+      <div class="idade-grade"><div class="colunas card--grafico-in" id="abIdade"></div><div><h4 class="mini-tit">As mais antigas</h4><ul class="ft-os ft-os--clic" id="abIdadeLista"></ul></div></div>
+    </section>
+
     <section class="card c12 entra">
       <header class="card__cab"><div><h2>Nota por colaborador</h2><p>Média das descrições de cada pessoa do Controle de OS. Clique num card para ver só as OS dela.</p></div>
         <div class="legenda"><span><i style="background:#3C7A35"></i>Boa</span><span><i style="background:#B98A2E"></i>Regular</span><span><i style="background:#A8442A"></i>Insuficiente</span></div></header>
       <div class="notas" id="abPessoas"></div>
+    </section>
+
+    <section class="card c6 entra so-enc card--grafico">
+      <header class="card__cab"><div><h2>Tempo até encerrar a corretiva</h2><p id="abTempoSub"></p></div></header>
+      <div class="tm-res" id="abTempoRes"></div>
+      <div class="colunas" id="abTempo"></div>
+    </section>
+    <section class="card c6 entra so-enc">
+      <header class="card__cab"><div><h2>A OS bem descrita fecha mais rápido?</h2><p>Tempo da abertura ao encerramento das corretivas, por classificação da descrição.</p></div></header>
+      <div class="prova" id="abProva"></div>
+      <div id="abProvaConc"></div>
+    </section>
+
+    <section class="card c6 entra">
+      <header class="card__cab"><div><h2>Pareto das frotas ofensoras</h2><p id="abParetoSub"></p></div></header>
+      <div class="ranking" id="abPareto"></div>
+    </section>
+    <section class="card c6 entra">
+      <header class="card__cab"><div><h2>Por tipo de equipamento</h2><p>Quantidade de OS, corretivas e nota média (selo) de cada tipo. Nas encerradas, a mediana até encerrar a corretiva. Clique para filtrar.</p></div></header>
+      <div class="ranking" id="abFam"></div>
     </section>
 
     <section class="card c6 entra">
@@ -724,6 +820,11 @@ body.modo-enc .so-abe{display:none !important}
     <section class="card c6 entra">
       <header class="card__cab"><div><h2>O que mais falta na descrição</h2><p>Informação que o mecânico precisaria e não estava escrita.</p></div></header>
       <div class="ranking" id="abFalta"></div>
+    </section>
+    <section class="card c12 entra">
+      <header class="card__cab"><div><h2>Qualidade por horário de abertura</h2><p>Nota média das OS pela hora em que foram abertas. Barras claras têm menos de 5 OS. <span id="abHoraEsc"></span> Turnos considerados: A 07h–15h, B 15h–23h, C 23h–07h.</p></div></header>
+      <div class="turnos" id="abTurnos"></div>
+      <div class="horas" id="abHora"></div>
     </section>
     <section class="card c12 entra">
       <header class="card__cab"><div><h2>Incoerências encontradas</h2><p>Categoria, equipe ou texto que não batem. Clique para filtrar.</p></div></header>
@@ -2117,8 +2218,8 @@ const clDe = (n) => n >= 75 ? 'Boa' : n >= 50 ? 'Regular' : 'Insuficiente';
 const media = (arr) => arr.length ? Math.round(arr.reduce((s, a) => s + a.nota, 0) / arr.length) : null;
 
 /* ---------- filtros da página 2 ---------- */
-const FAS = { abe: { rec: 'todas', tipo: '', cl: new Set(), pes: '', inc: '', falta: '', serv: '', q: '' },
-  enc: { rec: 'todas', tipo: '', cl: new Set(), pes: '', inc: '', falta: '', serv: '', q: '', per: '30', de: '', ate: '' } };
+const FAS = { abe: { rec: 'todas', tipo: '', cl: new Set(), pes: '', inc: '', falta: '', serv: '', fam: '', q: '' },
+  enc: { rec: 'todas', tipo: '', cl: new Set(), pes: '', inc: '', falta: '', serv: '', fam: '', q: '', per: '30', de: '', ate: '' } };
 let FA = FAS.abe;
 [FAS.enc.de, FAS.enc.ate] = datasDe('30');
 const PER_ENC = [['7', 'Últimos 7 dias'], ['30', 'Últimos 30 dias'], ['90', 'Últimos 90 dias'], ['mes', 'Este mês'], ['mesant', 'Mês passado'], ['tudo', 'Todo o histórico']];
@@ -2132,8 +2233,8 @@ function filtrarAbe(ign) {
   return [...FONTE().values()].filter((a) =>
     (ign === 'per' || noPerEnc(a)) && (ign === 'rec' || FA.rec === 'todas' || a.ab) && (ign === 'tipo' || !FA.tipo || a.tipo === FA.tipo) && (ign === 'cl' || !FA.cl.size || FA.cl.has(a.cl)) &&
     (ign === 'pes' || !FA.pes || membro(a.cr) === EQUIPE.find((e) => e.k === FA.pes)) && (ign === 'inc' || !FA.inc || probsDe(a).includes(FA.inc)) &&
-    (ign === 'falta' || !FA.falta || faltaDe(a).includes(FA.falta)) && (ign === 'serv' || !FA.serv || (orientacao(a).sv[0] || 'Não identificado') === FA.serv) &&
-    (!q || norm([a.os, a.nt, a.at, a.txt, a.cr, a.cat, orientacao(a).sv.join(' '), orientacao(a).cl].join(' ')).includes(q)))
+    (ign === 'falta' || !FA.falta || faltaDe(a).includes(FA.falta)) && (ign === 'serv' || !FA.serv || (orientacao(a).sv[0] || 'Não identificado') === FA.serv) && (ign === 'fam' || !FA.fam || famNome(a) === FA.fam) &&
+    (!q || norm([a.os, a.nt, a.at, a.txt, a.cr, a.cat, orientacao(a).sv.join(' '), orientacao(a).cl, famNome(a)].join(' ')).includes(q)))
     .sort((x, y) => x.nota - y.nota || String(x.os).localeCompare(String(y.os)));
 }
 document.querySelectorAll('#abRecorte button').forEach((b) => b.addEventListener('click', () => { FA.rec = b.dataset.r; renderAbe(); }));
@@ -2150,7 +2251,7 @@ function montarPerEnc() {
 }
 $('#abAplPer').addEventListener('click', () => { FAS.enc.de = $('#abDe').value; FAS.enc.ate = $('#abAte').value; FAS.enc.per = FAS.enc.de || FAS.enc.ate ? 'custom' : 'tudo'; fecharPop(); renderAbe(); });
 $('#abLimpaPer').addEventListener('click', () => { FAS.enc.per = 'tudo'; FAS.enc.de = FAS.enc.ate = ''; fecharPop(); renderAbe(); });
-function limparAbe() { Object.assign(FA, { rec: 'todas', tipo: '', pes: '', inc: '', falta: '', serv: '', q: '' }); if (MODO === 'enc') { FA.per = '30'; [FA.de, FA.ate] = datasDe('30'); } FA.cl.clear(); $('#abBusca').value = ''; renderAbe(); }
+function limparAbe() { Object.assign(FA, { rec: 'todas', tipo: '', pes: '', inc: '', falta: '', serv: '', fam: '', q: '' }); if (MODO === 'enc') { FA.per = '30'; [FA.de, FA.ate] = datasDe('30'); } FA.cl.clear(); $('#abBusca').value = ''; renderAbe(); }
 
 /* ---------- desenho ---------- */
 function gauge(v, tam = 96) {
@@ -2186,6 +2287,7 @@ function renderAbe() {
   if (FA.inc) chips.push(['inc', FA.inc, 'Incoerência']);
   if (FA.falta) chips.push(['falta', FA.falta, 'Falta']);
   if (FA.serv) chips.push(['serv', FA.serv, 'Serviço']);
+  if (FA.fam) chips.push(['fam', FA.fam, 'Equipamento']);
   if (enc && FA.per !== 'tudo') chips.push(['per', rotPerEnc(), 'Encerradas']);
   if (FA.q) chips.push(['q', FA.q, 'Busca']);
   $('#abAplicados').innerHTML = chips.length ? `<span class="res"><b>${fmtN(n)}<\/b> de ${fmtN(all.length)} OS<\/span>` + chips.map(([k, v, r]) => `<span class="chip"><span>${r}:<\/span> ${esc(v)}<button type="button" data-k="${esc(k)}" aria-label="Remover ${r}"><i class="fa-solid fa-xmark"><\/i><\/button><\/span>`).join('') + '<button type="button" class="lnk" id="abLimpar">Limpar tudo<\/button>' : '';
@@ -2217,7 +2319,8 @@ function renderAbe() {
   kb.querySelectorAll('.kpi:not(.kpi--gauge) .cv').forEach((el, i) => contar(el, K[i + 1].v));
   animarGauges(kb);
 
-  if (!enc) agora(); else { evolucao(V); mesPessoas(); }
+  cardFrota(); pareto(V); porFamilia(); porHorario(V);
+  if (!enc) { agora(); envelhecidas(V); } else { evolucao(V); mesPessoas(); tempoCorr(V); provaNota(V); }
   notasPessoas(); pilhas(V); histograma(V); servRank(); faltaRank(V); incoerencias(); listaAbe(V);
 }
 
@@ -2323,12 +2426,158 @@ function listaAbe(V, manter) {
         <div class="osr__diag">${bl('fa-user-gear', 'Leitura do mecânico', a.leit)}${bl('fa-box-open', 'Peça a levar ou solicitar', a.peca)}${bl('fa-puzzle-piece', 'O que falta', a.falta === '—' ? '' : a.falta)}${bl('fa-scale-balanced', 'Coerência', a.coer, pr.length ? 'bloco--alerta' : '')}<\/div>
         <div class="roteiro">
           <div class="rot rot--op"><h4><i class="fa-solid fa-comments"><\/i>Pergunte ao operador<\/h4>${op.length ? lst(op, 'ol') : '<p>A descrição já traz o que o mecânico precisa.<\/p>'}<\/div>
-          <div class="rot rot--mec"><h4><i class="fa-solid fa-user-tie"><\/i>Se ele não souber, chame o líder de manutenção ou o mecânico e confirme<\/h4>${lst(o.mec, 'ul')}${o.hist ? `<p class="hist"><i class="fa-solid fa-clock-rotate-left"><\/i> ${esc(o.hist)}<\/p>` : ''}<\/div>
+          <div class="rot rot--mec"><h4><i class="fa-solid fa-user-tie"><\/i>Se ele não souber, chame o líder de manutenção ou o mecânico e confirme<\/h4>${lst(o.mec, 'ul')}${histFrota(a)}<\/div>
           <div class="rot rot--met"><h4><i class="fa-solid fa-pen-to-square"><\/i>Método de escrita<\/h4>${o.sug ? `<p class="exemplo exemplo--os"><span>Como esta OS deveria ficar<\/span>${esc(o.sug)}<\/p>` : ''}<code class="modelo">${esc(o.met)}<\/code>${o.exReal.length ? `<p class="exemplo exemplo--real"><span>OS reais bem escritas deste equipamento<\/span>${o.exReal.map((e) => '“' + esc(e) + '”').join('<br>')}<\/p>` : `<p class="exemplo"><span>Exemplo bem escrito<\/span>${esc(o.ex)}<\/p>`}
             <button type="button" class="btn btn--mini copiar" data-t="${esc(o.met)}"><i class="fa-regular fa-copy"><\/i><span>Copiar modelo<\/span><\/button><\/div>
         <\/div>
       <\/div><\/details>`; }).join('') || '<p class="vazio">Nenhuma OS no filtro escolhido.<\/p>';
   $('#abLista').querySelectorAll('.copiar').forEach((b) => b.onclick = async () => { try { await navigator.clipboard.writeText(b.dataset.t); b.querySelector('span').textContent = 'Copiado'; setTimeout(() => { b.querySelector('span').textContent = 'Copiar modelo'; }, 1600); } catch (e) {} });
+}
+/* ---------- frota, ofensores, tempo, horário ---------- */
+const frotaCod = (at) => String(at || '').split(' - ')[0].trim();
+const frotaNome = (at) => String(at || '').split(' - ').slice(1).join(' - ').trim();
+const svPri = (a) => (orientacao(a).sv[0] || 'Não identificado').split(' (')[0];
+const famNome = (a) => { if (a._fm === undefined) { const f = familiaDe(a.at); a._fm = f ? f.nome.split(' (')[0] : 'Outros'; } return a._fm; };
+const horasDe = (a) => { if (a.hrs !== '' && a.hrs != null && !isNaN(+a.hrs)) return +a.hrs; if (a.de && a.dc) return (new Date(a.de) - new Date(a.dc)) / 36e5; return null; };
+const mediana = (v) => { if (!v.length) return null; const s = [...v].sort((a, b) => a - b), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
+const horasTxt = (h) => h == null ? '–' : `${(h < 10 ? Math.round(h * 10) / 10 : Math.round(h)).toLocaleString('pt-BR')} h`;
+const fmtHr = (h) => h == null ? '–' : h < 1 ? `${Math.round(h * 60)} min` : h < 48 ? `${(h < 10 ? Math.round(h * 10) / 10 : Math.round(h)).toLocaleString('pt-BR')} h` : `${Math.round(h / 24 * 10) / 10} dias`.replace('.', ',');
+const LIMITE_ESQUECIDA = 7 * 24; // acima disso a OS provavelmente ficou aberta por esquecimento
+// Turnos (hora de abertura da OS). Ajuste aqui se o horário dos turnos for outro.
+const TURNOS = [['A', 'Turno A', 7, 15], ['B', 'Turno B', 15, 23], ['C', 'Turno C', 23, 7]];
+const turnoDe = (h) => (TURNOS.find(([, , i, f]) => i < f ? h >= i && h < f : h >= i || h < f) || [''])[0];
+
+// todas as OS do painel (em progresso + encerradas), sem repetir
+let IDX_CHAVE = '', IDX = new Map();
+function frotaIdx() {
+  const ch = ASSERT.size + ':' + ENCER.size;
+  if (ch === IDX_CHAVE) return IDX;
+  const T = new Map(); ASSERT.forEach((a) => T.set(a.os, a)); ENCER.forEach((a) => T.set(a.os, a));
+  IDX = new Map(); T.forEach((a) => { const f = frotaCod(a.at); if (!f) return; if (!IDX.has(f)) IDX.set(f, []); IDX.get(f).push(a); });
+  IDX.forEach((L) => L.sort((x, y) => new Date(y.dc || 0) - new Date(x.dc || 0)));
+  IDX_CHAVE = ch; return IDX;
+}
+const dtCurta = (d) => d ? new Date(d).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: '2-digit' }) : '';
+function histFrota(a) {
+  const f = frotaCod(a.at), L = frotaIdx().get(f) || [];
+  if (!f) return '';
+  if (L.length < 2) return `<p class="hist"><i class="fa-solid fa-clock-rotate-left"><\/i> Frota ${esc(f)}: é a única OS desta frota no painel.<\/p>`;
+  const sv = svPri(a), top = conta(L, svPri).slice(0, 6), mesmo = L.filter((x) => x.os !== a.os && svPri(x) === sv && sv !== 'Não identificado');
+  const nEnc = L.filter((x) => x.de).length, ult = mesmo[0];
+  const d30 = mesmo.filter((x) => a.dc && x.dc && Math.abs(new Date(a.dc) - new Date(x.dc)) <= 30 * 864e5).length;
+  return `<div class="hist hist--frota"><p><i class="fa-solid fa-clock-rotate-left"><\/i> <b>Frota ${esc(f)}<\/b>: ${L.length} OS no painel (${nEnc} encerradas, ${L.length - nEnc} em progresso). Mais registrados:<\/p>
+    <div class="hist__sv">${top.map(([k, n]) => `<span class="${k === sv ? 'on' : ''}">${esc(k.toLowerCase())} <b>${n}<\/b><\/span>`).join('')}<\/div>
+    ${mesmo.length ? `<p class="hist__rep${d30 ? ' al' : ''}">${d30 ? `<i class="fa-solid fa-rotate"><\/i> Reincidência: ${d30} OS de ${esc(sv.toLowerCase())} nesta frota em 30 dias. ` : `Já houve ${mesmo.length} OS de ${esc(sv.toLowerCase())} nesta frota. `}Última: OS ${esc(ult.os)} de ${dtCurta(ult.dc)}${ult.de ? `, encerrada em ${dtCurta(ult.de)}` : ', ainda em progresso'}.<\/p>` : ''}<\/div>`;
+}
+
+// card da frota quando a busca é um número de frota
+function cardFrota() {
+  const box = $('#abFrotaCard'), q = String(FA.q || '').trim(), L = /^\d{3,6}$/.test(q) ? frotaIdx().get(q) : null;
+  box.hidden = !L; if (!L) return;
+  const nome = frotaNome(L[0].at), fam = famNome(L[0]), nEnc = L.filter((x) => x.de).length;
+  const corr = L.filter((x) => x.tipo === 'Corretiva' && x.de), hs = corr.map(horasDe).filter((h) => h != null && h <= LIMITE_ESQUECIDA);
+  const sv = conta(L, svPri), mx = Math.max(1, ...sv.map((s) => s[1]));
+  const reinc = sv.filter(([k]) => k !== 'Não identificado').map(([k]) => { const D = L.filter((x) => svPri(x) === k && x.dc).map((x) => +new Date(x.dc)).sort((a, b) => a - b); let r = 0; for (let i = 1; i < D.length; i++) if (D[i] - D[i - 1] <= 30 * 864e5) r++; return [k, r]; }).filter((x) => x[1]).sort((a, b) => b[1] - a[1]);
+  $('#abFrotaTit').innerHTML = `Frota ${esc(q)} <span class="cont">${esc(nome)}<\/span>`;
+  $('#abFrotaSub').textContent = `${fam} · todas as OS desta frota no painel (em progresso e encerradas), sem os outros filtros.`;
+  const tile = (r, v, s) => `<div class="ft"><span>${r}<\/span><b>${v}<\/b>${s ? `<small>${s}<\/small>` : ''}<\/div>`;
+  $('#abFrota').innerHTML = `<div class="ft-linha">${tile('OS no painel', L.length, `${nEnc} encerradas · ${L.length - nEnc} em progresso`)}${tile('Nota média', media(L), clDe(media(L)))}${tile('Corretiva até encerrar', fmtHr(mediana(hs)), hs.length ? `mediana de ${hs.length} corretivas` : 'sem corretivas encerradas')}${tile('Reincidências em 30 dias', reinc.reduce((s, x) => s + x[1], 0), reinc[0] ? `mais em ${reinc[0][0].toLowerCase()}` : 'nenhuma')}<\/div>
+    <div class="ft-cols"><div><h4>O que mais quebra nesta frota<\/h4><div class="ranking ranking--simples">${sv.map(([k, v]) => `<div class="rk"><span class="nm"><span>${esc(k)}<\/span><\/span><span class="vl">${v}<small>${Math.round(v / L.length * 100)}%<\/small><\/span><span class="tr"><span class="fl" data-w="${(v / mx * 100).toFixed(1)}%"><\/span><\/span><\/div>`).join('')}<\/div><\/div>
+    <div><h4>Últimas OS<\/h4><ul class="ft-os">${L.slice(0, 8).map((x) => `<li><span class="nt nt--${x.cl}">${x.nota}<\/span><span class="ft-os__t"><b>${esc(x.os)}<\/b> ${esc(limpaTit(x.tit || x.txt))}<small>${dtCurta(x.dc)} · ${esc(svPri(x))} · ${x.de ? 'encerrada ' + dtCurta(x.de) : 'em progresso'}<\/small><\/span><\/li>`).join('')}<\/ul><\/div><\/div>`;
+  crescer(box);
+}
+
+// Pareto das frotas ofensoras (corretivas; ou o tipo escolhido no filtro)
+function pareto(V) {
+  const box = $('#abPareto'), base = FA.tipo ? V : V.filter((a) => a.tipo === 'Corretiva'), rot = FA.tipo ? FA.tipo.toLowerCase() + 's' : 'corretivas';
+  const fr = conta(base, (a) => frotaCod(a.at)), tot = base.length;
+  if (!tot) { box.innerHTML = '<p class="vazio">Nada no filtro escolhido.<\/p>'; $('#abParetoSub').textContent = ''; return; }
+  let ac = 0, n80 = 0; fr.forEach(([, v], i) => { ac += v; if (!n80 && ac / tot >= .8) n80 = i + 1; });
+  $('#abParetoSub').textContent = `${n80} de ${fr.length} frotas (${Math.round(n80 / fr.length * 100)}%) concentram 80% das ${fmtN(tot)} ${rot}. Clique numa frota para ver o histórico dela.`;
+  const nome = new Map(base.map((a) => [frotaCod(a.at), frotaNome(a.at)])), mx = fr[0][1];
+  ac = 0;
+  box.innerHTML = fr.slice(0, 12).map(([k, v], i) => { ac += v; const p = Math.round(ac / tot * 100); return `<div class="rk rk--par${i < n80 ? ' top' : ''}" data-f="${esc(k)}"><span class="nm"><span class="cd">${esc(k)}<\/span><span>${esc(nome.get(k))}<\/span><\/span><span class="vl">${v}<small>acum. ${p}%<\/small><\/span><span class="tr"><span class="fl" data-w="${(v / mx * 100).toFixed(1)}%"><\/span><\/span><\/div>`; }).join('');
+  box.querySelectorAll('.rk').forEach((r) => r.onclick = () => { FA.q = r.dataset.f; $('#abBusca').value = FA.q; renderAbe(); $('#abFrotaCard').scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+  crescer(box);
+}
+
+// por tipo de equipamento
+let FAM_TODOS = false;
+function porFamilia() {
+  const B = filtrarAbe('fam'), box = $('#abFam'), enc = MODO === 'enc';
+  const g = new Map(); B.forEach((a) => { const k = famNome(a); if (!g.has(k)) g.set(k, []); g.get(k).push(a); });
+  const L = [...g].map(([k, A]) => ({ k, n: A.length, m: media(A), c: A.filter((a) => a.tipo === 'Corretiva').length, h: mediana(A.filter((a) => a.tipo === 'Corretiva').map(horasDe).filter((h) => h != null && h <= LIMITE_ESQUECIDA)) })).sort((a, b) => b.n - a.n);
+  if (!L.length) { box.innerHTML = '<p class="vazio">Nada no filtro escolhido.<\/p>'; return; }
+  const mx = L[0].n, LV = FAM_TODOS ? L : L.slice(0, 9);
+  box.innerHTML = LV.map((f) => `<div class="rk rk--fam${FA.fam === f.k ? ' on' : ''}" data-k="${esc(f.k)}"><span class="nm"><span class="nt nt--${clDe(f.m)}" title="Nota média">${f.m}<\/span><span>${esc(f.k)}<\/span><\/span><span class="vl">${f.n}<small>${f.c} corr.${enc && f.h != null ? ' · ' + fmtHr(f.h) : ''}<\/small><\/span><span class="tr"><span class="fl" data-w="${(f.n / mx * 100).toFixed(1)}%"><\/span><\/span><\/div>`).join('') + (L.length > 9 ? `<button type="button" class="lnk mais" id="abFamMais">${FAM_TODOS ? 'Mostrar só os 9 maiores' : `Ver todos os ${L.length} tipos`}<\/button>` : '');
+  const fb = $('#abFamMais'); if (fb) fb.onclick = () => { FAM_TODOS = !FAM_TODOS; porFamilia(); };
+  box.querySelectorAll('.rk').forEach((r) => { r.onclick = () => { FA.fam = FA.fam === r.dataset.k ? '' : r.dataset.k; renderAbe(); }; });
+  crescer(box);
+}
+
+// tempo até encerrar a corretiva (só encerradas)
+const FX_TEMPO = [['Até 4 h', 0, 4], ['4 a 12 h', 4, 12], ['12 a 24 h', 12, 24], ['1 a 3 dias', 24, 72], ['3 a 7 dias', 72, 168], ['Mais de 7 dias', 168, 1e9]];
+function tempoCorr(V) {
+  const C = V.filter((a) => a.tipo === 'Corretiva').map((a) => [a, horasDe(a)]).filter((x) => x[1] != null && x[1] >= 0);
+  const ok = C.filter((x) => x[1] <= LIMITE_ESQUECIDA).map((x) => x[1]), esq = C.length - ok.length;
+  const md = mediana(ok), mdia = ok.length ? ok.reduce((s, h) => s + h, 0) / ok.length : null, d24 = C.filter((x) => x[1] <= 24).length;
+  $('#abTempoRes').innerHTML = C.length ? `<div class="tm-num"><span>Mediana<\/span><b>${fmtHr(md)}<\/b><\/div><div class="tm-num"><span>Média<\/span><b>${fmtHr(mdia)}<\/b><\/div><div class="tm-num${d24 / C.length < .5 ? ' al' : ''}"><span>Fechadas em até 24 h<\/span><b>${Math.round(d24 / C.length * 100)}%<\/b><\/div>` : '';
+  $('#abTempoSub').textContent = C.length ? `${fmtN(C.length)} corretivas encerradas. ${esq ? `Mediana e média sem as ${esq} que passaram de 7 dias, que provavelmente ficaram abertas por esquecimento.` : 'Nenhuma passou de 7 dias.'}` : 'Nenhuma corretiva encerrada no filtro.';
+  const v = FX_TEMPO.map(([k, a, b]) => [k, C.filter((x) => x[1] >= a && x[1] < b).length]), mx = Math.max(1, ...v.map((x) => x[1])), box = $('#abTempo');
+  box.innerHTML = v.map(([k, q], i) => `<div class="col${i === 5 ? ' col--al' : i < 3 ? ' forte' : ' col--at'}"><i class="trilho"><span class="b" data-dim="height" data-w="${Math.max(q ? 4 : 0, q / mx * 100)}%"><b>${q}<\/b><\/span><\/i><span>${k}<\/span><\/div>`).join('');
+  box.querySelectorAll('.col').forEach((c, i) => { c.onmousemove = (e) => mostrarTip(e, `<b>${v[i][0]}<\/b><br>${v[i][1]} corretivas (${C.length ? Math.round(v[i][1] / C.length * 100) : 0}%)${i === 5 ? '<br><i>Provável OS esquecida aberta<\/i>' : i > 2 ? '<br><i>Passou de 24 h: atenção<\/i>' : ''}`); c.onmouseleave = esconderTip; });
+  crescer(box);
+}
+
+// prova da nota: OS boa fecha mais rápido?
+function provaNota(V) {
+  const box = $('#abProva'), C = V.filter((a) => a.tipo === 'Corretiva').map((a) => [a, horasDe(a)]).filter((x) => x[1] != null && x[1] >= 0);
+  const esq = C.filter((x) => x[1] > LIMITE_ESQUECIDA).length, ok = C.filter((x) => x[1] <= LIMITE_ESQUECIDA);
+  const R = ['Boa', 'Regular', 'Insuficiente'].map((c) => { const H = ok.filter((x) => x[0].cl === c).map((x) => x[1]), T = C.filter((x) => x[0].cl === c); return { c, n: H.length, md: mediana(H), d24: T.length ? Math.round(T.filter((x) => x[1] <= 24).length / T.length * 100) : null, esq: T.length ? Math.round(T.filter((x) => x[1] > LIMITE_ESQUECIDA).length / T.length * 100) : null }; });
+  if (!ok.length) { box.innerHTML = '<p class="vazio">Nenhuma corretiva encerrada no filtro.<\/p>'; $('#abProvaConc').innerHTML = ''; return; }
+  const mx = Math.max(1, ...R.map((r) => r.md || 0));
+  box.innerHTML = `<div class="prova__cab"><span><\/span><span>Mediana até encerrar<\/span><span>Em até 24 h<\/span><span>Mais de 7 dias<\/span><\/div>` + R.map((r) => `<div class="prova__l"><span class="prova__c"><i style="background:${CL_COR[r.c]}"><\/i>${r.c}<small>${r.n} OS<\/small><\/span><span class="prova__b"><span class="tr"><span class="fl" style="background:${CL_COR[r.c]}" data-w="${r.md == null ? 0 : (r.md / mx * 100).toFixed(1)}%"><\/span><\/span><b>${horasTxt(r.md)}<\/b><\/span><span class="prova__v">${r.d24 == null ? '–' : r.d24 + '%'}<\/span><span class="prova__v">${r.esq == null ? '–' : r.esq + '%'}<\/span><\/div>`).join('');
+  const b = R[0], i = R[2], minN = 10;
+  let t, cls = '';
+  if (b.n < minN || i.n < minN) t = `Ainda poucas OS para concluir (precisa de pelo menos ${minN} Boas e ${minN} Insuficientes encerradas no filtro). Amplie o período.`;
+  else {
+    const dif = i.md - b.md, pct = i.md ? Math.round(dif / i.md * 100) : 0;
+    if (dif >= Math.max(2, i.md * .15)) { cls = 'ok'; t = `<b>A nota está funcionando:<\/b> corretivas com descrição Boa fecham em ${horasTxt(b.md)} (mediana), ${horasTxt(dif)} antes das Insuficientes (${pct}% mais rápido).`; }
+    else if (dif <= -Math.max(2, b.md * .15)) { cls = 'al'; t = `<b>A nota não está prevendo o tempo:<\/b> as Boas fecham em ${horasTxt(b.md)} e as Insuficientes em ${horasTxt(i.md)}. Revise os critérios da nota ou veja se as OS Boas são serviços maiores.`; }
+    else { cls = 'neutro'; t = `<b>Sem diferença clara<\/b> entre Boas (${horasTxt(b.md)}) e Insuficientes (${horasTxt(i.md)}). O tempo pode estar mais ligado ao tipo de serviço, à peça ou ao fechamento atrasado do que ao texto.`; }
+  }
+  $('#abProvaConc').innerHTML = `<p class="prova__conc ${cls}">${t}<\/p><p class="prova__nota">Só corretivas. A mediana não é puxada por OS esquecidas; ${esq ? `as ${esq} acima de 7 dias ficam fora da mediana e aparecem na última coluna` : 'nenhuma passou de 7 dias neste filtro'}.<\/p>`;
+  crescer(box);
+}
+
+// OS em progresso envelhecidas (só em progresso)
+const FX_IDADE = [['Até 24 h', 0, 24], ['1 a 3 dias', 24, 72], ['3 a 7 dias', 72, 168], ['7 a 15 dias', 168, 360], ['15 a 30 dias', 360, 720], ['Mais de 30 dias', 720, 1e9]];
+function envelhecidas(V) {
+  const ref = ABERTAS_EM || new Date(), C = V.filter((a) => (a.tipo === 'Corretiva' || a.tipo === 'Falha operacional') && a.dc).map((a) => [a, (ref - new Date(a.dc)) / 36e5]).sort((x, y) => y[1] - x[1]);
+  const box = $('#abIdade'), n24 = C.filter((x) => x[1] > 24).length, n7 = C.filter((x) => x[1] > 168).length, cond = V.filter((a) => a.tipo === 'Condicional').length;
+  $('#abIdadeSub').textContent = C.length ? `Corretivas e falhas operacionais em progresso, contadas até ${ref.toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}. Corretiva aberta há mais de 24 h já é sinal de atenção; acima de 7 dias, confira se o serviço já foi feito e a OS só não foi encerrada. (${cond} condicionais ficam de fora: elas podem esperar peça.)` : 'Nenhuma corretiva em progresso no filtro.';
+  $('#abIdadeRes').innerHTML = C.length ? `<span class="ev-res ${n24 ? 'desce' : 'sobe'}"><i class="fa-solid fa-hourglass-half"><\/i>${n24} com mais de 24 h · ${n7} com mais de 7 dias<\/span>` : '';
+  const v = FX_IDADE.map(([k, a, b]) => [k, C.filter((x) => x[1] >= a && x[1] < b).length]), mx = Math.max(1, ...v.map((x) => x[1]));
+  box.innerHTML = v.map(([k, q], i) => `<div class="col${i === 0 ? ' forte' : i >= 3 ? ' col--al' : ' col--at'}"><i class="trilho"><span class="b" data-dim="height" data-w="${Math.max(q ? 4 : 0, q / mx * 100)}%"><b>${q}<\/b><\/span><\/i><span>${k}<\/span><\/div>`).join('');
+  box.querySelectorAll('.col').forEach((c, i) => { c.onmousemove = (e) => mostrarTip(e, `<b>${v[i][0]}<\/b><br>${v[i][1]} OS`); c.onmouseleave = esconderTip; });
+  $('#abIdadeLista').innerHTML = C.filter((x) => x[1] > 24).slice(0, 6).map(([a, h]) => `<li data-os="${esc(a.os)}"><span class="idade ${h > 168 ? 'al' : ''}">${fmtHr(h)}<\/span><span class="ft-os__t"><b>${esc(a.os)}<\/b> ${esc(limpaTit(a.tit || a.txt))}<small>Frota ${esc(frotaCod(a.at))} · ${esc(svPri(a))} · aberta por ${esc(nomeCurto(a.cr))}${h > 168 ? ' · confirmar se já foi feita' : ''}<\/small><\/span><\/li>`).join('') || '<li class="vazio">Nenhuma corretiva com mais de 24 h. 👏<\/li>';
+  $('#abIdadeLista').querySelectorAll('li[data-os]').forEach((li) => li.onclick = () => { FA.q = li.dataset.os; $('#abBusca').value = FA.q; renderAbe(); $('#abRegistros').scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+  crescer(box);
+}
+
+// qualidade por horário e turno de abertura
+function porHorario(V) {
+  const D = V.filter((a) => a.dc).map((a) => [a, new Date(a.dc).getHours()]), box = $('#abHora');
+  if (!D.length) { box.innerHTML = '<p class="vazio">Nada no filtro escolhido.<\/p>'; $('#abTurnos').innerHTML = ''; return; }
+  const geral = media(D.map((x) => x[0]));
+  $('#abTurnos').innerHTML = TURNOS.map(([k, r, i, f]) => { const A = D.filter((x) => turnoDe(x[1]) === k).map((x) => x[0]), m = media(A), ins = A.length ? Math.round(A.filter((a) => a.cl === 'Insuficiente').length / A.length * 100) : 0;
+    return `<div class="turno"><span>${r} <small>${String(i).padStart(2, '0')}h às ${String(f).padStart(2, '0')}h<\/small><\/span><b class="nt nt--${clDe(m ?? 0)}">${m ?? '–'}<\/b><small>${A.length} OS · ${ins}% insuficientes${m != null ? ` · ${m - geral >= 0 ? '+' : ''}${m - geral} vs média` : ''}<\/small><\/div>`; }).join('');
+  const H = Array.from({ length: 24 }, (_, h) => { const A = D.filter((x) => x[1] === h).map((x) => x[0]); return { h, n: A.length, m: media(A) }; });
+  const vs = H.filter((x) => x.m != null).map((x) => x.m), lo = Math.max(0, Math.floor((Math.min(...vs) - 10) / 10) * 10), hi = Math.min(100, Math.ceil((Math.max(...vs) + 5) / 10) * 10);
+  $('#abHoraEsc').textContent = `Escala de ${lo} a ${hi}.`;
+  box.innerHTML = H.map((x) => `<div class="hr${x.n < 5 ? ' poucas' : ''}" data-h="${x.h}"><i class="trilho"><span class="b" style="background:${x.m == null ? 'var(--linha)' : CL_COR[clDe(x.m)]}" data-dim="height" data-w="${x.m == null ? 0 : Math.max(4, (x.m - lo) / (hi - lo) * 100)}%"><b>${x.m ?? ''}<\/b><\/span><\/i><span>${String(x.h).padStart(2, '0')}<\/span><\/div>`).join('');
+  box.querySelectorAll('.hr').forEach((c) => { const x = H[+c.dataset.h]; c.onmousemove = (e) => mostrarTip(e, `<b>${String(x.h).padStart(2, '0')}h às ${String((x.h + 1) % 24).padStart(2, '0')}h<\/b><br>${x.n} OS${x.m != null ? ` · nota média ${x.m}` : ''}${x.n && x.n < 5 ? '<br><i>Poucas OS: leitura fraca<\/i>' : ''}`); c.onmouseleave = esconderTip; });
+  crescer(box);
 }
 /* ---------- histórico (só encerradas) ---------- */
 const semanaDe = (d) => { const x = new Date(d); x.setHours(12, 0, 0, 0); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return dKey(x); };
