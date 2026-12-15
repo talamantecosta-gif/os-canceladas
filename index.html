@@ -247,6 +247,14 @@ button,input,select{font:inherit;color:var(--ink)}
 @media(max-width:520px){.ps{grid-template-columns:30px minmax(0,1fr) 60px}.ps .tr{display:none}}
 
 /* colunas (tempo) */
+.card--grafico{display:flex;flex-direction:column}
+.card--grafico .colunas{flex:1;height:auto;min-height:220px;border-bottom:1px solid var(--linha);padding-bottom:0}
+.card--grafico .colunas{border-bottom:0}
+.card--grafico .col{min-height:0;gap:8px}
+.trilho{flex:1;min-height:0;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px;border-bottom:1px solid var(--linha-forte)}
+.trilho{padding-top:28px;font-style:normal;width:calc(100% + var(--e3))}
+.trilho .b{max-width:64px;flex:0 0 auto;position:relative}
+.trilho .b b{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);padding-bottom:6px;white-space:nowrap}
 .colunas{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:var(--e3);align-items:end;height:220px;padding-top:var(--e4)}
 .col{display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end}
 .col .b{width:100%;max-width:56px;border-radius:8px 8px 4px 4px;background:var(--broto);height:0;transition:height .7s var(--ease)}
@@ -574,7 +582,7 @@ button,input,select{font:inherit;color:var(--ink)}
       <header class="card__cab"><div><h2>Frotas que mais se repetem</h2><p>Duas ou mais OS canceladas no recorte.</p></div></header>
       <div class="ranking ranking--simples" id="gAti"></div>
     </section>
-    <section class="card c6 entra">
+    <section class="card c6 entra card--grafico">
       <header class="card__cab"><div><h2>Tempo até cancelar</h2><p>Menos de 15 min costuma ser erro de abertura visto na hora.</p></div></header>
       <div class="colunas" id="gTmp"></div>
     </section>
@@ -1376,7 +1384,7 @@ function frotas(A, n) {
 function tempos(A, n) {
   const fx = [['Até 15 min', 0, 15], ['15 min a 1 h', 15, 60], ['1 a 4 h', 60, 240], ['4 a 24 h', 240, 1440], ['1 a 7 dias', 1440, 10080], ['Mais de 7 dias', 10080, 1e12]];
   const v = fx.map(([k, a, b]) => [k, A.filter((o) => o.min != null && o.min >= a && o.min < b).length]), max = Math.max(1, ...v.map((x) => x[1])), box = $('#gTmp');
-  box.innerHTML = v.map(([k, q], i) => `<div class="col${i === 0 ? ' forte' : ''}"><b>${q}<\/b><span class="b" data-dim="height" data-w="${Math.max(q ? 4 : 0, q / max * 100)}%"><\/span><span>${k}<\/span><\/div>`).join('');
+  box.innerHTML = v.map(([k, q], i) => `<div class="col${i === 0 ? ' forte' : ''}"><i class="trilho"><span class="b" data-dim="height" data-w="${Math.max(q ? 4 : 0, q / max * 100)}%"><b>${q}<\/b><\/span><\/i><span>${k}<\/span><\/div>`).join('');
   box.querySelectorAll('.col').forEach((c, i) => { c.onmousemove = (e) => mostrarTip(e, `<b>${v[i][0]}<\/b><br>${v[i][1]} OS (${n ? Math.round(v[i][1] / n * 100) : 0}%)`); c.onmouseleave = esconderTip; });
   crescer(box);
 }
