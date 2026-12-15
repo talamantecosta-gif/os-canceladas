@@ -487,6 +487,17 @@ button,input,select{font:inherit;color:var(--ink)}
 .exemplo--os{background:var(--p50);border-radius:10px;padding:var(--e2) var(--e3);font-weight:700}
 .exemplo--real{background:var(--v50);border-left:3px solid var(--folha);padding:var(--e2) var(--e3)!important;border-radius:0 8px 8px 0;font-style:normal}
 .rot .hist{margin-top:var(--e3);padding-top:var(--e2);border-top:1px dashed var(--linha);font-size:12px!important;color:var(--mudo)!important;line-height:1.45}
+
+/* alinhamento entre cards da mesma linha (subgrid) */
+.equipe,.notas{align-items:stretch}
+@supports (grid-template-rows:subgrid){
+  .membro{display:grid;grid-row:span 4;grid-template-rows:subgrid;row-gap:var(--e3);align-content:start}
+  .nota{display:grid;grid-row:span 4;grid-template-rows:subgrid;row-gap:var(--e3);align-content:start}
+  .membro__pad,.nota > div:nth-child(3){align-self:end}
+  .membro__top,.nota__falta{align-self:start}
+}
+.membro__pad .linha{gap:8px;align-items:baseline}
+.membro__pad .linha b{white-space:nowrap}
 </style>
 </head>
 <body>
