@@ -598,6 +598,18 @@ body.modo-enc .so-abe{display:none !important}
 @media (max-width:900px){.ft-linha{grid-template-columns:repeat(2,1fr)}.ft-cols,.idade-grade{grid-template-columns:1fr}.turnos{grid-template-columns:1fr}.horas{gap:2px}.hr .b b{display:none}.prova__cab,.prova__l{grid-template-columns:96px minmax(0,1fr) 56px 56px}}
 
 .col--at .b{background:#D9A441 !important}
+
+.card__cab--idade{align-items:center;flex-wrap:wrap;gap:var(--e2) var(--e4)}
+.card__cab--idade #abIdadeRes{margin-left:auto;max-width:100%}
+.card__cab--idade .ev-res{white-space:normal}
+.idade-grade{align-items:start}
+.idade-grade .colunas{min-height:0;height:340px}
+#abIdadeLista{gap:0}
+#abIdadeLista li{display:grid;grid-template-columns:78px minmax(0,1fr);align-items:center;gap:var(--e3);padding:8px var(--e2);border-bottom:1px solid var(--linha);border-radius:0}
+#abIdadeLista li:last-child{border-bottom:0}
+#abIdadeLista .ft-os__t{display:block;min-width:0}
+#abIdadeLista .l1,#abIdadeLista .ft-os__t small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#abIdadeLista .ft-os__t small{display:block}
 </style>
 </head>
 <body>
@@ -774,7 +786,7 @@ body.modo-enc .so-abe{display:none !important}
     </section>
 
     <section class="card c12 entra so-abe">
-      <header class="card__cab"><div><h2>Corretivas em progresso há mais de 24 h</h2><p id="abIdadeSub"></p></div><div id="abIdadeRes"></div></header>
+      <header class="card__cab card__cab--idade"><div><h2>Corretivas em progresso há mais de 24 h</h2></div><div id="abIdadeRes"></div></header>
       <div class="idade-grade"><div class="colunas card--grafico-in" id="abIdade"></div><div><h4 class="mini-tit">As mais antigas</h4><ul class="ft-os ft-os--clic" id="abIdadeLista"></ul></div></div>
     </section>
 
@@ -784,15 +796,10 @@ body.modo-enc .so-abe{display:none !important}
       <div class="notas" id="abPessoas"></div>
     </section>
 
-    <section class="card c6 entra so-enc card--grafico">
+    <section class="card c12 entra so-enc card--grafico">
       <header class="card__cab"><div><h2>Tempo até encerrar a corretiva</h2><p id="abTempoSub"></p></div></header>
       <div class="tm-res" id="abTempoRes"></div>
       <div class="colunas" id="abTempo"></div>
-    </section>
-    <section class="card c6 entra so-enc">
-      <header class="card__cab"><div><h2>A OS bem descrita fecha mais rápido?</h2><p>Tempo da abertura ao encerramento das corretivas, por classificação da descrição.</p></div></header>
-      <div class="prova" id="abProva"></div>
-      <div id="abProvaConc"></div>
     </section>
 
     <section class="card c6 entra">
@@ -2320,7 +2327,7 @@ function renderAbe() {
   animarGauges(kb);
 
   cardFrota(); pareto(V); porFamilia(); porHorario(V);
-  if (!enc) { agora(); envelhecidas(V); } else { evolucao(V); mesPessoas(); tempoCorr(V); provaNota(V); }
+  if (!enc) { agora(); envelhecidas(V); } else { evolucao(V); mesPessoas(); tempoCorr(V); }
   notasPessoas(); pilhas(V); histograma(V); servRank(); faltaRank(V); incoerencias(); listaAbe(V);
 }
 
@@ -2555,12 +2562,12 @@ const FX_IDADE = [['Até 24 h', 0, 24], ['1 a 3 dias', 24, 72], ['3 a 7 dias', 7
 function envelhecidas(V) {
   const ref = ABERTAS_EM || new Date(), C = V.filter((a) => (a.tipo === 'Corretiva' || a.tipo === 'Falha operacional') && a.dc).map((a) => [a, (ref - new Date(a.dc)) / 36e5]).sort((x, y) => y[1] - x[1]);
   const box = $('#abIdade'), n24 = C.filter((x) => x[1] > 24).length, n7 = C.filter((x) => x[1] > 168).length, cond = V.filter((a) => a.tipo === 'Condicional').length;
-  $('#abIdadeSub').textContent = C.length ? `Corretivas e falhas operacionais em progresso, contadas até ${ref.toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}. Corretiva aberta há mais de 24 h já é sinal de atenção; acima de 7 dias, confira se o serviço já foi feito e a OS só não foi encerrada. (${cond} condicionais ficam de fora: elas podem esperar peça.)` : 'Nenhuma corretiva em progresso no filtro.';
-  $('#abIdadeRes').innerHTML = C.length ? `<span class="ev-res ${n24 ? 'desce' : 'sobe'}"><i class="fa-solid fa-hourglass-half"><\/i>${n24} com mais de 24 h · ${n7} com mais de 7 dias<\/span>` : '';
+  // (sem legenda abaixo do título)
+  $('#abIdadeRes').innerHTML = C.length ? `<span class="ev-res ${n24 ? 'desce' : 'sobe'}" title="Contadas até ${ref.toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}. Condicionais ficam de fora."><i class="fa-solid fa-hourglass-half"><\/i>${n24} com mais de 24 h · ${n7} com mais de 7 dias<\/span>` : '';
   const v = FX_IDADE.map(([k, a, b]) => [k, C.filter((x) => x[1] >= a && x[1] < b).length]), mx = Math.max(1, ...v.map((x) => x[1]));
   box.innerHTML = v.map(([k, q], i) => `<div class="col${i === 0 ? ' forte' : i >= 3 ? ' col--al' : ' col--at'}"><i class="trilho"><span class="b" data-dim="height" data-w="${Math.max(q ? 4 : 0, q / mx * 100)}%"><b>${q}<\/b><\/span><\/i><span>${k}<\/span><\/div>`).join('');
   box.querySelectorAll('.col').forEach((c, i) => { c.onmousemove = (e) => mostrarTip(e, `<b>${v[i][0]}<\/b><br>${v[i][1]} OS`); c.onmouseleave = esconderTip; });
-  $('#abIdadeLista').innerHTML = C.filter((x) => x[1] > 24).slice(0, 6).map(([a, h]) => `<li data-os="${esc(a.os)}"><span class="idade ${h > 168 ? 'al' : ''}">${fmtHr(h)}<\/span><span class="ft-os__t"><b>${esc(a.os)}<\/b> ${esc(limpaTit(a.tit || a.txt))}<small>Frota ${esc(frotaCod(a.at))} · ${esc(svPri(a))} · aberta por ${esc(nomeCurto(a.cr))}${h > 168 ? ' · confirmar se já foi feita' : ''}<\/small><\/span><\/li>`).join('') || '<li class="vazio">Nenhuma corretiva com mais de 24 h. 👏<\/li>';
+  $('#abIdadeLista').innerHTML = C.filter((x) => x[1] > 24).slice(0, 6).map(([a, h]) => `<li data-os="${esc(a.os)}"><span class="idade ${h > 168 ? 'al' : ''}">${fmtHr(h)}<\/span><span class="ft-os__t"><span class="l1"><b>${esc(a.os)}<\/b> ${esc(limpaTit(a.tit || a.txt))}<\/span><small>Frota ${esc(frotaCod(a.at))} · ${esc(svPri(a))} · aberta por ${esc(nomeCurto(a.cr))}${h > 168 ? ' · confirmar se já foi feita' : ''}<\/small><\/span><\/li>`).join('') || '<li class="vazio">Nenhuma corretiva com mais de 24 h. 👏<\/li>';
   $('#abIdadeLista').querySelectorAll('li[data-os]').forEach((li) => li.onclick = () => { FA.q = li.dataset.os; $('#abBusca').value = FA.q; renderAbe(); $('#abRegistros').scrollIntoView({ behavior: 'smooth', block: 'start' }); });
   crescer(box);
 }
