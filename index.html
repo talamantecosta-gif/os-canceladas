@@ -612,6 +612,16 @@ body.modo-enc .so-abe{display:none !important}
 #abIdadeLista .ft-os__t small{display:block}
 #btPasta.enviando i{animation:gira 1s linear infinite}
 @keyframes gira{to{transform:rotate(360deg)}}
+
+/* topo sem quebra de linha */
+.marca,.abas,.abas a,.acoes .btn{flex-shrink:0;white-space:nowrap}
+.marca b,.marca small{white-space:nowrap}
+.abas{margin-left:var(--e4)}
+.acoes{min-width:0;flex:0 1 auto}
+.base{min-width:0;flex:0 1 auto;overflow:hidden}
+#baseTxt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media (max-width:1280px){.abas a{padding:0 var(--e3)}}
+@media (max-width:1180px){.base{display:none}}
 </style>
 </head>
 <body>
