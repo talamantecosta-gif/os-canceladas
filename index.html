@@ -610,6 +610,8 @@ body.modo-enc .so-abe{display:none !important}
 #abIdadeLista .ft-os__t{display:block;min-width:0}
 #abIdadeLista .l1,#abIdadeLista .ft-os__t small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #abIdadeLista .ft-os__t small{display:block}
+#btPasta.enviando i{animation:gira 1s linear infinite}
+@keyframes gira{to{transform:rotate(360deg)}}
 </style>
 </head>
 <body>
@@ -619,7 +621,7 @@ body.modo-enc .so-abe{display:none !important}
     <nav class="abas" id="abas" aria-label="Páginas"><a href="#canceladas" data-pg="canceladas" class="on"><i class="fa-solid fa-ban"></i>OS canceladas</a><a href="#abertas" data-pg="abertas"><i class="fa-solid fa-screwdriver-wrench"></i>Ordens abertas</a><a href="#encerradas" data-pg="encerradas"><i class="fa-solid fa-circle-check"></i>Encerradas</a></nav>
     <div class="acoes">
       <span class="base" id="chipBase"><span class="ponto"></span><span id="baseTxt">Carregando</span></span>
-      <label class="btn btn--forte" for="arq"><i class="fa-solid fa-arrow-up-from-bracket"></i><span>Subir Excel</span></label>
+      <button class="btn btn--forte" id="btPasta" type="button" title="Lê os arquivos OS_ da pasta Painel OS. Botão direito: trocar de pasta."><i class="fa-solid fa-folder-open"></i><span id="btPastaTxt">Atualizar da pasta</span></button>
       <input type="file" id="arq" accept=".xlsx,.xls,.xlsm,.csv" multiple hidden>
       <button class="btn btn--icone btn--gh" id="btPublicar" type="button" title="Publicar no GitHub" aria-label="Publicar no GitHub"><i class="fa-brands fa-github"></i></button>
       <button class="btn btn--icone" id="btExportar" type="button" title="Baixar Excel do que está filtrado" aria-label="Baixar Excel do que está filtrado"><i class="fa-solid fa-download"></i></button>
@@ -1103,7 +1105,7 @@ let PACOTE = null;
 async function carregarBase() {
   let j = null;
   try { const r = await fetch('dados.json?t=' + Date.now(), { cache: 'no-store' }); if (r.ok) j = await r.json(); } catch (e) {}
-  if (!j) { aviso('Ainda não há dados publicados. Clique em <b>Subir Excel<\/b> e escolha o arquivo exportado do TrackOS.', true); render(); return; }
+  if (!j) { aviso('Ainda não há dados publicados. Clique em <b>Atualizar da pasta<\/b> e escolha a pasta Painel OS.', true); render(); return; }
   if (j.enc) {
     PACOTE = j;
     const s = ls.get(LS.senha);
@@ -1115,7 +1117,7 @@ function aplicarBase(obj) {
   DADOS = new Map(); somar(obj.linhas || []);
   ASSERT = new Map(); (obj.assert || []).forEach((a) => ASSERT.set(String(a.os), a));
   ABERTAS = new Map((obj.abertas || []).map((x) => [String(x.os), x])); ABERTAS_EM = obj.abertasEm ? new Date(obj.abertasEm) : null;
-  ENCER = new Map(); (obj.encerradas || []).forEach((x) => ENCER.set(String(x.os), x)); reavaliarEnc();
+  ENCER = new Map(); (obj.encerradas || []).forEach((x) => ENCER.set(String(x.os), x)); reavaliarEnc(); limparFechadas();
   ATUALIZADO = obj.atualizado ? new Date(obj.atualizado) : null;
   reavaliar(); render(); renderAbe();
 }
@@ -1130,14 +1132,14 @@ $('#fSenha').addEventListener('submit', async (e) => {
 });
 
 /* ---------- upload ---------- */
-async function receber(files) {
-  const msgs = [];
+async function receber(files, topo) {
+  const msgs = topo ? [topo] : [];
   for (const f of files) {
     try {
       const L = await lerArquivo(f);
       if (L && L.tipo === 'assert') { const nv = somarAssert(L.linhas); PENDENTE = true; msgs.push(`✓ ${f.name}: ${L.linhas.length} OS avaliadas lidas (${nv} novas) na página Ordens abertas.`); if (location.hash !== '#abertas') location.hash = '#abertas'; continue; }
       if (L && L.tipo === 'prog' && L.linhas.some((x) => x.de)) { const q = aplicarEncerradas(L.linhas); PENDENTE = true; msgs.push(`✓ ${f.name}: ${L.linhas.length} OS encerradas lidas. ${q.av} da equipe avaliadas (${q.nv} novas no histórico, ${q.tot} no total).`); if (location.hash !== '#encerradas') location.hash = '#encerradas'; else renderAbe(); continue; }
-      if (L && L.tipo === 'prog') { const q = aplicarProgresso(L.linhas); PENDENTE = true; msgs.push(`✓ ${f.name}: ${L.linhas.length} OS em progresso. ${q.av} corretivas, condicionais e falhas operacionais/acidentes da equipe avaliadas${q.man ? ` (${q.man} com avaliação manual mantida)` : ''}; ${q.ab} abertas no momento.`); if (location.hash !== '#abertas') location.hash = '#abertas'; continue; }
+      if (L && L.tipo === 'prog') { const q = aplicarProgresso(L.linhas); PENDENTE = true; msgs.push(`✓ ${f.name}: ${L.linhas.length} OS em progresso lidas, ${q.av} da equipe atualizadas (${q.nv} novas)${q.man ? `, ${q.man} com avaliação manual mantida` : ''}${q.saiu ? `, ${q.saiu} saíram de em progresso` : ''}. ${fmtN(q.tot)} no histórico; ${q.ab} abertas no momento.`); if (location.hash !== '#abertas') location.hash = '#abertas'; continue; }
       if (!L) { msgs.push(`⚠ ${f.name}: não encontrei a coluna "Motivo do Cancelamento" ou "Justificativa".`); continue; }
       const novas = somar(L); PENDENTE = true;
       msgs.push(`✓ ${f.name}: ${L.length} OS lidas, ${novas} novas.`);
@@ -1148,6 +1150,44 @@ async function receber(files) {
   render(); renderAbe();
 }
 $('#arq').addEventListener('change', (e) => { receber([...e.target.files]); e.target.value = ''; });
+
+/* ---------- pasta Painel OS (arquivos gravados pelo Tampermonkey) ---------- */
+// A pasta escolhida fica guardada neste navegador. Basta clicar em "Atualizar da pasta".
+const idbP = () => new Promise((ok, erro) => { const r = indexedDB.open('painel-os', 1); r.onupgradeneeded = () => r.result.createObjectStore('h'); r.onsuccess = () => ok(r.result); r.onerror = () => erro(r.error); });
+const idbPGet = async (k) => { const db = await idbP(); return new Promise((ok) => { const t = db.transaction('h').objectStore('h').get(k); t.onsuccess = () => ok(t.result || null); t.onerror = () => ok(null); }); };
+const idbPSet = async (k, v) => { const db = await idbP(); return new Promise((ok, erro) => { const tx = db.transaction('h', 'readwrite'); tx.objectStore('h').put(v, k); tx.oncomplete = () => ok(); tx.onerror = () => erro(tx.error); }); };
+const TIPO_ARQ = [['canceladas', /^OS_Canceladas/i], ['encerradas', /^OS_Encerradas/i], ['progresso', /^OS_Em_Progresso/i]];
+async function escolherPastaPainel() {
+  const h = await window.showDirectoryPicker({ id: 'painel-os', mode: 'read' });
+  await idbPSet('pasta', h); mostrarPasta(h); return h;
+}
+const mostrarPasta = (h) => { $('#btPasta').title = `Pasta: ${h.name}. Lê os arquivos OS_ mais recentes. Botão direito: trocar de pasta.`; };
+async function lerPasta(trocar) {
+  if (!window.showDirectoryPicker) { aviso('Este navegador não abre pastas. Use o Chrome ou o Edge, ou escolha os arquivos.', false); $('#arq').click(); return; }
+  const bt = $('#btPasta'); if (bt.classList.contains('enviando')) return;
+  try {
+    let h = trocar ? null : await idbPGet('pasta').catch(() => null);
+    if (!h) h = await escolherPastaPainel();
+    if ((await h.queryPermission({ mode: 'read' })) !== 'granted' && (await h.requestPermission({ mode: 'read' })) !== 'granted') throw new Error('o navegador não liberou a leitura da pasta.');
+    bt.classList.add('enviando'); $('#btPastaTxt').textContent = 'Lendo pasta...';
+    const achados = {};
+    for await (const [nome, e] of h.entries()) {
+      if (e.kind !== 'file' || !/\.(csv|xlsx?|xlsm)$/i.test(nome)) continue;
+      const t = TIPO_ARQ.find(([, rx]) => rx.test(nome)); if (!t) continue;
+      const f = await e.getFile();
+      if (!achados[t[0]] || f.lastModified > achados[t[0]].lastModified) achados[t[0]] = f;
+    }
+    const fs = TIPO_ARQ.map(([k]) => achados[k]).filter(Boolean);
+    if (!fs.length) { aviso(`A pasta <b>${esc(h.name)}<\/b> não tem arquivos OS_Canceladas, OS_Encerradas ou OS_Em_Progresso. Confira se o Tampermonkey está gravando nela (botão direito aqui troca a pasta).`, false); return; }
+    const dt = (f) => new Date(f.lastModified).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+    const velho = fs.filter((f) => Date.now() - f.lastModified > 36 * 36e5);
+    await receber(fs, `📁 <b>${esc(h.name)}<\/b>: ${fs.map((f) => `${esc(f.name)} (${dt(f)})`).join(' · ')}${velho.length ? `<br>⚠ ${velho.map((f) => esc(f.name)).join(', ')} tem mais de 36 h: confira se a exportação das 5h rodou.` : ''}`);
+  } catch (e) { if (e.name !== 'AbortError') aviso('Não consegui ler a pasta: ' + esc(e.message), false); }
+  finally { bt.classList.remove('enviando'); $('#btPastaTxt').textContent = 'Atualizar da pasta'; }
+}
+$('#btPasta').addEventListener('click', (e) => lerPasta(e.altKey || e.shiftKey));
+$('#btPasta').addEventListener('contextmenu', (e) => { e.preventDefault(); lerPasta(true); });
+idbPGet('pasta').then((h) => h && mostrarPasta(h)).catch(() => {});
 document.addEventListener('dragover', (e) => e.preventDefault());
 document.addEventListener('drop', (e) => { e.preventDefault(); if (e.dataTransfer.files.length) receber([...e.dataTransfer.files]); });
 
@@ -1422,7 +1462,7 @@ function render(manterPagina) {
   const dts = A.map((o) => o.dx).filter(Boolean).sort((a, b) => a - b);
   $('#periodo').textContent = dts.length ? `${dts[0].toLocaleDateString('pt-BR')} a ${dts.at(-1).toLocaleDateString('pt-BR')}` : 'Sem dados';
   $('#titulo').textContent = !all.length ? 'Nenhuma OS carregada ainda' : !n ? 'Nenhuma OS no filtro escolhido' : `${mot[0][0]} lidera, com ${Math.round(mot[0][1] / n * 100)}% das ${fmtN(n)} OS canceladas`;
-  $('#subtitulo').textContent = !all.length ? 'Clique em Subir Excel e escolha o arquivo exportado do TrackOS.' : !n ? 'Remova algum filtro para ver os dados.' : `${ori[0][0]} é a origem de ${Math.round(ori[0][1] / n * 100)}% dos cancelamentos${F.visao === 'equipe' ? ', considerando só as OS abertas ou canceladas pela equipe Controle de OS' : ''}.`;
+  $('#subtitulo').textContent = !all.length ? 'Clique em Atualizar da pasta para ler os arquivos exportados do TrackOS.' : !n ? 'Remova algum filtro para ver os dados.' : `${ori[0][0]} é a origem de ${Math.round(ori[0][1] / n * 100)}% dos cancelamentos${F.visao === 'equipe' ? ', considerando só as OS abertas ou canceladas pela equipe Controle de OS' : ''}.`;
 
   // KPIs
   const P = anterior(), M = met(A), Q = P && P.length ? met(P) : null;
@@ -1633,12 +1673,21 @@ function somarAssert(L) {
 function aplicarProgresso(L) {
   const ab = L.filter((x) => x.ab);
   ABERTAS = new Map(ab.map((x) => [x.os, x])); ABERTAS_EM = new Date();
-  const esc = L.filter(NO_ESCOPO), novo = new Map();
-  let man = 0;
-  esc.forEach((x) => { const m = ASSERT.get(x.os);
-    if (m && !m.auto) { man++; novo.set(x.os, { ...m, ab: x.ab, _p: undefined, _f: undefined }); } else novo.set(x.os, avaliarAuto(x, esc)); });
-  ASSERT = novo;
-  return { ab: ab.length, av: esc.length, man };
+  // O arquivo traz só as OS mais recentes. O histórico que já está no painel fica:
+  // atualiza/inclui as OS do arquivo e mantém as antigas que o arquivo não alcança.
+  const esc = L.filter(NO_ESCOPO), noArq = new Set(L.map((x) => x.os)), novo = new Map();
+  const dts = L.filter((x) => !x.ab && x.dc).map((x) => +new Date(x.dc)), corte = dts.length ? Math.min(...dts) : null;
+  let man = 0, nv = 0, saiu = 0;
+  ASSERT.forEach((a, k) => {
+    // dentro do período que o arquivo cobre e não veio nele: já não está em progresso (encerrada ou cancelada)
+    if (corte && a.dc && +new Date(a.dc) >= corte && !noArq.has(k)) { saiu++; return; }
+    novo.set(k, { ...a, ab: false, _p: undefined, _f: undefined, _o: undefined });
+  });
+  esc.forEach((x) => { const m = novo.get(x.os);
+    if (!m) nv++;
+    if (m && !m.auto) { man++; novo.set(x.os, { ...m, ...x, nota: m.nota, cl: m.cl, auto: false, _p: undefined, _f: undefined, _o: undefined }); } else novo.set(x.os, avaliarAuto(x, esc)); });
+  ASSERT = novo; limparFechadas();
+  return { ab: ab.length, av: esc.length, man, nv, saiu, tot: ASSERT.size };
 }
 /* ---------- OS encerradas (histórico; CSV "OS_Encerradas" do Tampermonkey) ---------- */
 const ENC_CAMPOS = ['os', 'nt', 'tit', 'desc', 'at', 'cat', 'cr', 'dc', 'tags', 'eq', 'de', 'por', 'hrs'];
@@ -1646,8 +1695,15 @@ function aplicarEncerradas(L) {
   const esc = L.filter((x) => x.de && /^MA0[127]/.test(x.cat) && membro(x.cr));
   let nv = 0;
   esc.forEach((x) => { if (!ENCER.has(x.os)) nv++; ENCER.set(x.os, x); });
-  reavaliarEnc();
+  reavaliarEnc(); limparFechadas();
   return { av: esc.length, nv, tot: ENCER.size };
+}
+// OS que já aparecem como encerradas ou canceladas saem de "em progresso"
+function limparFechadas() {
+  const canc = new Set([...DADOS.values()].map((d) => String(d.nt || '').replace('#', '')).filter(Boolean));
+  let n = 0;
+  ASSERT.forEach((a, k) => { if (ENCER.has(k) || (a.nt && canc.has(String(a.nt).replace('#', '')))) { ASSERT.delete(k); n++; } });
+  return n;
 }
 function reavaliarEnc() {
   const L = [...ENCER.values()].map((x) => Object.fromEntries(ENC_CAMPOS.map((k) => [k, x[k] ?? ''])));
@@ -2308,7 +2364,7 @@ function renderAbe() {
   const dts = (enc ? V : all).map((a) => (enc ? a.de : a.dc) && new Date(enc ? a.de : a.dc)).filter(Boolean).sort((a, b) => a - b);
   $('#abData').textContent = dts.length ? `OS ${enc ? 'encerradas' : 'criadas'} de ${dts[0].toLocaleDateString('pt-BR')} a ${dts.at(-1).toLocaleDateString('pt-BR')}` : '';
   $('#abTitulo').textContent = !all.length ? (enc ? 'Assertividade das ordens encerradas' : 'Assertividade das ordens abertas') : !n ? 'Nenhuma OS no filtro escolhido' : `Nota média ${m} de 100 nas ${fmtN(n)} OS ${enc ? 'encerradas' : FA.rec === 'abertas' ? 'abertas no momento' : 'avaliadas'}`;
-  $('#abSub').textContent = !all.length ? `Clique em Subir Excel e escolha o arquivo ${enc ? 'OS_Encerradas' : 'OS_Em_Progresso'} baixado pelo Tampermonkey.` : !n ? 'Remova algum filtro para ver os dados.' : `${Math.round(ins / n * 100)}% não deixam o mecânico entender o serviço${fl[0] ? `. O que mais falta: ${fl[0][0].split(':')[0].toLowerCase()}` : ''}.`;
+  $('#abSub').textContent = !all.length ? `Clique em Atualizar da pasta para ler o arquivo ${enc ? 'OS_Encerradas' : 'OS_Em_Progresso'} gravado pelo Tampermonkey.` : !n ? 'Remova algum filtro para ver os dados.' : `${Math.round(ins / n * 100)}% não deixam o mecânico entender o serviço${fl[0] ? `. O que mais falta: ${fl[0][0].split(':')[0].toLowerCase()}` : ''}.`;
 
   // KPIs
   const ent = V.filter((a) => /^sim/i.test(a.ent)).length, inc = V.filter((a) => probsDe(a).length).length, boa = V.filter((a) => a.cl === 'Boa').length;
