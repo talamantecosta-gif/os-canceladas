@@ -638,6 +638,28 @@ body.modo-enc .so-abe{display:none !important}
 .sim__dica{color:var(--mudo)}
 .sim .osr__corpo{padding:0;border:0;background:none}
 @media (max-width:900px){.sim__form{grid-template-columns:1fr 1fr}.sim__campo--txt{grid-column:1/-1}.sim__topo{flex-wrap:wrap}}
+
+/* diagnóstico provável */
+.dg{margin:var(--e3) 0;padding:var(--e4);border-radius:var(--r-m);background:#F3F6FA;border:1px solid #DCE4EE}
+.dg h4{display:flex;align-items:center;gap:8px;margin:0 0 var(--e3);font-size:var(--f-sm);color:var(--ink)}
+.dg h4 span{font-weight:500;color:var(--mudo);font-size:var(--f-xs)}
+.dg h5{margin:0 0 var(--e2);font-size:var(--f-sm);color:var(--ink)}
+.dg__s+.dg__s{margin-top:var(--e4);padding-top:var(--e3);border-top:1px dashed #DCE4EE}
+.dg__lista{margin:0;padding-left:20px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--e2) var(--e5)}
+.dg__lista li{font-size:var(--f-sm);color:var(--ink);line-height:1.4}
+.dg__lista li b{font-weight:700}
+.dg__lista small{display:block;color:var(--mudo);font-size:11.5px;margin-top:2px}
+.dg__lista small i{width:14px;color:#5B7799}
+.dg__p{display:inline-block;font-size:10px;font-weight:800;border-radius:4px;padding:1px 6px;margin-right:6px;vertical-align:1px}
+.dg__p--a{background:#F6E2DB;color:#8E3720}.dg__p--m{background:#F6EBD5;color:#7A5A14}.dg__p--b{background:#E8EEF4;color:#4A5D73}
+.dg__perg{margin:var(--e3) 0 0;font-size:12px;color:var(--ink);line-height:1.5}
+.dg__perg i{color:#5B7799}
+.dg__cods{display:flex;flex-direction:column;gap:6px;margin-bottom:var(--e3)}
+.dg__cod{margin:0;font-size:var(--f-sm);color:var(--ink);background:#fff;border-left:3px solid #A8442A;border-radius:6px;padding:8px 10px}
+.dg__cod b{font-variant-numeric:tabular-nums;margin-right:6px}
+.dg__cod small{display:block;color:#8E3720;font-weight:600;margin-top:2px}
+.dg__mod{font-size:10.5px;background:#EEF2F7;border-radius:4px;padding:1px 6px;margin-right:4px;color:#4A5D73}
+@media (max-width:900px){.dg__lista{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -1249,7 +1271,7 @@ async function publicar(cfg, senha) {
   if (!DADOS.size && !ASSERT.size && !ENCER.size) throw new Error('Não há dados para publicar.');
   const agora = new Date();
   const linhas = [...DADOS.values()].map((o) => o.raw);
-  const pkg = await cifrar({ v: 1, atualizado: agora.toISOString(), linhas, assert: [...ASSERT.values()].map(({ _p, _f, _o, ...a }) => a), abertas: [...ABERTAS.values()], abertasEm: ABERTAS_EM && ABERTAS_EM.toISOString(), encerradas: [...ENCER.values()].map((x) => Object.fromEntries(ENC_CAMPOS.map((k) => [k, x[k] ?? '']))) }, senha);
+  const pkg = await cifrar({ v: 1, atualizado: agora.toISOString(), linhas, assert: [...ASSERT.values()].map(({ _p, _f, _o, _d, _fm, ...a }) => a), abertas: [...ABERTAS.values()], abertasEm: ABERTAS_EM && ABERTAS_EM.toISOString(), encerradas: [...ENCER.values()].map((x) => Object.fromEntries(ENC_CAMPOS.map((k) => [k, x[k] ?? '']))) }, senha);
   const api = `https://api.github.com/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}/contents/dados.json`;
   const H = { Authorization: 'Bearer ' + cfg.token, Accept: 'application/vnd.github+json' };
   // lê a versão atual do dados.json sem cache (evita o erro 409 "does not match")
@@ -1717,11 +1739,11 @@ function aplicarProgresso(L) {
   ASSERT.forEach((a, k) => {
     // dentro do período que o arquivo cobre e não veio nele: já não está em progresso (encerrada ou cancelada)
     if (corte && a.dc && +new Date(a.dc) >= corte && !noArq.has(k)) { saiu++; return; }
-    novo.set(k, { ...a, ab: false, _p: undefined, _f: undefined, _o: undefined });
+    novo.set(k, { ...a, ab: false, _p: undefined, _f: undefined, _o: undefined, _d: undefined });
   });
   esc.forEach((x) => { const m = novo.get(x.os);
     if (!m) nv++;
-    if (m && !m.auto) { man++; novo.set(x.os, { ...m, ...x, nota: m.nota, cl: m.cl, auto: false, _p: undefined, _f: undefined, _o: undefined }); } else novo.set(x.os, avaliarAuto(x, esc)); });
+    if (m && !m.auto) { man++; novo.set(x.os, { ...m, ...x, nota: m.nota, cl: m.cl, auto: false, _p: undefined, _f: undefined, _o: undefined, _d: undefined }); } else novo.set(x.os, avaliarAuto(x, esc)); });
   ASSERT = novo; limparFechadas();
   return { ab: ab.length, av: esc.length, man, nv, saiu, tot: ASSERT.size };
 }
@@ -2253,6 +2275,7 @@ function avaliarAuto(x, todos) {
     n += 15; // local: informado pelas tags
     if (o.gen) n = Math.min(n, 35);
     if (curto && !espec) n -= 10;
+    if (temCodigo(txt)) n += 15; // código de falha informado ajuda muito o mecânico
     n = Math.max(0, Math.min(100, n));
   }
   const pb = [], eq = /TERCEIRO/i.test(x.eq || '') ? '' : SA(x.eq);
@@ -2278,7 +2301,7 @@ function avaliarAuto(x, todos) {
     : ent === 'Parcial' ? `Entende que é ${servs || 'um defeito'}, mas precisa confirmar ${o.falta.slice(0, 2).join(' e ') || 'detalhes'} antes de sair.`
     : `Não dá para saber o serviço sem falar com o operador: falta ${o.falta.slice(0, 2).join(' e ') || 'informação'}.`;
   return { os: x.os, nt: x.nt, at: x.at, cat: x.cat, tipo, eq: x.eq, cr: x.cr, dc: x.dc, tit: x.tit, desc: x.desc, tags: x.tags, txt: txt || '(vazio)', ent, nota: n, cl, peca,
-    coer: pb.length ? 'Atenção: ' + pb.join('; ') : 'Coerente', leit, falta: vazio ? 'OS sem título e sem descrição' : o.falta.join(', ') || '—', fk: vazio ? ['comp', 'sint'] : o.fk, ab: x.ab, auto: true };
+    coer: pb.length ? 'Atenção: ' + pb.join('; ') : 'Coerente', leit, falta: vazio ? 'OS sem título e sem descrição' : o.falta.filter((f) => !(temCodigo(txt) && /c[oó]digo/i.test(f))).join(', ') || '—', fk: vazio ? ['comp', 'sint'] : o.fk, ab: x.ab, auto: true };
 }
 function reavaliar() { const L = [...ASSERT.values()].filter((a) => a.auto).map((a) => ({ ...a, tit: a.tit ?? a.txt, desc: a.desc ?? '' })); L.forEach((x) => ASSERT.set(x.os, avaliarAuto(x, L))); }
 const NO_ESCOPO = (x) => /^MA0[127]/.test(x.cat) && (membro(x.cr) || x.ab);
@@ -2509,11 +2532,239 @@ function incoerencias() {
   box.innerHTML = L.length ? L.map(([k, ic, S]) => `<button type="button" class="inc${FA.inc === k ? ' on' : ''}" data-k="${esc(k)}"><span class="ic"><i class="fa-solid ${ic}"><\/i><\/span><span><b>${esc(k)}<\/b><small>OS ${S.slice(0, 4).map((a) => esc(a.os)).join(', ')}${S.length > 4 ? '…' : ''}<\/small><\/span><span class="q">${S.length}<\/span><\/button>`).join('') : '<p class="vazio">Nenhuma incoerência no recorte.<\/p>';
   box.querySelectorAll('.inc').forEach((b) => b.onclick = () => { FA.inc = FA.inc === b.dataset.k ? '' : b.dataset.k; renderAbe(); });
 }
+/* ==========================================================================
+   DIAGNÓSTICO PROVÁVEL — visão de gerente de manutenção
+   Para cada sintoma: causas em ordem de probabilidade por tipo de equipamento,
+   como confirmar em campo, peça provável e equipe. Mais a leitura de códigos de
+   falha (SPN/FMI J1939 e códigos da colhedora JD CH570 — manual técnico TM155019).
+   ========================================================================== */
+// grupo de equipamento para o diagnóstico
+function grupoDiag(cl) {
+  if (cl === 'colhedora') return 'colhedora';
+  if (/^trator|amarela|autopropelido/.test(cl)) return 'trator';
+  if (/^caminh|veículo/.test(cl)) return 'caminhao';
+  if (/reboque|prancha/.test(cl)) return 'reboque';
+  if (/carreta transbordo/.test(cl)) return 'transbordo';
+  if (/implemento/.test(cl)) return 'implemento';
+  return 'motor';
+}
+const MOTORIZADO = ['colhedora', 'trator', 'caminhao', 'motor'];
+const P_TXT = { a: 'mais provável', m: 'possível', b: 'menos comum' };
+// c: causa · p: a/m/b · g: grupos (vazio = todos motorizados) · t: como confirmar · pc: peça · eq: equipe
+const DIAG = [
+  { id: 'sempartida', nome: 'Sem partida', sv: ['partida'],
+    rx: /NAO (LIGA|DA PARTIDA|PEGA|QUER LIGAR|ARRANCA|FUNCIONA O MOTOR)|SEM PARTIDA|DIFICULDADE (DE|NA) PARTIDA|SO DA CLIQUE|ARRANQUE NAO|MOTOR NAO (GIRA|LIGA)|DESLIGOU E NAO|NAO DA ARRANQUE|NAO ESTA LIGANDO|MORREU E NAO/,
+    perg: ['Ao virar a chave o painel acende? (separa bateria/chave geral de motor de arranque)', 'O arranque gira normal, gira fraco, só dá clique ou fica mudo?', 'Se gira normal e não pega: tem diesel? Desligou sozinho antes? Soltou fumaça na partida?', 'Aparece algum código ou luz de alerta no monitor? Qual?'],
+    c: [
+      { c: 'Bateria descarregada ou borne oxidado/solto', p: 'a', t: 'Medir a bateria parada (≈12,6 V cada; abaixo de 12,2 V está descarregada) e durante a partida (não pode cair abaixo de ~9,5 V). Limpar e apertar os bornes.', pc: 'bateria 12 V, terminal de bateria', eq: 'Elétrica' },
+      { c: 'Cabo massa (motor–chassi) com mau contato', p: 'a', t: 'Medir queda de tensão no cabo negativo durante a partida; conferir parafuso de aterramento no bloco e no chassi.', pc: 'cabo massa, terminal', eq: 'Elétrica' },
+      { c: 'Chave geral desligada ou com defeito', p: 'm', g: ['colhedora', 'caminhao', 'trator'], t: 'Conferir se a chave geral está ligada e se há tensão depois dela.', pc: 'chave geral', eq: 'Elétrica' },
+      { c: 'Intertravamento de segurança impedindo a partida (alavanca/joystick fora do neutro, freio de estacionamento, porta do compartimento do motor, banco)', p: 'm', g: ['colhedora', 'trator'], t: 'Colocar joystick/alavanca em neutro, acionar freio de estacionamento e ver se o monitor mostra código (na CH570: FCU 000970.31 = interruptor da porta do motor; PSC 523643/523345 = sensor do joystick).', pc: 'interruptor de neutro / da porta, sensor do joystick', eq: 'Elétrica' },
+      { c: 'Relé ou solenoide de partida / fusível do circuito de partida', p: 'm', t: 'Se só dá clique com bateria boa: testar o relé e a alimentação no terminal de comando (50) do solenoide.', pc: 'relé de partida, fusível, solenoide', eq: 'Elétrica' },
+      { c: 'Motor de arranque (escovas, bendix, induzido)', p: 'm', t: 'Gira fraco ou arrasta com bateria e cabos bons → bancada do motor de arranque.', pc: 'motor de arranque / kit escovas e bendix', eq: 'Elétrica' },
+      { c: 'Sem diesel, ar no sistema ou filtro de combustível entupido (motor gira e não pega)', p: 'a', t: 'Conferir nível, sangrar o sistema, drenar o separador de água e trocar filtros. Código SPN 97 = água no diesel; SPN 94 = pressão de alimentação baixa.', pc: 'filtros de combustível, bomba alimentadora', eq: 'Mecânica' },
+      { c: 'Falha eletrônica do motor: sensor de rotação/fase, ECU sem alimentação ou rede CAN', p: 'm', t: 'Ler códigos: SPN 636/637 (sensores de posição), SPN 158/627 (alimentação da ECU), SPN 639 ou FMI 9 (comunicação).', pc: 'sensor de rotação/fase, chicote da ECU', eq: 'Elétrica' },
+      { c: 'Pressão de combustível de alta (rail) insuficiente ou injetor travado', p: 'b', t: 'Códigos SPN 157 (rail) e 651–656 (injetor do cilindro 1–6); medir pressão de alimentação antes de condenar a bomba de alta.', pc: 'bomba de alta, injetor, válvula reguladora', eq: 'Mecânica' },
+      { c: 'Motor travado (calço hidráulico ou dano interno depois de superaquecimento)', p: 'b', t: 'Tentar girar o motor manualmente pela polia; ver se houve aquecimento ou água no óleo.', pc: '—', eq: 'Mecânica' },
+      { c: 'Implemento não tem motor: confirmar se o problema é do trator/caminhão que o puxa, da iluminação (tomada 7 vias) ou do hidráulico', p: 'a', g: ['reboque', 'transbordo', 'implemento'], t: 'Perguntar exatamente o que "não liga": luz, hidráulico, sensor ou o trator.', pc: 'tomada 7 vias, chicote', eq: 'Elétrica' },
+    ] },
+  { id: 'potencia', nome: 'Perda de potência / motor fraco', sv: ['potencia', 'acelerador', 'turbo'],
+    rx: /PERD\w* (DE )?(POTENCIA|FORCA)|SEM FORCA|FRACO|NAO ACELERA|NAO SOBE (A )?ROTACAO|CAI (A )?ROTACAO|RATEAND|FALHANDO|MOTOR AFOGA|AFOGANDO|SEM POTENCIA|BAIXA POTENCIA|NAO DESENVOLVE/,
+    perg: ['Perde força sempre ou só carregado/em subida (ou colhendo cana pesada)?', 'Solta fumaça? Preta (ar/excesso de diesel), branca (diesel não queima/água) ou azul (óleo)?', 'A temperatura sobe junto? Aparece código ou luz de alerta? (a ECU reduz potência para proteger o motor)', 'A rotação cai ou o motor não passa de uma rotação? Começou depois de abastecer?'],
+    c: [
+      { c: 'Filtro de ar obstruído ou restrição na admissão (pó e palha)', p: 'a', t: 'Ver indicador de restrição do filtro (SPN 107); soprar/trocar elemento; conferir pré-filtro e tubulação.', pc: 'elemento do filtro de ar (primário/secundário)', eq: 'Mecânica' },
+      { c: 'Filtros de combustível saturados, água no diesel ou ar na linha', p: 'a', t: 'Drenar o separador, trocar filtros, verificar SPN 97 (água) e SPN 94 (pressão de alimentação).', pc: 'filtros de combustível', eq: 'Mecânica' },
+      { c: 'Mangueira ou abraçadeira do turbo/intercooler solta ou furada (fumaça preta, assobio)', p: 'a', t: 'Inspecionar mangueiras entre turbo, intercooler e coletor com o motor acelerado; SPN 102 = pressão do turbo.', pc: 'mangueira do intercooler, abraçadeira', eq: 'Mecânica' },
+      { c: 'Radiador/intercooler colmatado de palha → temperatura alta → ECU corta potência', p: 'a', g: ['colhedora', 'trator'], t: 'Ver se há código de temperatura (SPN 110, 105, 2630) e limpar colmeias; conferir reversão do ventilador.', pc: '—', eq: 'Mecânica' },
+      { c: 'Motor em proteção por código ativo (pressão do óleo, temperatura, rail)', p: 'm', t: 'Ler os códigos ativos no monitor antes de qualquer troca.', pc: '—', eq: 'Elétrica' },
+      { c: 'Turbo com folga, roçando ou vazando óleo', p: 'm', t: 'Folga axial/radial do eixo, óleo na admissão; SPN 103 (rotação do turbo), 641 (atuador VGT).', pc: 'turbocompressor', eq: 'Mecânica' },
+      { c: 'Injetor com falha / bomba de alta', p: 'm', t: 'Teste de balanceamento de cilindros; códigos 651–656 e 157.', pc: 'injetor', eq: 'Mecânica' },
+      { c: 'Força hidráulica baixa (não é o motor): bomba ou motor hidráulico desgastado, filtro hidráulico saturado', p: 'm', g: ['colhedora'], t: 'Se o motor mantém rotação e a função (picador, corte de base, elevador) perde força: medir pressão de trabalho; RCU 001713.16 = restrição do filtro hidráulico.', pc: 'filtro hidráulico, bomba/motor hidráulico', eq: 'Mecânica' },
+      { c: 'Embreagem patinando ou freio arrastando', p: 'm', g: ['caminhao', 'trator'], t: 'Cheiro de queimado, roda quente após rodar; ajuste/desgaste da embreagem.', pc: 'kit embreagem', eq: 'Mecânica' },
+      { c: 'Pedal/sensor do acelerador', p: 'b', g: ['caminhao', 'trator'], t: 'SPN 91 = posição do acelerador; ver se a rotação acompanha o pedal.', pc: 'sensor do pedal', eq: 'Elétrica' },
+    ] },
+  { id: 'oleo', nome: 'Pressão de óleo do motor baixa', sv: [],
+    rx: /PRESSAO (DE|DO) OLEO|LUZ (DO|DE) OLEO|OLEO (DO MOTOR )?BAIXO|BAIXA PRESSAO DE OLEO|NIVEL DE OLEO DO MOTOR/,
+    perg: ['A luz/alarme acendeu em marcha lenta ou em rotação de trabalho?', 'O nível de óleo na vareta está normal? Subiu (diesel ou água no óleo)?', 'O motor fez barulho diferente antes (batida)?'],
+    c: [
+      { c: 'Nível de óleo baixo por vazamento ou consumo', p: 'a', t: 'PARAR e conferir a vareta; procurar vazamento (cárter, filtro, retentores, turbo).', pc: 'óleo do motor, junta/retentor', eq: 'Mecânica' },
+      { c: 'Sensor de pressão ou chicote dando leitura falsa', p: 'm', t: 'FMI 3/4 = circuito do sensor; confirmar com manômetro mecânico antes de abrir o motor.', pc: 'sensor de pressão do óleo', eq: 'Elétrica' },
+      { c: 'Óleo diluído por diesel ou água (nível sobe, óleo fino)', p: 'm', t: 'Cheirar/olhar o óleo; análise de óleo; investigar injetor ou junta.', pc: 'óleo, filtro', eq: 'Mecânica' },
+      { c: 'Filtro de óleo obstruído, bomba de óleo ou pescador', p: 'b', t: 'Medir pressão real com manômetro.', pc: 'filtro de óleo, bomba de óleo', eq: 'Mecânica' },
+      { c: 'Desgaste interno (bronzinas)', p: 'b', t: 'Batida metálica + pressão real baixa com nível bom: motor para retífica.', pc: '—', eq: 'Mecânica' },
+    ] },
+  { id: 'superaq', nome: 'Superaquecimento', sv: ['arrefecimento'],
+    rx: /SUPER ?AQUEC|ESQUENTA|AQUECEND|AQUECIMENTO|TEMPERATURA (ALTA|SUBINDO|ELEVADA)|FERVEND|FERVEU|ALTA TEMPERATURA|TEMP\.? ALTA/,
+    perg: ['A temperatura alta é do motor (água) ou do óleo hidráulico/transmissão?', 'O nível de água está baixo? Está perdendo água por algum lugar?', 'A colmeia/radiador está limpa? O ventilador gira e faz a reversão?', 'Esquenta logo ou só depois de horas colhendo/carregado?'],
+    c: [
+      { c: 'Colmeia do radiador / intercooler / radiador de óleo obstruída por palha e pó', p: 'a', g: ['colhedora', 'trator', 'motor'], t: 'Limpeza com ar no sentido contrário ao fluxo; conferir telas e vedação do compartimento.', pc: '—', eq: 'Mecânica' },
+      { c: 'Nível de água baixo por vazamento (mangueira, radiador, bomba d’água)', p: 'a', t: 'Completar e procurar vazamento com o motor quente; SPN 111 = nível do líquido de arrefecimento.', pc: 'mangueira do radiador, bomba d’água, radiador', eq: 'Mecânica' },
+      { c: 'Ventilador: correia, embreagem viscosa ou acionamento/reversão hidráulica', p: 'm', t: 'Na CH570: FCU 001071 / 524124 / 521794 = ventilador. Conferir rotação e reversão.', pc: 'correia, motor/válvula do ventilador', eq: 'Mecânica' },
+      { c: 'Válvula termostática travada', p: 'm', t: 'Mangueira de saída fria com motor quente.', pc: 'válvula termostática', eq: 'Mecânica' },
+      { c: 'Sensor de temperatura com leitura falsa', p: 'm', t: 'SPN 110 FMI 3/4 = sensor/chicote (não é temperatura real); comparar com termômetro infravermelho.', pc: 'sensor de temperatura', eq: 'Elétrica' },
+      { c: 'Óleo hidráulico superaquecendo: nível baixo, filtro restrito ou radiador de óleo sujo', p: 'm', g: ['colhedora'], t: 'SPN 1638 / RCU 001508 = temperatura do óleo hidráulico; RCU 002602 / 516701 = nível; RCU 001713.16 = filtro.', pc: 'filtro hidráulico, óleo hidráulico', eq: 'Mecânica' },
+      { c: 'Junta do cabeçote (bolhas na água, óleo na água ou água no óleo)', p: 'b', t: 'Teste de CO₂ no reservatório / análise de óleo.', pc: 'junta do cabeçote', eq: 'Mecânica' },
+    ] },
+  { id: 'eletrica', nome: 'Falha elétrica / eletrônica', sv: ['eletrica', 'iluminacao', 'sinalizacao', 'alternador', 'chave'],
+    rx: /PAINEL (APAG|NAO ACEND|DESLIG)|MONITOR|TELA (APAG|PRETA)|SEM COMUNICA|CHICOTE|FUSIVEL|CURTO|NAO CARREGA|LUZ DA BATERIA|ALTERNADOR|SENSOR|ALARME|LUZ DE ALERTA|FALHA ELETRICA|PARTE ELETRICA|RELE\b/,
+    perg: ['O que exatamente parou de funcionar (luz, monitor, sensor, comando)?', 'Aparece código no monitor? Anote o código completo (ex.: FCU 521877.05).', 'Começou depois de lavagem, chuva ou de bater/enroscar em algo?', 'Já trocaram o fusível e ele queimou de novo?'],
+    c: [
+      { c: 'Fusível ou relé queimado', p: 'a', t: 'Conferir a caixa de fusíveis do circuito; se queimar de novo há curto no chicote.', pc: 'fusível, relé', eq: 'Elétrica' },
+      { c: 'Chicote rompido, esfolado ou roído (pontos de atrito: articulação do elevador, braços, cubo)', p: 'a', t: 'Seguir o chicote do componente até o módulo; FMI 5 = circuito aberto, FMI 6 = curto à massa.', pc: 'chicote / emenda', eq: 'Elétrica' },
+      { c: 'Conector oxidado, solto ou com pino recuado', p: 'a', t: 'Desconectar, limpar, aplicar spray de contato e conferir trava.', pc: 'conector', eq: 'Elétrica' },
+      { c: 'Alternador não carrega (luz de bateria)', p: 'm', g: MOTORIZADO, t: 'Tensão com motor ligado 13,8–14,5 V (24 V: 27,5–28,5 V); SPN 167/168 e 3353 = alternador.', pc: 'alternador, regulador, correia', eq: 'Elétrica' },
+      { c: 'Módulo sem alimentação ou sem comunicação (CAN)', p: 'm', g: ['colhedora', 'trator', 'caminhao'], t: 'Códigos com FMI 9 ou SPN 639 = comunicação; SPN 158 = alimentação de "wake-up" (FCU/RCU 000158.03/.04).', pc: 'módulo, resistor de terminação CAN', eq: 'Elétrica' },
+      { c: 'Sensor com defeito', p: 'm', t: 'FMI 3/4 = tensão fora (sensor ou chicote); FMI 2 = sinal errático; medir alimentação do sensor (SPN 3509–3513 = 5 V de sensores).', pc: 'sensor', eq: 'Elétrica' },
+      { c: 'Tomada 7 vias / chicote de iluminação do implemento', p: 'a', g: ['reboque', 'transbordo', 'implemento'], t: 'Testar a tomada no cavalo/trator e no implemento; aterramento da carreta.', pc: 'tomada 7 vias, lanterna, chicote', eq: 'Elétrica' },
+    ] },
+  { id: 'hidraulico', nome: 'Função hidráulica fraca ou parada', sv: ['comandohid', 'levante', 'elevador', 'colheita'],
+    rx: /NAO (LEVANTA|SOBE|DESCE|BASCULA|GIRA|FUNCIONA O (ELEVADOR|PICADOR|CORTE|EXTRATOR|BASCULANTE)|ABAIXA|TOMBA)|LENTO|SEM FORCA (NO|NA)|TRAVAND|TRAVOU|EMBUCH|HIDRAULIC|BASCULAMENTO|CILINDRO|COMANDO HIDR|VALVULA (DE )?COMANDO|BOMBA HIDR|MOTOR HIDR/,
+    perg: ['Qual função: elevador, picador, corte de base, extrator, basculamento, levante, direção?', 'Não funciona nada ou funciona lento/sem força? Piora quando o óleo esquenta?', 'Tem vazamento visível ou barulho de bomba (chiado/cavitação)?', 'Aparece código no monitor? (código de "driver" com FMI 5/6 é elétrico, não mecânico)'],
+    c: [
+      { c: 'Nível de óleo hidráulico baixo ou vazamento', p: 'a', t: 'Conferir visor; na CH570: RCU 002602.14 / 516701.01 = nível de óleo hidráulico.', pc: 'óleo hidráulico, mangueira', eq: 'Mecânica' },
+      { c: 'Embuchamento/travamento mecânico (cana, terra, pedra) na função', p: 'a', g: ['colhedora'], t: 'Reverter a função; inspecionar rolos, picador e corte de base antes de mexer no hidráulico.', pc: '—', eq: 'Mecânica' },
+      { c: 'Solenoide/válvula sem comando elétrico (bobina, conector, driver do módulo)', p: 'a', g: ['colhedora', 'trator'], t: 'Código da função com FMI 3/5/6 = circuito do solenoide (ex.: FCU 521877 corte de base, 521875 picador, RCU 516700 elevador, FCU 521819/521820 giro do elevador). Medir a bobina.', pc: 'bobina do solenoide, conector', eq: 'Elétrica' },
+      { c: 'Filtro hidráulico saturado', p: 'm', t: 'RCU 001713.16 = restrição do filtro; trocar e investigar contaminação.', pc: 'filtro hidráulico', eq: 'Mecânica' },
+      { c: 'Bomba ou motor hidráulico desgastado (pressão de trabalho baixa)', p: 'm', t: 'Medir pressão e vazão na tomada de teste; motor hidráulico com dreno alto.', pc: 'bomba / motor hidráulico', eq: 'Mecânica' },
+      { c: 'Cilindro com vedação interna passando (abaixa sozinho, sem força)', p: 'm', t: 'Teste de queda do cilindro carregado.', pc: 'kit de vedação do cilindro', eq: 'Mecânica' },
+      { c: 'Engate rápido mal acoplado/danificado ou comando de válvula do trator', p: 'a', g: ['transbordo', 'implemento'], t: 'Testar com outro engate/outro trator; conferir nível de óleo do trator.', pc: 'engate rápido, mangueira', eq: 'Mecânica' },
+      { c: 'Mangueira estourada ou dobrada', p: 'm', t: 'Identificar a mangueira (função, ponta, bitola e comprimento) para já levar pronta.', pc: 'mangueira hidráulica prensada', eq: 'Mecânica' },
+    ] },
+  { id: 'ruido', nome: 'Ruído, vibração ou batida', sv: ['rodante', 'cubo', 'correia'],
+    rx: /BARULHO|RUIDO|ZUMBIDO|ESTALO|BATEND|BATIDA|VIBRA|TREPIDA|CHIAD|RANGEND|GRIL|ROLAMENTO/,
+    perg: ['Onde é o barulho (lado, altura, perto de qual componente)?', 'Aparece parado, colhendo ou só andando? Aumenta com a rotação ou com a velocidade?', 'É contínuo, batida ritmada ou estalo? Tem algo esquentando ali?'],
+    c: [
+      { c: 'Rolamento/mancal com folga ou sem lubrificação (rolos, elevador, picador, extrator, cubo)', p: 'a', t: 'Sentir temperatura e folga; conferir lubrificação (excesso também causa falha).', pc: 'rolamento, mancal', eq: 'Mecânica' },
+      { c: 'Faca quebrada ou solta / tambor desbalanceado (picador, corte de base, extrator)', p: 'a', g: ['colhedora'], t: 'Inspecionar facas e parafusos; vibração que aumenta com a rotação da função.', pc: 'jogo de facas, parafusos', eq: 'Mecânica' },
+      { c: 'Corrente/esteira do elevador frouxa, talisca quebrada ou guia gasta', p: 'a', g: ['colhedora'], t: 'Conferir esticamento, elos e taliscas.', pc: 'corrente, taliscas, guia', eq: 'Mecânica' },
+      { c: 'Correia patinando ou polia/esticador com defeito', p: 'm', g: MOTORIZADO, t: 'Chiado ao acelerar: tensão e desgaste da correia.', pc: 'correia, esticador', eq: 'Mecânica' },
+      { c: 'Cardã/cruzeta com folga ou suporte de mancal', p: 'm', g: ['caminhao', 'trator'], t: 'Folga nas cruzetas e no mancal central.', pc: 'cruzeta, mancal do cardã', eq: 'Mecânica' },
+      { c: 'Cubo de roda/rolamento com folga', p: 'm', g: ['reboque', 'transbordo', 'caminhao'], t: 'Levantar o eixo e testar folga e giro da roda.', pc: 'rolamentos do cubo, retentor', eq: 'Mecânica' },
+    ] },
+  { id: 'freio', nome: 'Freio', sv: ['freio', 'ar'],
+    rx: /FREIO|FREANDO|NAO FREIA|SEM FREIO|PRESSAO DE AR|VAZAMENTO DE AR|CAMARA DE AR|LONA|TAMBOR|MAQUINA DE FREIO|ESTACIONAMENTO/,
+    perg: ['Não freia, freia pouco, puxa para um lado ou fica travado (agarrado)?', 'Tem vazamento de ar audível? A pressão de ar cai no manômetro?', 'Qual eixo e lado? É no cavalo/caminhão ou em qual carreta?'],
+    c: [
+      { c: 'Vazamento de ar (mangueira, conexão, válvula, câmara de freio)', p: 'a', g: ['caminhao', 'reboque'], t: 'Com o sistema cheio, ouvir e usar água com sabão; conferir queda de pressão.', pc: 'mangueira de ar, conexão, câmara de freio', eq: 'Mecânica' },
+      { c: 'Lona gasta, tambor trincado ou ajustador (catraca) desregulado', p: 'a', g: ['caminhao', 'reboque', 'transbordo'], t: 'Medir curso da haste da câmara e espessura da lona.', pc: 'lona, tambor, catraca', eq: 'Mecânica' },
+      { c: 'Freio agarrado: mola acumuladora, válvula relé ou retorno travado', p: 'm', g: ['caminhao', 'reboque'], t: 'Roda quente após rodar; testar liberação com pressão normal.', pc: 'válvula relé, câmara de mola', eq: 'Mecânica' },
+      { c: 'Freio de estacionamento (pressão ou sensor)', p: 'm', g: ['colhedora'], t: 'CH570: PSC 524232 = pressão do freio de estacionamento; PSC 000070 = estado.', pc: 'sensor/válvula do freio de estacionamento', eq: 'Mecânica' },
+      { c: 'Compressor não carrega ou secador saturado', p: 'b', g: ['caminhao'], t: 'Tempo para encher o sistema; drenar reservatórios (água/óleo).', pc: 'compressor, elemento do secador', eq: 'Mecânica' },
+    ] },
+  { id: 'transmissao', nome: 'Não anda / não engata', sv: ['transmissao'],
+    rx: /NAO (ANDA|ENGATA|SAI DO LUGAR|TRACIONA|ENTRA MARCHA)|SEM TRACAO|PATINA|EMBREAGEM|CAMBIO|MARCHA|TRANSMISSAO|REDUTOR|DIFERENCIAL/,
+    perg: ['Não anda para frente, para trás ou nenhum dos dois?', 'O motor fica normal e só não traciona? Faz barulho ou cheira queimado?', 'Aparece código no monitor (joystick/transmissão)?'],
+    c: [
+      { c: 'Joystick/alavanca ou sensor de neutro com defeito (transmissão hidrostática)', p: 'a', g: ['colhedora'], t: 'CH570: PSC 523643/523345 = sensores do joystick; PSC 003648 = neutro; PSC 524254 = relé de habilitação.', pc: 'sensor do joystick, relé', eq: 'Elétrica' },
+      { c: 'Freio de estacionamento não libera', p: 'a', g: ['colhedora', 'caminhao', 'reboque'], t: 'Ver pressão de liberação e indicação no painel.', pc: '—', eq: 'Mecânica' },
+      { c: 'Embreagem gasta/desregulada ou cilindro da embreagem', p: 'a', g: ['caminhao', 'trator'], t: 'Curso do pedal, patinação em carga.', pc: 'kit embreagem, cilindro mestre/auxiliar', eq: 'Mecânica' },
+      { c: 'Bomba/motor hidrostático ou óleo da transmissão baixo', p: 'm', g: ['colhedora', 'trator'], t: 'Pressão de carga da hidrostática e nível de óleo.', pc: 'motor de tração, bomba de tração', eq: 'Mecânica' },
+      { c: 'Semi-eixo, cardã ou diferencial quebrado', p: 'm', g: ['caminhao', 'trator'], t: 'Motor tracionando e roda parada; barulho metálico.', pc: 'semi-eixo, cardã', eq: 'Mecânica' },
+    ] },
+  { id: 'vazamento', nome: 'Vazamento', sv: ['vazamento', 'mangueira'],
+    rx: /VAZ(AMENTO|ANDO)|PINGAND|GOTEJ|MINAND|PERDENDO (OLEO|AGUA|DIESEL|AR)/,
+    perg: ['Vaza o quê: óleo do motor, óleo hidráulico, diesel, água ou ar?', 'De onde sai (componente, lado, altura)? Gotejando ou jorrando?', 'O nível já baixou? Dá para seguir operando até o fim do turno?'],
+    c: [
+      { c: 'Mangueira ou conexão (anel O-ring, abraçadeira)', p: 'a', t: 'Limpar a área, ligar e localizar o ponto exato; identificar a mangueira para levar pronta.', pc: 'mangueira, O-ring, abraçadeira', eq: 'Mecânica' },
+      { c: 'Retentor ou junta (cubo, redutor, caixa de engrenagens do corte de base, cárter)', p: 'm', t: 'Vazamento na região de eixo girando = retentor; na tampa = junta.', pc: 'retentor, junta', eq: 'Mecânica' },
+      { c: 'Vedação de cilindro hidráulico', p: 'm', t: 'Óleo na haste do cilindro.', pc: 'kit de vedação', eq: 'Mecânica' },
+      { c: 'Radiador, bomba d’água ou mangueira de água', p: 'm', g: MOTORIZADO, t: 'Procurar com o motor quente e pressurizado.', pc: 'radiador, bomba d’água', eq: 'Mecânica' },
+      { c: 'Linha de combustível, filtro ou bico', p: 'm', g: MOTORIZADO, t: 'Diesel no motor é risco de incêndio: parar e corrigir.', pc: 'tubo/conexão de combustível', eq: 'Mecânica' },
+    ] },
+  { id: 'fumaca', nome: 'Fumaça no escape', sv: ['escape'],
+    rx: /FUMACA|FUMACANDO|FUMAÇA/,
+    perg: ['Qual a cor da fumaça: preta, branca ou azul?', 'Sai só na partida, em carga ou o tempo todo?', 'Junto tem perda de força ou consumo de óleo/água?'],
+    c: [
+      { c: 'Fumaça preta: falta de ar (filtro, turbo, mangueira do intercooler) ou injetor pingando', p: 'a', g: MOTORIZADO, t: 'Conferir restrição do filtro de ar e mangueiras do turbo; balanceamento de injetores.', pc: 'filtro de ar, mangueira, injetor', eq: 'Mecânica' },
+      { c: 'Fumaça branca: diesel não queima (motor frio, água no diesel, injeção atrasada) ou água no cilindro', p: 'm', g: MOTORIZADO, t: 'Drenar separador (SPN 97); se persistir quente com perda de água: junta do cabeçote.', pc: 'filtros de combustível', eq: 'Mecânica' },
+      { c: 'Fumaça azul: queima de óleo (turbo vazando, anéis/guias)', p: 'm', g: MOTORIZADO, t: 'Óleo na admissão (turbo) ou consumo de óleo; teste de compressão.', pc: 'turbo, retentor do turbo', eq: 'Mecânica' },
+    ] },
+  { id: 'ac', nome: 'Ar-condicionado', sv: ['ac'],
+    rx: /AR CONDICIONADO|AR-CONDICIONADO|\bA\/?C\b|NAO GELA|NAO REFRIGERA|CLIMATIZA/,
+    perg: ['Não liga, liga e não gela, ou gela pouco?', 'O ventilador da cabine sopra? O compressor arma (clique)?'],
+    c: [
+      { c: 'Filtro de ar da cabine ou condensador obstruído', p: 'a', t: 'Limpar condensador e filtro da cabine.', pc: 'filtro de cabine', eq: 'Elétrica' },
+      { c: 'Falta de gás (vazamento)', p: 'a', t: 'Medir pressões; procurar vazamento com detector.', pc: 'carga de gás, O-ring', eq: 'Elétrica' },
+      { c: 'Embreagem do compressor / pressostato / fusível', p: 'm', t: 'CH570: FCU 000876 = embreagem do compressor; ATC = módulo do ar.', pc: 'bobina do compressor, pressostato', eq: 'Elétrica' },
+      { c: 'Motor do ventilador da cabine ou resistência', p: 'm', t: 'Ventilador não sopra em todas as velocidades.', pc: 'motor do ventilador, resistência', eq: 'Elétrica' },
+    ] },
+];
+
+/* ---------- códigos de falha ---------- */
+const FMI_TXT = { 0: 'valor muito acima do normal (nível mais grave)', 1: 'valor muito abaixo do normal (nível mais grave)', 2: 'sinal errático, intermitente ou incorreto', 3: 'tensão acima do normal ou curto com positivo', 4: 'tensão abaixo do normal ou curto com massa', 5: 'corrente baixa ou circuito aberto', 6: 'corrente alta ou circuito em curto com massa', 7: 'sistema mecânico não responde ou está desajustado', 8: 'frequência, largura de pulso ou período anormal', 9: 'taxa de atualização anormal (comunicação)', 10: 'variação anormal do sinal', 11: 'causa não identificada', 12: 'componente ou módulo com defeito', 13: 'fora de calibração', 14: 'instrução especial do fabricante', 15: 'acima do normal (nível leve)', 16: 'acima do normal (nível moderado)', 17: 'abaixo do normal (nível leve)', 18: 'abaixo do normal (nível moderado)', 19: 'dado recebido da rede com erro', 31: 'condição presente' };
+const SPN_TXT = { 70: 'freio de estacionamento', 91: 'posição do acelerador', 94: 'pressão de alimentação de combustível', 96: 'nível de combustível', 97: 'água no diesel', 98: 'nível do óleo do motor', 100: 'pressão do óleo do motor', 102: 'pressão do turbo (coletor de admissão)', 103: 'rotação do turbo', 105: 'temperatura do ar de admissão', 107: 'restrição do filtro de ar', 108: 'pressão barométrica', 110: 'temperatura do líquido de arrefecimento', 111: 'nível do líquido de arrefecimento', 157: 'pressão do rail (combustível de alta)', 158: 'tensão de alimentação do módulo (chave/wake-up)', 167: 'tensão de carga do alternador', 168: 'tensão da bateria', 174: 'temperatura do combustível', 175: 'temperatura do óleo do motor', 189: 'rotação limitada pela ECU (redução de potência)', 190: 'rotação do motor', 237: 'número de série (comunicação)', 412: 'temperatura do EGR', 611: 'alimentação dos injetores', 627: 'alimentação da ECU', 628: 'programação/memória do módulo', 629: 'controlador (módulo) com defeito', 630: 'memória de calibração', 636: 'sensor de posição do comando (fase)', 637: 'sensor de posição do virabrequim', 639: 'rede de comunicação CAN', 640: 'parada do motor solicitada', 641: 'atuador do turbo de geometria variável', 651: 'injetor do cilindro 1', 652: 'injetor do cilindro 2', 653: 'injetor do cilindro 3', 654: 'injetor do cilindro 4', 655: 'injetor do cilindro 5', 656: 'injetor do cilindro 6', 876: 'embreagem do compressor do ar-condicionado', 970: 'interruptor de parada / porta do compartimento do motor', 1071: 'ventilador de arrefecimento', 1075: 'bomba elétrica de combustível', 1136: 'temperatura da ECU', 1172: 'temperatura na entrada do turbo', 1180: 'temperatura na saída do turbo', 1347: 'válvula de sucção da bomba de alta', 1508: 'temperatura do óleo hidráulico (reservatório)', 1569: 'redução de torque (proteção do motor)', 1638: 'temperatura do óleo hidráulico', 1713: 'restrição do filtro hidráulico', 2602: 'nível do óleo hidráulico', 2630: 'temperatura do ar após o intercooler', 2659: 'vazão do EGR', 2790: 'temperatura na saída do compressor do turbo', 2791: 'válvula do EGR', 2795: 'atuador do turbo', 3353: 'estado do alternador', 3509: 'alimentação 5 V de sensores 1', 3510: 'alimentação 5 V de sensores 2', 3511: 'alimentação 5 V de sensores 3', 3512: 'alimentação 5 V de sensores 4', 3513: 'alimentação 5 V de sensores 5', 3648: 'neutro da transmissão', 3719: 'regeneração do filtro de partículas',
+  // John Deere CH570/CH670 (TM155019) — controladores FCU, RCU, PSC
+  516700: 'acionamento do elevador (avanço)', 516701: 'nível do óleo hidráulico principal', 516709: 'faca lateral direita – subir', 516725: 'faca lateral esquerda – subir', 516726: 'faca lateral direita – descer', 516727: 'faca lateral esquerda – descer', 516728: 'faca lateral esquerda', 516729: 'faca lateral direita', 516602: 'capuz do extrator secundário (horário)', 516665: 'capuz do extrator secundário (anti-horário)', 516687: 'acionamento do extrator secundário', 516696: 'chaves de posição vertical do elevador', 516697: 'controle do capuz do extrator secundário', 517013: 'giro do elevador à esquerda (1º estágio)', 517014: 'giro do elevador à esquerda (2º estágio)', 517015: 'giro do elevador à direita (1º estágio)', 517016: 'giro do elevador à direita (2º estágio)', 520296: 'transmissão', 520297: 'transmissão', 520298: 'transmissão', 520299: 'transmissão', 520378: 'transmissão', 520379: 'transmissão', 520380: 'transmissão', 520381: 'transmissão', 521433: 'reversão do elevador', 521434: 'subir elevador', 521435: 'descer elevador', 521437: 'flap do elevador – subir', 521438: 'flap do elevador – descer', 521439: 'chaves de posição do flap', 521794: 'ventilador de arrefecimento (PWM)', 521808: 'sensor de velocidade do elevador', 521814: 'rolo tombador', 521815: 'ventilador do extrator primário', 521816: 'chave de controle do capuz do extrator primário', 521817: 'capuz do extrator primário (horário)', 521818: 'capuz do extrator primário (anti-horário)', 521819: 'giro do elevador à esquerda', 521820: 'giro do elevador à direita', 521821: 'rolo tombador – avançar', 521822: 'rolo tombador – recuar', 521823: 'cortador de pontas – descer', 521824: 'cortador de pontas – subir', 521825: 'cortador de pontas – lançamento esquerdo', 521826: 'cortador de pontas – lançamento direito', 521830: 'válvula proporcional do elevador', 521832: 'válvula das funções de colheita – reversão', 521833: 'válvula das funções de colheita – avanço', 521860: 'inclinação do divisor de linha esquerdo', 521861: 'inclinação do divisor de linha direito', 521862: 'divisor direito – subir', 521863: 'divisor direito – descer', 521864: 'divisor esquerdo – descer', 521865: 'divisor esquerdo – subir', 521873: 'picador – reversão', 521875: 'picador – avanço', 521876: 'corte de base – reversão', 521877: 'corte de base – avanço', 521878: 'corte de base (PWM)', 521879: 'ventilador do extrator primário (alimentação)', 521882: 'sensor de posição do divisor de linha esquerdo', 521894: 'sensor de pressão do motor do picador', 522363: 'transmissão', 522381: 'transmissão', 523215: 'intertravamento dos acionamentos', 523219: 'alimentação das válvulas', 523290: 'sensor de velocidade dos rolos traseiros', 523315: 'sensor de rotação do extrator primário', 523345: 'sensor secundário do joystick', 523643: 'sensor primário do joystick', 523911: 'válvula de controle hidrostático', 523953: 'alavanca de controle', 524124: 'ventilador de arrefecimento', 524232: 'pressão do freio de estacionamento', 524254: 'relé de habilitação da transmissão' };
+const MOD_TXT = { ECU: 'motor', FCU: 'módulo dianteiro', RCU: 'módulo traseiro', PSC: 'tração e direção', CAB: 'cabine', CSM: 'botoeira da cabine', EIC: 'interface do motor', ATC: 'ar-condicionado', PDU: 'monitor', PTP: 'controle de tração', SCL: 'coluna de direção', IHU: 'controle de altura', MHC: 'joystick', CYM: 'monitor de produtividade' };
+function acaoCodigo(spn, fmi) {
+  if ([3, 4, 5, 6].includes(fmi)) return 'falha de circuito (sensor, solenoide ou chicote): mandar a Elétrica, não trocar peça mecânica antes de medir';
+  if ([9, 19].includes(fmi) || spn === 639) return 'falha de comunicação entre módulos: Elétrica (conectores, alimentação, rede CAN)';
+  if (spn === 100 && [1, 17, 18].includes(fmi)) return 'PARAR o motor: pressão de óleo baixa pode fundir o motor; conferir nível antes de religar';
+  if (spn === 110 && [0, 15, 16].includes(fmi)) return 'PARAR e deixar esfriar: limpar colmeia, conferir nível de água e ventilador';
+  if (spn === 97) return 'drenar o separador de água e trocar filtros de combustível';
+  if ([94, 157].includes(spn)) return 'conferir filtros, ar na linha e pressão de alimentação antes da bomba de alta';
+  if ([1508, 1638].includes(spn)) return 'óleo hidráulico quente: limpar radiador de óleo, conferir nível e filtro';
+  if ([2602, 516701].includes(spn)) return 'completar óleo hidráulico e procurar vazamento';
+  if (spn === 1713) return 'trocar filtro hidráulico';
+  if ([168, 167, 3353].includes(spn)) return 'conferir bateria, alternador e cabos';
+  return 'ler no monitor se está ativo e confirmar com o manual técnico';
+}
+function lerCodigos(texto) {
+  const u = SA(texto), achou = new Map(), add = (mod, spn, fmi) => { spn = +spn; fmi = +fmi; if (!(spn > 0) || fmi > 31) return; const k = `${spn}.${fmi}`; if (!achou.has(k)) achou.set(k, { mod: mod || '', spn, fmi }); };
+  let m;
+  const r1 = /\b(ECU|FCU|RCU|PSC|CAB|CSM|EIC|ATC|PDU|PTP|SCL|IHU|MHC|CYM)\s*[-:]?\s*(\d{2,6})[.,](\d{1,2})\b/g; while ((m = r1.exec(u))) add(m[1], m[2], m[3]);
+  const r2 = /SPN\s*[:#-]?\s*(\d{2,6})\D{0,8}FMI\s*[:#-]?\s*(\d{1,2})/g; while ((m = r2.exec(u))) add('', m[1], m[2]);
+  const r3 = /\b0{2,5}(\d{2,6})[.,](\d{2})\b/g; while ((m = r3.exec(u))) add('', m[1], m[2]);
+  const r4 = /COD(IGO)?\.?\s*(DE )?(FALHA|ERRO)?\s*:?\s*(\d{2,6})[.,](\d{1,2})\b/g; while ((m = r4.exec(u))) add('', m[4], m[5]);
+  return [...achou.values()].map((c) => ({ ...c, txt: `${c.mod ? c.mod + ' ' : ''}${String(c.spn).padStart(6, '0')}.${String(c.fmi).padStart(2, '0')}`, oq: SPN_TXT[c.spn] || 'parâmetro não catalogado no painel', como: FMI_TXT[c.fmi] || `modo de falha ${c.fmi}`, modo: MOD_TXT[c.mod] || '', acao: acaoCodigo(c.spn, c.fmi) }));
+}
+const temCodigo = (texto) => lerCodigos(texto).length > 0;
+// fora da colhedora, tira as referências a códigos da CH570
+const limpaCH = (t) => t.replace(/\s*;?\s*(Na |na )?CH570:([^.]|\.\d)*\.?/g, '').replace(/;?\s*(RCU|FCU|PSC) \d{6}(\.\d{2})?( \/ \d{6}(\.\d{2})?)* = [^;.]*[;.]?/g, '').replace(/\s+\./g, '.').trim().replace(/^./, (x) => x.toUpperCase()) || 'Inspecionar no local.';
+
+/* ---------- diagnóstico de uma OS ---------- */
+function diagnostico(a) {
+  if (a._d) return a._d;
+  const texto = [a.tit, a.desc].filter(Boolean).join(' '), u = SA(texto);
+  let cl = classeDe(a.at, a.tags);
+  if (cl === 'equipamento') cl = /COLHEDORA/.test(u) ? 'colhedora' : /RODOTREM|CARRETA|REBOQUE|DOLLY|JULIETA|PRANCHA/.test(u) ? 'reboque canavieiro' : /TRANSBORDO/.test(u) && !/TRATOR/.test(u) ? 'carreta transbordo' : /TRATOR/.test(u) ? 'trator' : /CAMINH|CAVALO/.test(u) ? 'caminhão' : /GRADE|SUBSOLADOR|PULVERIZ|TANQUE|HIDRO ?ROLL|PLANTADORA|SULCADOR/.test(u) ? 'implemento de preparo' : cl;
+  const g = grupoDiag(cl);
+  const o = orientacao(a), svIds = new Set(o.svIds || []);
+  const cods = lerCodigos(texto);
+  const porId = (id) => DIAG.find((d) => d.id === id);
+  // o código de falha manda: ele diz o sistema com mais certeza que o texto
+  const doCod = [];
+  cods.forEach((c) => { const s = c.spn, f = c.fmi;
+    const id = [3, 4, 5, 6, 9, 19].includes(f) || s === 639 ? 'eletrica' : [100, 98, 175].includes(s) ? 'oleo' : [110, 111, 1508, 1638, 1071, 524124, 521794, 2630, 105].includes(s) ? 'superaq' : [94, 97, 102, 103, 107, 157, 189, 1569, 641, 651, 652, 653, 654, 655, 656].includes(s) ? 'potencia' : [70, 524232].includes(s) ? 'freio' : /^52(0[23]|2[38]|3[6-9]|4[12])/.test(String(s)) && s > 520000 ? 'transmissao' : [1713, 2602, 516701, 521894, 521808].includes(s) || s > 516000 ? 'hidraulico' : 'eletrica';
+    if (!doCod.includes(id)) doCod.push(id); });
+  let sint = [...doCod.map(porId), ...DIAG.filter((d) => d.rx.test(u) && !doCod.includes(d.id))];
+  if (!sint.length) sint = DIAG.filter((d) => d.sv.some((s) => svIds.has(s)));
+  if (doCod.includes('eletrica') && sint.length > 1 && !DIAG.find((d) => d.id === 'eletrica').rx.test(u)) sint = sint.filter((d) => d.id !== 'eletrica');
+  sint = sint.slice(0, 2);
+  const circuito = cods.some((c) => [3, 4, 5, 6].includes(c.fmi));
+  const ord = { a: 0, m: 1, b: 2 };
+  const res = sint.map((d) => ({ id: d.id, nome: d.nome, perg: d.perg,
+    causas: d.c.filter((c) => c.g ? c.g.includes(g) : MOTORIZADO.includes(g) || ['vazamento', 'ruido', 'hidraulico', 'eletrica'].includes(d.id)).sort((x, y) => (circuito ? (x.eq === 'Elétrica' ? 0 : 1) - (y.eq === 'Elétrica' ? 0 : 1) : 0) || ord[x.p] - ord[y.p]).slice(0, 5)
+      .map((c) => g === 'colhedora' ? c : { ...c, t: limpaCH(c.t) }) }))
+    .filter((d) => d.causas.length);
+  a._d = { g, cl, sint: res, cods };
+  return a._d;
+}
+function htmlDiag(a) {
+  const d = diagnostico(a);
+  if (!d.sint.length && !d.cods.length) return '';
+  const cods = d.cods.length ? `<div class="dg__cods">${d.cods.map((c) => `<p class="dg__cod"><b>${esc(c.txt)}<\/b>${c.modo ? `<span class="dg__mod">${esc(c.modo)}<\/span>` : ''} ${esc(c.oq)}: ${esc(c.como)}.<small>${esc(c.acao)}<\/small><\/p>`).join('')}<\/div>` : '';
+  const sint = d.sint.map((s) => `<div class="dg__s"><h5>${esc(s.nome)}: causas em ordem de probabilidade<\/h5><ol class="dg__lista">${s.causas.map((c) => `<li><span class="dg__p dg__p--${c.p}">${P_TXT[c.p]}<\/span><b>${esc(c.c)}<\/b><small><i class="fa-solid fa-stethoscope"><\/i> ${esc(c.t)}<\/small>${c.pc && c.pc !== '—' ? `<small><i class="fa-solid fa-box-open"><\/i> Peça provável: ${esc(c.pc)} · ${esc(c.eq)}<\/small>` : `<small>${esc(c.eq)}<\/small>`}<\/li>`).join('')}<\/ol>
+    <p class="dg__perg"><i class="fa-solid fa-code-branch"><\/i> <b>Perguntas que separam as causas:<\/b> ${s.perg.map((q) => esc(q)).join(' · ')}<\/p><\/div>`).join('');
+  return `<div class="dg"><h4><i class="fa-solid fa-user-doctor"><\/i>Diagnóstico provável <span>visão de gerente de manutenção<\/span><\/h4>${cods}${sint}<\/div>`;
+}
+
 function corpoOS(a, op, pr, o) {
   const bl = (ic, t, v, cls) => v ? `<div class="bloco${cls ? ' ' + cls : ''}"><h4><i class="fa-solid ${ic}"><\/i>${t}<\/h4><p>${esc(v)}<\/p><\/div>` : '';
   const lst = (arr, tag) => `<${tag}>${arr.map((q) => `<li>${esc(q)}<\/li>`).join('')}<\/${tag}>`;
   return `<div class="osr__corpo">
         <div class="osr__diag">${bl('fa-user-gear', 'Leitura do mecânico', a.leit)}${bl('fa-box-open', 'Peça a levar ou solicitar', a.peca)}${bl('fa-puzzle-piece', 'O que falta', a.falta === '—' ? '' : a.falta)}${bl('fa-scale-balanced', 'Coerência', a.coer, pr.length ? 'bloco--alerta' : '')}<\/div>
+        ${htmlDiag(a)}
         <div class="roteiro">
           <div class="rot rot--op"><h4><i class="fa-solid fa-comments"><\/i>Pergunte ao operador<\/h4>${op.length ? lst(op, 'ol') : '<p>A descrição já traz o que o mecânico precisa.<\/p>'}<\/div>
           <div class="rot rot--mec"><h4><i class="fa-solid fa-user-tie"><\/i>Se ele não souber, chame o líder de manutenção ou o mecânico e confirme<\/h4>${lst(o.mec, 'ul')}${histFrota(a)}<\/div>
@@ -2773,8 +3024,8 @@ function mesPessoas() {
 function exportarAbe() {
   const V = filtrarAbe();
   const enc = MODO === 'enc';
-  const H = ['Nº OS', 'Nº Tractian', 'Ativo', 'Categoria', 'Tipo de OS', 'Equipe', 'Aberto por', 'Data de criação', 'Texto da OS', 'Mecânico entende', 'Nota', 'Classificação', 'Peça', 'Coerência', 'Incoerência', 'Leitura do mecânico', 'O que falta', 'Pergunte ao operador', 'Como esta OS deveria ficar', 'Aberta no momento', 'Avaliação', 'Serviço', 'Equipamento', 'Confirmar com líder/mecânico', 'Método de escrita'];
-  const rows = V.map((a) => [a.os, a.nt, a.at, a.cat, a.tipo, a.eq, a.cr, a.dc ? new Date(a.dc) : '', a.txt, a.ent, a.nota, a.cl, a.peca, a.coer, probsDe(a).join('; '), a.leit, a.falta, (a.auto || !a.perg ? orientacao(a).op.join(' | ') : a.perg), orientacao(a).sug, a.ab ? 'Sim' : 'Não', a.auto ? 'Automática' : 'Manual', orientacao(a).sv.join(', '), orientacao(a).cl, orientacao(a).mec.join(' | '), orientacao(a).met, ...(enc ? [a.de ? new Date(a.de) : '', a.por, a.hrs] : [])]);
+  const H = ['Nº OS', 'Nº Tractian', 'Ativo', 'Categoria', 'Tipo de OS', 'Equipe', 'Aberto por', 'Data de criação', 'Texto da OS', 'Mecânico entende', 'Nota', 'Classificação', 'Peça', 'Coerência', 'Incoerência', 'Leitura do mecânico', 'O que falta', 'Pergunte ao operador', 'Como esta OS deveria ficar', 'Aberta no momento', 'Avaliação', 'Serviço', 'Equipamento', 'Confirmar com líder/mecânico', 'Método de escrita', 'Diagnóstico provável', 'Códigos de falha'];
+  const rows = V.map((a) => [a.os, a.nt, a.at, a.cat, a.tipo, a.eq, a.cr, a.dc ? new Date(a.dc) : '', a.txt, a.ent, a.nota, a.cl, a.peca, a.coer, probsDe(a).join('; '), a.leit, a.falta, (a.auto || !a.perg ? orientacao(a).op.join(' | ') : a.perg), orientacao(a).sug, a.ab ? 'Sim' : 'Não', a.auto ? 'Automática' : 'Manual', orientacao(a).sv.join(', '), orientacao(a).cl, orientacao(a).mec.join(' | '), orientacao(a).met, diagnostico(a).sint.map((s) => s.nome + ': ' + s.causas.slice(0, 3).map((c) => c.c).join('; ')).join(' | '), diagnostico(a).cods.map((c) => `${c.txt} ${c.oq} – ${c.como}`).join(' | '), ...(enc ? [a.de ? new Date(a.de) : '', a.por, a.hrs] : [])]);
   const ws = XLSX.utils.aoa_to_sheet([enc ? [...H, 'Encerrada em', 'Encerrada por', 'Horas até encerrar'] : H, ...rows], { cellDates: true, dateNF: 'dd/mm/yyyy hh:mm' });
   ws['!cols'] = [10, 9, 24, 22, 12, 20, 24, 15, 50, 10, 7, 12, 34, 38, 34, 44, 30, 50, 46, 10].map((w) => ({ wch: w }));
   const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'Chamados'); XLSX.writeFile(wb, `Assertividade_OS_${enc ? 'Encerradas_' : ''}${dKey(new Date())}.xlsx`);
