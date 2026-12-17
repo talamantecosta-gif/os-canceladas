@@ -837,7 +837,7 @@ body.modo-enc .so-abe{display:none !important}
     <section class="card c12 entra so-abe sim" id="simCard">
       <header class="card__cab"><div><h2>Antes de abrir a OS: teste a descrição</h2><p>Escreva o problema como você colocaria na OS. O painel dá a nota, o que perguntar ao operador e como a OS deveria ficar.</p></div></header>
       <div class="sim__form">
-        <label class="sim__campo sim__campo--frota">Frota<input id="simFrota" list="simFrotas" placeholder="Ex.: 20121" autocomplete="off"><datalist id="simFrotas"></datalist></label>
+        <label class="sim__campo sim__campo--frota">Frota<input id="simFrota" type="text" inputmode="numeric" placeholder="Ex.: 20121" autocomplete="off"></label>
         <label class="sim__campo">Tipo<select id="simTipo"><option value="MA01 - Corretiva">Corretiva</option><option value="MA02 - Preventiva Condicional">Condicional</option><option value="MA07 - Falha Operacional/Acidente">Falha op./acidente</option></select></label>
         <label class="sim__campo sim__campo--txt">Descrição da OS<textarea id="simTxt" rows="2" placeholder="Ex.: mangueira do cilindro de levante do elevador estourada"></textarea></label>
       </div>
@@ -3070,7 +3070,6 @@ function simular() {
 }
 let tSim;
 ['#simTxt', '#simFrota', '#simTipo'].forEach((s) => $(s).addEventListener('input', () => { clearTimeout(tSim); tSim = setTimeout(simular, 250); }));
-$('#simFrota').addEventListener('focus', preencherFrotasSim);
 function listaAbe(V, manter) {
   if (!manter) pagAbe = 0;
   const pags = Math.max(1, Math.ceil(V.length / POR_PAG_ABE)); pagAbe = Math.min(pagAbe, pags - 1);
