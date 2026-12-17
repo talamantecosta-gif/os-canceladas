@@ -622,6 +622,22 @@ body.modo-enc .so-abe{display:none !important}
 #baseTxt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @media (max-width:1280px){.abas a{padding:0 var(--e3)}}
 @media (max-width:1180px){.base{display:none}}
+
+/* simulador de descrição */
+.sim{border-color:var(--v100,#cfe3c6);background:linear-gradient(180deg,var(--v50),var(--papel) 140px)}
+.sim__form{display:grid;grid-template-columns:220px 190px minmax(0,1fr);gap:var(--e3);align-items:start}
+.sim__campo{display:flex;flex-direction:column;gap:6px;font-size:var(--f-xs);font-weight:700;color:var(--mudo)}
+.sim__campo input,.sim__campo select,.sim__campo textarea{font:inherit;font-size:var(--f-sm);font-weight:500;color:var(--ink);background:var(--papel);border:1px solid var(--linha-forte);border-radius:var(--r-m);padding:10px 12px;width:100%;box-sizing:border-box}
+.sim__campo textarea{resize:vertical;min-height:44px;line-height:1.4}
+.sim__campo :focus{outline:2px solid var(--folha);outline-offset:1px;border-color:transparent}
+.sim__res{margin-top:var(--e4)}
+.sim__vazio{margin:0;color:var(--mudo);font-size:var(--f-sm)}
+.sim__topo{display:flex;align-items:center;gap:var(--e3);margin-bottom:var(--e3);font-size:var(--f-sm);color:var(--ink)}
+.sim__topo>div{flex:1;min-width:0}
+.sim__topo .tags-os{display:inline-flex;margin-left:var(--e2);vertical-align:middle}
+.sim__dica{color:var(--mudo)}
+.sim .osr__corpo{padding:0;border:0;background:none}
+@media (max-width:900px){.sim__form{grid-template-columns:1fr 1fr}.sim__campo--txt{grid-column:1/-1}.sim__topo{flex-wrap:wrap}}
 </style>
 </head>
 <body>
@@ -777,6 +793,16 @@ body.modo-enc .so-abe{display:none !important}
   <section class="kpis kpis--5" id="abKpis" aria-label="Indicadores de assertividade"></section>
 
   <div class="grade">
+    <section class="card c12 entra so-abe sim" id="simCard">
+      <header class="card__cab"><div><h2>Antes de abrir a OS: teste a descrição</h2><p>Escreva o problema como você colocaria na OS. O painel dá a nota, o que perguntar ao operador e como a OS deveria ficar.</p></div></header>
+      <div class="sim__form">
+        <label class="sim__campo sim__campo--frota">Frota<input id="simFrota" list="simFrotas" placeholder="Ex.: 20121" autocomplete="off"><datalist id="simFrotas"></datalist></label>
+        <label class="sim__campo">Tipo<select id="simTipo"><option value="MA01 - Corretiva">Corretiva</option><option value="MA02 - Preventiva Condicional">Condicional</option><option value="MA07 - Falha Operacional/Acidente">Falha op./acidente</option></select></label>
+        <label class="sim__campo sim__campo--txt">Descrição da OS<textarea id="simTxt" rows="2" placeholder="Ex.: mangueira do cilindro de levante do elevador estourada"></textarea></label>
+      </div>
+      <div id="simRes" class="sim__res"></div>
+    </section>
+
     <section class="card c12 entra frota-card" id="abFrotaCard" hidden>
       <header class="card__cab"><div><h2 id="abFrotaTit"></h2><p id="abFrotaSub"></p></div></header>
       <div id="abFrota"></div>
@@ -2393,7 +2419,7 @@ function renderAbe() {
   animarGauges(kb);
 
   cardFrota(); pareto(V); porFamilia(); porHorario(V);
-  if (!enc) { agora(); envelhecidas(V); } else { evolucao(V); mesPessoas(); tempoCorr(V); }
+  if (!enc) { agora(); envelhecidas(V); if (!$('#simRes').innerHTML) simular(); } else { evolucao(V); mesPessoas(); tempoCorr(V); }
   notasPessoas(); pilhas(V); histograma(V); servRank(); faltaRank(V); incoerencias(); listaAbe(V);
 }
 
@@ -2483,6 +2509,47 @@ function incoerencias() {
   box.innerHTML = L.length ? L.map(([k, ic, S]) => `<button type="button" class="inc${FA.inc === k ? ' on' : ''}" data-k="${esc(k)}"><span class="ic"><i class="fa-solid ${ic}"><\/i><\/span><span><b>${esc(k)}<\/b><small>OS ${S.slice(0, 4).map((a) => esc(a.os)).join(', ')}${S.length > 4 ? '…' : ''}<\/small><\/span><span class="q">${S.length}<\/span><\/button>`).join('') : '<p class="vazio">Nenhuma incoerência no recorte.<\/p>';
   box.querySelectorAll('.inc').forEach((b) => b.onclick = () => { FA.inc = FA.inc === b.dataset.k ? '' : b.dataset.k; renderAbe(); });
 }
+function corpoOS(a, op, pr, o) {
+  const bl = (ic, t, v, cls) => v ? `<div class="bloco${cls ? ' ' + cls : ''}"><h4><i class="fa-solid ${ic}"><\/i>${t}<\/h4><p>${esc(v)}<\/p><\/div>` : '';
+  const lst = (arr, tag) => `<${tag}>${arr.map((q) => `<li>${esc(q)}<\/li>`).join('')}<\/${tag}>`;
+  return `<div class="osr__corpo">
+        <div class="osr__diag">${bl('fa-user-gear', 'Leitura do mecânico', a.leit)}${bl('fa-box-open', 'Peça a levar ou solicitar', a.peca)}${bl('fa-puzzle-piece', 'O que falta', a.falta === '—' ? '' : a.falta)}${bl('fa-scale-balanced', 'Coerência', a.coer, pr.length ? 'bloco--alerta' : '')}<\/div>
+        <div class="roteiro">
+          <div class="rot rot--op"><h4><i class="fa-solid fa-comments"><\/i>Pergunte ao operador<\/h4>${op.length ? lst(op, 'ol') : '<p>A descrição já traz o que o mecânico precisa.<\/p>'}<\/div>
+          <div class="rot rot--mec"><h4><i class="fa-solid fa-user-tie"><\/i>Se ele não souber, chame o líder de manutenção ou o mecânico e confirme<\/h4>${lst(o.mec, 'ul')}${histFrota(a)}<\/div>
+          <div class="rot rot--met"><h4><i class="fa-solid fa-pen-to-square"><\/i>Método de escrita<\/h4>${o.sug ? `<p class="exemplo exemplo--os"><span>Como esta OS deveria ficar<\/span>${esc(o.sug)}<\/p>` : ''}<code class="modelo">${esc(o.met)}<\/code>${o.exReal.length ? `<p class="exemplo exemplo--real"><span>OS reais bem escritas deste equipamento<\/span>${o.exReal.map((e) => '“' + esc(e) + '”').join('<br>')}<\/p>` : `<p class="exemplo"><span>Exemplo bem escrito<\/span>${esc(o.ex)}<\/p>`}
+            <button type="button" class="btn btn--mini copiar" data-t="${esc(o.met)}"><i class="fa-regular fa-copy"><\/i><span>Copiar modelo<\/span><\/button><\/div>
+        <\/div>
+      <\/div>`;
+}
+/* ---------- simulador: testar a descrição antes de abrir a OS ---------- */
+function atDaFrota(v) {
+  const q = String(v || '').trim(); if (!q) return '';
+  const cod = frotaCod(q), L = frotaIdx().get(cod);
+  return L ? L[0].at : q;
+}
+function preencherFrotasSim() {
+  const dl = $('#simFrotas'); if (!dl || dl.dataset.n === String(IDX_CHAVE)) return;
+  const idx = frotaIdx(); dl.dataset.n = String(IDX_CHAVE);
+  dl.innerHTML = [...idx.values()].map((L) => L[0].at).sort().map((at) => `<option value="${esc(at)}">`).join('');
+}
+function simular() {
+  const box = $('#simRes'), txt = $('#simTxt').value.trim();
+  if (!txt) { box.innerHTML = '<p class="sim__vazio"><i class="fa-regular fa-lightbulb"><\/i> Comece a digitar. Informar a frota deixa as perguntas e o histórico específicos do equipamento.<\/p>'; return; }
+  const at = atDaFrota($('#simFrota').value), cat = $('#simTipo').value;
+  const todos = (frotaIdx().get(frotaCod(at)) || []).filter((q) => !q.de);
+  const x = { os: 'Simulação', nt: '', tit: txt, desc: '', at, cat, cr: '', dc: new Date().toISOString(), tags: '', eq: '' };
+  const a = { ...avaliarAuto(x, todos), auto: true };
+  const o = orientacao(a), pr = probsDe(a);
+  const cor = { Boa: 'boa', Regular: 'reg', Insuficiente: 'ins' }[a.cl];
+  box.innerHTML = `<div class="sim__topo"><span class="nb nb--${a.cl}">${a.nota}<\/span><div><b>${a.cl}<\/b> · mecânico entende: <b>${esc(a.ent)}<\/b>${at ? ` · ${esc(o.fam || '')}` : ' · <span class="sim__dica">informe a frota para perguntas do equipamento<\/span>'}<span class="tags-os">${o.sv.map((s) => `<span class="t-serv">${esc(s)}<\/span>`).join('')}<\/span><\/div>
+    ${o.sug ? `<button type="button" class="btn btn--mini" id="simCopiar" data-t="${esc(o.sug)}"><i class="fa-regular fa-copy"><\/i><span>Copiar texto sugerido<\/span><\/button>` : ''}<\/div>
+    ${corpoOS(a, o.op, pr, o)}`;
+  box.querySelectorAll('.copiar, #simCopiar').forEach((b) => b.onclick = async () => { const s = b.querySelector('span'), t0 = s.textContent; try { await navigator.clipboard.writeText(b.dataset.t); s.textContent = 'Copiado'; setTimeout(() => { s.textContent = t0; }, 1600); } catch (e) {} });
+}
+let tSim;
+['#simTxt', '#simFrota', '#simTipo'].forEach((s) => $(s).addEventListener('input', () => { clearTimeout(tSim); tSim = setTimeout(simular, 250); }));
+$('#simFrota').addEventListener('focus', preencherFrotasSim);
 function listaAbe(V, manter) {
   if (!manter) pagAbe = 0;
   const pags = Math.max(1, Math.ceil(V.length / POR_PAG_ABE)); pagAbe = Math.min(pagAbe, pags - 1);
@@ -2495,15 +2562,7 @@ function listaAbe(V, manter) {
     return `<details class="osr" data-os="${esc(a.os)}"><summary><span class="nb nb--${a.cl}">${a.nota}<\/span><span class="id"><b>${esc(a.os)}<\/b><small>${esc(a.tipo === 'Falha operacional' ? 'Falha op./acidente' : a.tipo)}${a.auto ? '<span class="selo-auto" title="Nota calculada automaticamente pelo painel">auto<\/span>' : ''}${a.ab ? '<span class="selo-ab"><span class="vivo"><\/span>aberta<\/span>' : ''}${a.de ? `<span class="selo-enc" title="Encerrada${a.por ? ' por ' + esc(a.por) : ''}"><i class="fa-solid fa-check"><\/i>${new Date(a.de).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' })}<\/span>` : ''}<\/small><\/span>
       <span class="tx"><b>${esc(a.txt)}<\/b><small>${esc(a.at)}${a.eq ? ' · ' + esc(a.eq.split(' - ')[0]) : ''}<\/small><span class="tags-os">${o.sv.map((x) => `<span class="t-serv">${esc(x)}<\/span>`).join('')}<span class="t-eq">${esc(o.fam || cap(o.cl))}<\/span><\/span><\/span>
       <span class="quem">${avatar(a.cr, true)}<span>${esc(nomeCurto(a.cr))}<\/span><\/span><span class="ent">Mecânico entende<b>${esc(a.ent || '–')}<\/b><\/span><i class="fa-solid fa-chevron-down seta"><\/i><\/summary>
-      <div class="osr__corpo">
-        <div class="osr__diag">${bl('fa-user-gear', 'Leitura do mecânico', a.leit)}${bl('fa-box-open', 'Peça a levar ou solicitar', a.peca)}${bl('fa-puzzle-piece', 'O que falta', a.falta === '—' ? '' : a.falta)}${bl('fa-scale-balanced', 'Coerência', a.coer, pr.length ? 'bloco--alerta' : '')}<\/div>
-        <div class="roteiro">
-          <div class="rot rot--op"><h4><i class="fa-solid fa-comments"><\/i>Pergunte ao operador<\/h4>${op.length ? lst(op, 'ol') : '<p>A descrição já traz o que o mecânico precisa.<\/p>'}<\/div>
-          <div class="rot rot--mec"><h4><i class="fa-solid fa-user-tie"><\/i>Se ele não souber, chame o líder de manutenção ou o mecânico e confirme<\/h4>${lst(o.mec, 'ul')}${histFrota(a)}<\/div>
-          <div class="rot rot--met"><h4><i class="fa-solid fa-pen-to-square"><\/i>Método de escrita<\/h4>${o.sug ? `<p class="exemplo exemplo--os"><span>Como esta OS deveria ficar<\/span>${esc(o.sug)}<\/p>` : ''}<code class="modelo">${esc(o.met)}<\/code>${o.exReal.length ? `<p class="exemplo exemplo--real"><span>OS reais bem escritas deste equipamento<\/span>${o.exReal.map((e) => '“' + esc(e) + '”').join('<br>')}<\/p>` : `<p class="exemplo"><span>Exemplo bem escrito<\/span>${esc(o.ex)}<\/p>`}
-            <button type="button" class="btn btn--mini copiar" data-t="${esc(o.met)}"><i class="fa-regular fa-copy"><\/i><span>Copiar modelo<\/span><\/button><\/div>
-        <\/div>
-      <\/div><\/details>`; }).join('') || '<p class="vazio">Nenhuma OS no filtro escolhido.<\/p>';
+      ${corpoOS(a, op, pr, o)}<\/details>`; }).join('') || '<p class="vazio">Nenhuma OS no filtro escolhido.<\/p>';
   $('#abLista').querySelectorAll('.copiar').forEach((b) => b.onclick = async () => { try { await navigator.clipboard.writeText(b.dataset.t); b.querySelector('span').textContent = 'Copiado'; setTimeout(() => { b.querySelector('span').textContent = 'Copiar modelo'; }, 1600); } catch (e) {} });
 }
 /* ---------- frota, ofensores, tempo, horário ---------- */
