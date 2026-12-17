@@ -666,6 +666,19 @@ body.modo-enc .so-abe{display:none !important}
 .dg__add{color:var(--mudo)!important;font-weight:500!important}
 .hist__sv span.semsv{border-style:dashed;color:var(--mudo)}
 .hist__sv span[title]{cursor:help}
+
+/* ficha técnica do equipamento */
+.fc{margin:var(--e3) 0;padding:var(--e3) var(--e4);border-radius:var(--r-m);background:#F7F5EF;border:1px solid #E6E0D2}
+.fc summary{cursor:pointer;display:flex;align-items:center;gap:8px;font-size:var(--f-sm);font-weight:700;color:var(--ink);list-style:none}
+.fc summary::-webkit-details-marker{display:none}
+.fc summary::after{content:'\f078';font-family:'Font Awesome 6 Free';font-weight:900;font-size:10px;margin-left:auto;color:var(--mudo);transition:transform .15s}
+.fc[open] summary::after{transform:rotate(180deg)}
+.fc summary i{color:#7A6A3E}
+.fc summary span{font-weight:500;color:var(--mudo);font-size:var(--f-xs)}
+.fc p{margin:var(--e2) 0 0;font-size:var(--f-sm);line-height:1.5;color:var(--ink);max-width:95ch}
+.fc__pts{margin:var(--e2) 0 0;padding-left:20px;font-size:var(--f-sm);line-height:1.45;color:var(--ink)}
+.fc__pts li+li{margin-top:3px}
+.fc small{display:block;margin-top:var(--e2);font-size:11px;color:var(--mudo)}
 </style>
 </head>
 <body>
@@ -1812,12 +1825,27 @@ const FAMILIAS = [
     mang: ['cilindro de basculamento LD/LE', 'bomba hidráulica / tomada de força', 'comando do caixote', 'direção hidráulica', 'ar do freio'],
     pos: 'Qual eixo (1º ao 5º) e lado LD/LE? Se for no caixote: cilindro LD ou LE?',
     dica: 'Caixote que não bascula para o transbordo na frente: priorizar e checar PTO e nível do hidráulico primeiro.' },
+  { id: 'cavalogas', nome: 'Caminhão canavieiro a gás (GNV/biometano)', no: 'no cavalo a gás', cl: 'caminhão', rx: /SCANIA G4[16]0 S|\bGNV\b|BIOMETANO/,
+    sist: ['motor ciclo Otto (velas, bobinas)', 'sistema de gás (cilindros, válvulas, filtro, regulador de pressão)', 'câmbio Opticruise', 'freio pneumático (válvulas, cuícas)', 'suspensão', 'quinta roda', 'elétrica e iluminação', 'cabine e ar-condicionado'],
+    mang: ['linha de gás (alta ou baixa pressão)', 'ar do freio (cuíca, válvula, engate da carreta)', 'arrefecimento (radiador)', 'direção hidráulica'],
+    pos: 'Qual eixo do cavalo: 1º (dianteiro), 2º, 3º ou 4º (tração)? Lado LD ou LE? Rodado duplo: interno ou externo?',
+    dica: 'Vazamento ou cheiro de gás: parar longe de fonte de calor e fechar as válvulas dos cilindros antes de qualquer reparo.' },
   { id: 'cavalo', nome: 'Caminhão canavieiro (cavalo mecânico)', no: 'no cavalo mecânico', cl: 'caminhão', rx: /SCANIA|MB 3344|VOLVO|G\d{3} S\b|FH ?\d{3}/,
     sist: ['motor', 'câmbio e embreagem', 'freio pneumático (válvulas, cuícas)', 'suspensão (molas, tirantes)', 'quinta roda', 'ARLA 32', 'elétrica e iluminação', 'cabine e ar-condicionado'],
     mang: ['ar do freio (cuíca, válvula, engate da carreta)', 'direção hidráulica', 'arrefecimento (radiador)', 'combustível', 'embreagem'],
     pos: 'Qual eixo do cavalo: 1º (dianteiro), 2º, 3º ou 4º (tração)? Lado LD ou LE? Rodado duplo: interno ou externo?',
     dica: 'Cavalo parado trava o rodotrem inteiro: perguntar se dá para seguir vazio até o pit stop.' },
-  { id: 'comboio', nome: 'Caminhão comboio (abastecimento e lubrificação)', no: 'no comboio', cl: 'caminhão comboio', rx: /COMBOIO|TANQUE COMB/,
+  { id: 'apoio', nome: 'Tanque pipa / combate a incêndio', no: 'no tanque', cl: 'implemento de apoio', rx: /COMBATE INC|INCENDIO|\bPIPA\b/,
+    sist: ['tanque', 'bomba d\'água (TDP do trator ou motobomba)', 'registros e válvulas', 'mangueira, esguicho ou canhão', 'rodado e freio', 'cabeçalho e engate'],
+    mang: ['sucção da bomba', 'recalque / esguicho', 'abastecimento do tanque'],
+    pos: 'Na bomba, no registro, na mangueira/esguicho ou no rodado? Lado LD ou LE?',
+    dica: 'Tanque de combate a incêndio parado é risco: avisar a segurança se não houver outro disponível.' },
+  { id: 'borracheiro', nome: 'Carreta borracheiro', no: 'na carreta borracheiro', cl: 'implemento de apoio', rx: /BORRACHEIRO|BORRACHARIA/,
+    sist: ['compressor', 'reservatório de ar', 'mangueiras e engates de ar', 'ferramentas (macaco, chave de impacto)', 'rodado e engate'],
+    mang: ['ar comprimido', 'engate rápido de ar'],
+    pos: 'No compressor, no reservatório, na mangueira de ar ou no rodado?',
+    dica: '' },
+  { id: 'comboio', nome: 'Tanque comboio (abastecimento e lubrificação)', no: 'no comboio', cl: 'implemento comboio', rx: /COMBOIO|TANQUE COMB/,
     sist: ['bomba de abastecimento', 'mangueira e bico de abastecimento', 'medidor', 'carretel e revólver de graxa', 'vasos de pressão e registros', 'compressor'],
     mang: ['abastecimento de diesel', 'graxa (carretel/revólver)', 'ar dos vasos de pressão', 'óleo/lubrificantes'],
     pos: 'Em qual ponto do comboio: bomba, carretel, bico, vaso de pressão? Lado LD ou LE?',
@@ -1832,7 +1860,7 @@ const FAMILIAS = [
     mang: ['nível do tanque', 'descarga/abastecimento do tanque', 'ar do freio'],
     pos: 'Qual eixo (1º ou 2º) e lado LD/LE? Se for no tanque: qual registro ou conexão?',
     dica: '' },
-  { id: 'reboque', nome: 'Reboque canavieiro / rodotrem', no: 'no rodotrem/reboque', cl: 'reboque canavieiro', rx: /SRCP|\bRCI\b|SRBQ|RBQ|\bSRF\b|\bRF TC|\bRF\b|USCP|RSCPI|SRSCPI|RODOTREM|DOLLY|\bDLY\b|SERGOMEL|FACHN/,
+  { id: 'reboque', nome: 'Reboque canavieiro / rodotrem', no: 'no rodotrem/reboque', cl: 'reboque canavieiro', rx: /SRCP|\bRCI\b|SRBQ|RBQ|\bSRF\b|\bRF TC|\bRF\b|USCP|RSCPI|SRSCPI|RODOTREM|DOLLY|\bDLY\b|SERGOMEL|FACHN|RODOMULTI|MULTICARGA/,
     sist: ['suspensão (molas, balança, peito de pombo, pino de centro)', 'eixos, cubos e rolamentos', 'freio (cuíca, catraca, lona)', 'pneus', 'tomada elétrica e iluminação', 'estrutura (fueiros, H, berço, assoalho)', 'engate (pino-rei, cambão, dolly)', 'sapatas / pés de apoio'],
     mang: ['ar do freio (cuíca, válvula relé, engate)', 'sapata hidráulica (tomada da sapata)'],
     pos: 'Qual carreta do conjunto (1ª, 2ª ou dolly) e qual eixo (1º ao último)? Lado LD ou LE? Interno ou externo?',
@@ -1856,6 +1884,11 @@ const FAMILIAS = [
     sist: ['pratos e esteira de distribuição', 'braços de adubo', 'pistão do levante dos pratos', 'bomba e ventoinha do óleo', 'mesa dos braços'],
     mang: ['pistão do levante dos pratos', 'mesa dos braços', 'motor da esteira'],
     pos: 'Qual lado (LD/LE): prato, braço ou esteira?',
+    dica: '' },
+  { id: 'pulvarrasto', nome: 'Pulverizador de arrasto / aplicador', no: 'no pulverizador', cl: 'implemento de aplicação', rx: /HERBIPLUS|APLICADOR INSET|PULV.{0,4}ARRASTO/,
+    sist: ['bomba de calda (TDP do trator)', 'tanque e agitador', 'filtros', 'barras e bicos', 'comando de seções', 'cardã', 'rodado e cabeçalho'],
+    mang: ['linha de calda', 'cilindro da barra (hidráulico do trator)', 'sucção da bomba'],
+    pos: 'Qual barra (LD/LE) e qual seção/bico?',
     dica: '' },
   { id: 'pulverizador', nome: 'Pulverizador autopropelido', no: 'no pulverizador', cl: 'autopropelido', rx: /UNIPORT|AUTOPROPEL|PULV/,
     sist: ['barras (quadro central, tecnil, batentes)', 'bicos e linhas de calda', 'bomba de calda', 'filtros de defensivo', 'pistões hidráulicos das barras', 'cabine'],
@@ -1911,6 +1944,8 @@ const POS = {
   'caminhão transbordo': ['Qual eixo: 1º (dianteiro), 2º, 3º ou 4º (tração)? Lado LD ou LE?', '3º EIXO (TRAÇÃO) LD'],
   'caminhão prancha': ['Qual eixo: 1º (dianteiro), 2º, 3º ou 4º (tração)? Lado LD ou LE?', '3º EIXO LD'],
   'caminhão comboio': ['Qual eixo: 1º (dianteiro), 2º ou 3º? Lado LD ou LE?', '2º EIXO LE'],
+  'implemento comboio': ['Em qual ponto: bomba, registradora, mangueira/bico ou carretel de graxa? Lado LD ou LE?', 'BOMBA DE DIESEL LD'],
+  'implemento de apoio': ['Em qual ponto: bomba, registro, mangueira ou rodado? Lado LD ou LE?', 'REGISTRO TRASEIRO LE'],
   'reboque canavieiro': ['Qual carreta do conjunto (1ª, 2ª ou dolly) e qual eixo (1º ao último)? Lado LD ou LE?', '2ª CARRETA, 3º EIXO LE'],
   'prancha': ['Qual eixo da prancha (1º ao último)? Lado LD ou LE?', '2º EIXO LE'],
   'carreta transbordo': ['Qual rodado (dianteiro ou traseiro) e lado LD ou LE?', 'RODADO TRASEIRO LE'],
@@ -1973,6 +2008,12 @@ const SERVICOS = [
       I('sint', 'o que houve', /GAST|QUEBR|EMPEN|TORT|FOLGA|SOLT|TRINC|SOLDA|DESGAST|PERD/, 'Está gasto/com folga, quebrou, empenou, trincou ou perdeu o pino?'), iLado()],
     mec: () => ['Folga no 3º ponto/barra de tração faz o implemento trabalhar desalinhado: conferir pinos e buchas juntos.', 'Cabeçalho trincado precisa de solda com reforço: avaliar se o implemento pode operar.'],
     met: 'ENGATE: [3º PONTO / BARRA DE TRAÇÃO / CABEÇALHO] [GASTO / QUEBRADO / EMPENADO] – [LD/LE] – [PINO / BUCHA]', ex: () => 'ENGATE: 3º PONTO GASTO – FOLGA NO PINO E NA BUCHA – IMPLEMENTO TRABALHANDO DESALINHADO' },
+  { id: 'gnv', nome: 'Sistema de gás (GNV/biometano)', eq: 'MEC', fam: /cavalogas/, rx: /\bGAS\b|\bGNV\b|BIOMETANO|CILINDRO DE GAS|REGULADOR DE PRESSAO|\bVELAS?\b|BOBINA/,
+    info: () => [I('pos', 'onde no sistema de gás', /CILINDRO|VALVULA|TUBULACAO|TUBO|CONEXAO|REGULADOR|FILTRO|BICO DE ABAST|ABASTECIMENTO|VELA|BOBINA|MANOMETRO/, 'Onde: cilindro, válvula do cilindro, tubulação, regulador de pressão, filtro de gás, bico de abastecimento, vela ou bobina?'),
+      I('sint', 'o que acontece', /VAZ|CHEIRO|FALH|NAO (LIGA|PEGA|ABASTECE|ENCHE)|PRESSAO|PERD|CONGEL|CHIAND/, 'Está vazando (cheiro ou chiado), não abastece, perde pressão ou o motor falha?'),
+      I('painel', 'pressão ou código no painel', /PRESSAO|MANOMETRO|BAR\b|LUZ|CODIGO|ALERTA/, 'Qual a pressão do gás no painel? Aparece código ou luz?')],
+    mec: () => ['Vazamento de gás: isolar o caminhão longe de calor e fechar as válvulas dos cilindros antes de mexer.', 'Levar detector de vazamento (ou água com sabão) e o manômetro do regulador.'],
+    met: 'GÁS: [VAZAMENTO / FALHA] – [CILINDRO / VÁLVULA / TUBULAÇÃO / REGULADOR / VELA] – LADO [LD / LE] – PRESSÃO NO PAINEL ___', ex: () => 'GÁS: VAZAMENTO – VÁLVULA DO CILINDRO TRASEIRO – LADO LE – CHEIRO DE GÁS COM O CAMINHÃO PARADO' },
   { id: 'ar', nome: 'Sistema de ar (freio pneumático)', eq: 'MEC', rx: /VAZAMENTO (DE |O )?(AR|GAS)|VAZANDO (AR|GAS)|VALVULA P\.?U|\bAPU\b|SECADOR|COMPRESSOR DE AR|PRESSAO (DE AR|NAO SOBE)|BOMBA DE AR|NAO ENCHE|SEM AR\b|CHIANDO|TRAVANDO (AS )?RODAS|ENGATES? DE AR/,
     info: () => [I('comp', 'se é ar do freio ou gás do ar-condicionado', /\bAR\b|PNEUMAT|FREIO|TRAV|P\.?U|APU|CUICA|VALVULA/, 'É vazamento de AR do sistema de freio (chiado, pressão cai, roda trava) ou de GÁS do ar-condicionado (cabine não gela)?'),
       I('comp', 'onde o ar escapa', /VALVULA|P\.?U|APU|CUICA|MANGUEIRA|CONEXAO|RESERVATORIO|COMPRESSOR|SECADOR|PEDAL|RELE|TUBO|CANO|ENGATE|BOLSA/, 'Onde se ouve o ar escapando: válvula (PU/APU, relé, pedal), cuíca, mangueira/conexão, reservatório, bolsa de ar ou engate da carreta?'),
@@ -2223,6 +2264,8 @@ function orientar(o) {
   const u = SA(txt), t = SA(o.tit || o.txt || '').split('|')[0].trim(), cl = classeTxt(o.at, o.tags, u), fm = familiaDe(o.at), kq = fm ? KB_EQ[fm.id] : null;
   const tipo = o.tipo || (/^MA02/.test(o.cat) ? 'Condicional' : /^MA07/.test(o.cat) ? 'Falha operacional' : 'Corretiva');
   let sv = SERVICOS.filter((s) => (!s.so || s.so.test(cl)) && (!s.fam || (fm && s.fam.test(fm.id))) && (!s.naoFam || !(fm && s.naoFam.test(fm.id))) && s.rx.test(u));
+  // caminhão a gás: "vazamento de gás" é do sistema de GNV, não do ar do freio nem do ar-condicionado
+  if (sv.some((s) => s.id === 'gnv')) sv = sv.filter((s) => !(s.id === 'ar' && !/\bAR\b|FREIO/.test(u)) && !(s.id === 'ac' && !/CONDICION|GELA/.test(u)) && !(['levante', 'mangueira', 'vazamento'].includes(s.id) && !/CAIXOTE|SAPATA|PISTAO|OLEO|HIDRAUL/.test(u)));
   if (sv.some((s) => ['irrigacao', 'aplicacao', 'comboio'].includes(s.id))) sv = sv.filter((s) => !['levante', 'eletrica', 'estrutura', 'filtro', 'correia', 'vazamento'].includes(s.id) || /SOLDA|CALDEIRARIA/.test(u) && s.id === 'estrutura');
   // "vazamento de gás" em caminhão: se não fala de ar-condicionado, é sistema de ar
   if (sv.some((s) => s.id === 'ar') && sv.some((s) => s.id === 'ac') && !/AR.?CONDICIONADO|NAO GELA/.test(u)) sv = sv.filter((s) => s.id !== 'ac');
@@ -2310,11 +2353,13 @@ function orientar(o) {
 const PREMISSAS = [
   { g: ['colhedora'], rx: /PNEU|ESTEPE|CAMARA DE AR|BORRACHARIA|CALIBRA|RECAPAG/,
     msg: 'colhedora não tem pneu: anda sobre esteira (material rodante). Conferir a frota; se for a esteira, descrever sapata, elo/corrente, rolete, roda guia, roda motriz ou tensionador' },
-  { g: ['colhedora'], rx: /FREIO A AR|LONA (DE |DO )?FREIO|CAMARA DE FREIO|CATRACA|TAMBOR DE FREIO|EMBREAGEM(?! DO COMPRESSOR| DO AR)|CAMBIO|CAIXA DE MARCHA|PULANDO MARCHA|CARDA[NM]|CRUZETA|DIFERENCIAL|QUINTA RODA|ENGATE (DA )?CARRETA/,
+  { g: ['colhedora'], rx: /FREIO A AR|LONA (DE |DO )?FREIO|CAMARA DE FREIO|CATRACA|TAMBOR DE FREIO|(PEDAL|DISCO|PLATO|KIT|CABO|COLAR) D[AEO] EMBREAGEM|EMBREAGEM PATINA|CAMBIO|CAIXA DE MARCHA|PULANDO MARCHA|CARDA[NM]|CRUZETA|DIFERENCIAL|QUINTA RODA|ENGATE (DA )?CARRETA/,
     msg: 'colhedora não tem freio a ar, embreagem, câmbio de marchas, cardã ou diferencial (a tração é hidrostática por esteira): conferir a frota ou o serviço' },
   { g: ['reboque', 'transbordo'], rx: /MOTOR (NAO|FALHAND|FUNDID|ESQUENT|FRACO)|NAO (LIGA|DA PARTIDA|PEGA)\b(?!.*(LUZ|LANTERNA|FAROL|SETA|MONITOR))|ALTERNADOR|MOTOR DE (ARRANQUE|PARTIDA)|TURBO\b|RADIADOR|BICO INJETOR|INJETOR|AR.CONDICIONADO|CABINE|PARA-?BRISA|EMBREAGEM|CAMBIO|ACELERADOR|ARLA/,
     msg: 'implemento não tem motor, cabine nem câmbio: esse serviço é do trator ou caminhão que puxa, e a OS deve ser aberta na frota dele' },
-  { g: ['implemento'], rx: /^(?!.*(MOTOBOMBA|MOTO BOMBA|AUTOPROPEL)).*(CABINE|PARA-?BRISA|EMBREAGEM|CAMBIO|ARLA|AR.CONDICIONADO|MOTOR DE ARRANQUE)/,
+  { f: ['cavalogas'], rx: /ARLA|BICO INJETOR|BOMBA INJETORA|BOMBA ALIMENTADORA|\bDIESEL\b|SEPARADOR DE AGUA|FILTRO (DE |DO )?COMBUSTIVEL/,
+    msg: 'caminhão a gás não tem diesel nem ARLA (motor ciclo Otto a GNV/biometano, com vela de ignição): conferir a frota; se for do sistema de gás, descrever cilindro, válvula, filtro de gás, regulador de pressão, vela ou bobina' },
+  { g: ['implemento'], nf: ['comboio'], rx: /^(?!.*(MOTOBOMBA|MOTO BOMBA|AUTOPROPEL)).*(CABINE|PARA-?BRISA|EMBREAGEM|CAMBIO|ARLA|AR.CONDICIONADO|MOTOR DE ARRANQUE)/,
     msg: 'implemento não tem motor, cabine nem câmbio: esse serviço é do trator ou caminhão que puxa, e a OS deve ser aberta na frota dele' },
 ];
 // classe pelo ativo; sem frota, tenta pelo texto
@@ -2325,7 +2370,8 @@ function classeTxt(at, tags, u) {
 }
 function premissasViol(x, u) {
   const g = grupoDiag(classeTxt(x.at, x.tags, u));
-  return PREMISSAS.filter((p) => p.g.includes(g) && p.rx.test(u)).map((p) => p.msg);
+  const fid = (familiaDe(x.at) || {}).id;
+  return PREMISSAS.filter((p) => (p.f ? p.f.includes(fid) : p.g.includes(g)) && !(p.nf && p.nf.includes(fid)) && p.rx.test(u)).map((p) => p.msg);
 }
 const CITA_COD = /COD(IGO)?\.? ?(DE )?(FALHA|ERRO|STOP|PARE|ALARME)|GERANDO COD|ACUSOU COD|ACUSANDO COD|DANDO COD|CODIGO NO (PAINEL|MONITOR)|COM CODIGO/;
 function avaliarAuto(x, todos) {
@@ -2626,6 +2672,15 @@ const MOTORIZADO = ['colhedora', 'trator', 'caminhao', 'motor'];
 const P_TXT = { a: 'mais provável', m: 'possível', b: 'menos comum' };
 // c: causa · p: a/m/b · g: grupos (vazio = todos motorizados) · t: como confirmar · pc: peça · eq: equipe
 const DIAG = [
+  { id: 'gas', nome: 'Vazamento ou falha no sistema de gás', sv: ['gnv'],
+    rx: /VAZ\w* (DE |O )?GAS|CHEIRO DE GAS|\bGNV\b|CILINDRO DE GAS|REGULADOR DE PRESSAO/,
+    perg: ['Sente cheiro de gás ou ouve chiado? Onde: perto dos cilindros, da tubulação, do regulador ou do bico de abastecimento?', 'Vaza com o caminhão parado e as válvulas dos cilindros abertas, ou só depois de abastecer?', 'A pressão do gás no painel está caindo com o caminhão parado?'],
+    c: [
+      { c: 'Conexão ou tubulação de gás solta ou com vedação danificada', p: 'a', f: ['cavalogas'], t: 'Com o sistema pressurizado, passar detector ou água com sabão nas conexões entre cilindros, filtro e regulador.', pc: 'conexão, anilha, tubo de gás', eq: 'Mecânica' },
+      { c: 'Válvula do cilindro ou bico de abastecimento (receptáculo) com vedação gasta', p: 'a', f: ['cavalogas'], t: 'Vazamento logo depois de abastecer aponta para o bico de abastecimento ou a válvula de retenção.', pc: 'válvula do cilindro, kit de vedação do receptáculo', eq: 'Mecânica' },
+      { c: 'Regulador de pressão (redutor) com diafragma danificado', p: 'm', f: ['cavalogas'], t: 'Pressão de saída fora do especificado ou gás no circuito de arrefecimento do regulador.', pc: 'regulador de pressão / kit de reparo', eq: 'Mecânica' },
+      { c: 'Dispositivo de alívio do cilindro (temperatura ou pressão) atuou', p: 'b', f: ['cavalogas'], t: 'Cilindro exposto a calor ou sobrepressão: isolar a área e chamar o responsável pelo sistema de gás.', pc: '—', eq: 'Mecânica' },
+    ] },
   { id: 'sempartida', nome: 'Sem partida', sv: ['partida'],
     rx: /NAO (LIGA|DA PARTIDA|PEGA|QUER LIGAR|ARRANCA|FUNCIONA O MOTOR)|SEM PARTIDA|DIFICULDADE (DE|NA) PARTIDA|SO DA CLIQUE|ARRANQUE NAO|MOTOR NAO (GIRA|LIGA)|DESLIGOU E NAO|NAO DA ARRANQUE|NAO ESTA LIGANDO|MORREU E NAO/,
     perg: ['Ao virar a chave o painel acende? (separa bateria/chave geral de motor de arranque)', 'O arranque gira normal, gira fraco, só dá clique ou fica mudo?', 'Se gira normal e não pega: tem diesel? Desligou sozinho antes? Soltou fumaça na partida?', 'Aparece algum código ou luz de alerta no monitor? Qual?'],
@@ -2636,9 +2691,11 @@ const DIAG = [
       { c: 'Intertravamento de segurança impedindo a partida (alavanca/joystick fora do neutro, freio de estacionamento, porta do compartimento do motor, banco)', p: 'm', g: ['colhedora', 'trator'], t: 'Colocar joystick/alavanca em neutro, acionar freio de estacionamento e ver se o monitor mostra código (na CH570: FCU 000970.31 = interruptor da porta do motor; PSC 523643/523345 = sensor do joystick).', pc: 'interruptor de neutro / da porta, sensor do joystick', eq: 'Elétrica' },
       { c: 'Relé ou solenoide de partida / fusível do circuito de partida', p: 'm', t: 'Se só dá clique com bateria boa: testar o relé e a alimentação no terminal de comando (50) do solenoide.', pc: 'relé de partida, fusível, solenoide', eq: 'Elétrica' },
       { c: 'Motor de arranque (escovas, bendix, induzido)', p: 'm', t: 'Gira fraco ou arrasta com bateria e cabos bons → bancada do motor de arranque.', pc: 'motor de arranque / kit escovas e bendix', eq: 'Elétrica' },
-      { c: 'Sem diesel, ar no sistema ou filtro de combustível entupido (motor gira e não pega)', p: 'a', t: 'Conferir nível, sangrar o sistema, drenar o separador de água e trocar filtros. Código SPN 97 = água no diesel; SPN 94 = pressão de alimentação baixa.', pc: 'filtros de combustível, bomba alimentadora', eq: 'Mecânica' },
+      { c: 'Sem gás nos cilindros, válvula do cilindro fechada ou solenoide de corte do gás sem abrir', p: 'a', f: ['cavalogas'], t: 'Ver a pressão do gás no painel ou no manômetro do regulador; conferir se as válvulas dos cilindros estão abertas e se a solenoide recebe tensão ao ligar a chave.', pc: 'solenoide de corte, válvula do cilindro', eq: 'Mecânica' },
+      { c: 'Vela de ignição ou bobina com defeito (motor ciclo Otto gira e não pega)', p: 'm', f: ['cavalogas'], t: 'Ler códigos de falha de ignição; inspecionar velas (desgaste, folga) e testar as bobinas cilindro a cilindro.', pc: 'vela de ignição, bobina', eq: 'Elétrica' },
+      { c: 'Sem diesel, ar no sistema ou filtro de combustível entupido (motor gira e não pega)', p: 'a', nf: ['cavalogas'], t: 'Conferir nível, sangrar o sistema, drenar o separador de água e trocar filtros. Código SPN 97 = água no diesel; SPN 94 = pressão de alimentação baixa.', pc: 'filtros de combustível, bomba alimentadora', eq: 'Mecânica' },
       { c: 'Falha eletrônica do motor: sensor de rotação/fase, ECU sem alimentação ou rede CAN', p: 'm', t: 'Ler códigos: SPN 636/637 (sensores de posição), SPN 158/627 (alimentação da ECU), SPN 639 ou FMI 9 (comunicação).', pc: 'sensor de rotação/fase, chicote da ECU', eq: 'Elétrica' },
-      { c: 'Pressão de combustível de alta (rail) insuficiente ou injetor travado', p: 'b', t: 'Códigos SPN 157 (rail) e 651–656 (injetor do cilindro 1–6); medir pressão de alimentação antes de condenar a bomba de alta.', pc: 'bomba de alta, injetor, válvula reguladora', eq: 'Mecânica' },
+      { c: 'Pressão de combustível de alta (rail) insuficiente ou injetor travado', p: 'b', nf: ['cavalogas'], t: 'Códigos SPN 157 (rail) e 651–656 (injetor do cilindro 1–6); medir pressão de alimentação antes de condenar a bomba de alta.', pc: 'bomba de alta, injetor, válvula reguladora', eq: 'Mecânica' },
       { c: 'Motor travado (calço hidráulico ou dano interno depois de superaquecimento)', p: 'b', t: 'Tentar girar o motor manualmente pela polia; ver se houve aquecimento ou água no óleo.', pc: '—', eq: 'Mecânica' },
       { c: 'Implemento não tem motor: confirmar se o problema é do trator/caminhão que o puxa, da iluminação (tomada 7 vias) ou do hidráulico', p: 'a', g: ['reboque', 'transbordo', 'implemento'], t: 'Perguntar exatamente o que "não liga": luz, hidráulico, sensor ou o trator.', pc: 'tomada 7 vias, chicote', eq: 'Elétrica' },
     ] },
@@ -2647,12 +2704,15 @@ const DIAG = [
     perg: ['Perde força sempre ou só carregado/em subida (ou colhendo cana pesada)?', 'Solta fumaça? Preta (ar/excesso de diesel), branca (diesel não queima/água) ou azul (óleo)?', 'A temperatura sobe junto? Aparece código ou luz de alerta? (a ECU reduz potência para proteger o motor)', 'A rotação cai ou o motor não passa de uma rotação? Começou depois de abastecer?'],
     c: [
       { c: 'Filtro de ar obstruído ou restrição na admissão (pó e palha)', p: 'a', t: 'Ver indicador de restrição do filtro (SPN 107); soprar/trocar elemento; conferir pré-filtro e tubulação.', pc: 'elemento do filtro de ar (primário/secundário)', eq: 'Mecânica' },
-      { c: 'Filtros de combustível saturados, água no diesel ou ar na linha', p: 'a', t: 'Drenar o separador, trocar filtros, verificar SPN 97 (água) e SPN 94 (pressão de alimentação).', pc: 'filtros de combustível', eq: 'Mecânica' },
+      { c: 'Vela de ignição gasta ou bobina falhando (motor ciclo Otto a gás)', p: 'a', f: ['cavalogas'], t: 'Motor falhando em carga: ler códigos de falha de ignição, conferir velas e bobinas e o intervalo de troca das velas no plano preventivo.', pc: 'vela de ignição, bobina', eq: 'Elétrica' },
+      { c: 'Pressão de gás baixa: cilindros no fim, filtro de gás saturado ou regulador de pressão com defeito', p: 'm', f: ['cavalogas'], t: 'Ver a pressão nos cilindros e na saída do regulador com o motor em carga; trocar o filtro de gás.', pc: 'filtro de gás, regulador de pressão', eq: 'Mecânica' },
+      { c: 'Filtros de combustível saturados, água no diesel ou ar na linha', p: 'a', nf: ['cavalogas'], t: 'Drenar o separador, trocar filtros, verificar SPN 97 (água) e SPN 94 (pressão de alimentação).', pc: 'filtros de combustível', eq: 'Mecânica' },
       { c: 'Mangueira ou abraçadeira do turbo/intercooler solta ou furada (fumaça preta, assobio)', p: 'a', t: 'Inspecionar mangueiras entre turbo, intercooler e coletor com o motor acelerado; SPN 102 = pressão do turbo.', pc: 'mangueira do intercooler, abraçadeira', eq: 'Mecânica' },
       { c: 'Radiador/intercooler colmatado de palha → temperatura alta → ECU corta potência', p: 'a', g: ['colhedora', 'trator'], t: 'Ver se há código de temperatura (SPN 110, 105, 2630) e limpar colmeias; conferir reversão do ventilador.', pc: '—', eq: 'Mecânica' },
+      { c: 'Falha no ARLA/SCR (nível, bomba, bico dosador ou sensor de NOx): a ECU limita a potência', p: 'm', g: ['caminhao', 'colhedora'], nf: ['cavalogas'], t: 'Ver se a luz ou o código do ARLA está ativo, o nível do tanque e se a bomba do ARLA trabalha ao ligar.', pc: 'bomba/bico dosador do ARLA, sensor de NOx', eq: 'Elétrica' },
       { c: 'Motor em proteção por código ativo (pressão do óleo, temperatura, rail)', p: 'm', t: 'Ler os códigos ativos no monitor antes de qualquer troca.', pc: '—', eq: 'Elétrica' },
       { c: 'Turbo com folga, roçando ou vazando óleo', p: 'm', t: 'Folga axial/radial do eixo, óleo na admissão; SPN 103 (rotação do turbo), 641 (atuador VGT).', pc: 'turbocompressor', eq: 'Mecânica' },
-      { c: 'Injetor com falha / bomba de alta', p: 'm', t: 'Teste de balanceamento de cilindros; códigos 651–656 e 157.', pc: 'injetor', eq: 'Mecânica' },
+      { c: 'Injetor com falha / bomba de alta', p: 'm', nf: ['cavalogas'], t: 'Teste de balanceamento de cilindros; códigos 651–656 e 157.', pc: 'injetor', eq: 'Mecânica' },
       { c: 'Força hidráulica baixa (não é o motor): bomba ou motor hidráulico desgastado, filtro hidráulico saturado', p: 'm', g: ['colhedora'], t: 'Se o motor mantém rotação e a função (picador, corte de base, elevador) perde força: medir pressão de trabalho; RCU 001713.16 = restrição do filtro hidráulico.', pc: 'filtro hidráulico, bomba/motor hidráulico', eq: 'Mecânica' },
       { c: 'Embreagem patinando ou freio arrastando', p: 'm', g: ['caminhao', 'trator'], t: 'Cheiro de queimado, roda quente após rodar; ajuste/desgaste da embreagem.', pc: 'kit embreagem', eq: 'Mecânica' },
       { c: 'Pedal/sensor do acelerador', p: 'b', g: ['caminhao', 'trator'], t: 'SPN 91 = posição do acelerador; ver se a rotação acompanha o pedal.', pc: 'sensor do pedal', eq: 'Elétrica' },
@@ -2692,7 +2752,7 @@ const DIAG = [
       { c: 'Tomada 7 vias / chicote de iluminação do implemento', p: 'a', g: ['reboque', 'transbordo', 'implemento'], t: 'Testar a tomada no cavalo/trator e no implemento; aterramento da carreta.', pc: 'tomada 7 vias, lanterna, chicote', eq: 'Elétrica' },
     ] },
   { id: 'hidraulico', nome: 'Função hidráulica fraca ou parada', sv: ['comandohid', 'levante', 'elevador', 'colheita'],
-    rx: /NAO (LEVANTA|SOBE|DESCE|BASCULA|GIRA|FUNCIONA O (ELEVADOR|PICADOR|CORTE|EXTRATOR|BASCULANTE)|ABAIXA|TOMBA)|LENTO|SEM FORCA (NO|NA)|TRAVAND|TRAVOU|EMBUCH|HIDRAULIC|BASCULAMENTO|CILINDRO|COMANDO HIDR|VALVULA (DE )?COMANDO|BOMBA HIDR|MOTOR HIDR/,
+    rx: /NAO (LEVANTA|SOBE|DESCE|BASCULA|GIRA|FUNCIONA O (ELEVADOR|PICADOR|CORTE|EXTRATOR|BASCULANTE)|ABAIXA|TOMBA)|LENTO|SEM FORCA (NO|NA)(?! (SUBIDA|RETA|ESTRADA|SERRA|RAMPA))|TRAVAND|TRAVOU|EMBUCH|HIDRAULIC|BASCULAMENTO|CILINDRO|COMANDO HIDR|VALVULA (DE )?COMANDO|BOMBA HIDR|MOTOR HIDR/,
     perg: ['Qual função: elevador, picador, corte de base, extrator, basculamento, levante, direção?', 'Não funciona nada ou funciona lento/sem força? Piora quando o óleo esquenta?', 'Tem vazamento visível ou barulho de bomba (chiado/cavitação)?', 'Aparece código no monitor? (código de "driver" com FMI 5/6 é elétrico, não mecânico)'],
     c: [
       { c: 'Nível de óleo hidráulico baixo ou vazamento', p: 'a', t: 'Conferir visor; na CH570: RCU 002602.14 / 516701.01 = nível de óleo hidráulico.', pc: 'óleo hidráulico, mangueira', eq: 'Mecânica' },
@@ -2820,7 +2880,7 @@ function diagnostico(a) {
   if (a._d) return a._d;
   const texto = [a.tit, a.desc].filter(Boolean).join(' '), u = SA(texto);
   const cl = classeTxt(a.at, a.tags, u);
-  const g = grupoDiag(cl);
+  const g = grupoDiag(cl), fid = (familiaDe(a.at) || {}).id;
   const o = orientacao(a), svIds = new Set(o.svIds || []);
   const cods = lerCodigos(texto, g);
   const porId = (id) => DIAG.find((d) => d.id === id);
@@ -2831,12 +2891,13 @@ function diagnostico(a) {
     if (!doCod.includes(id)) doCod.push(id); });
   let sint = [...doCod.map(porId), ...DIAG.filter((d) => d.rx.test(u) && !doCod.includes(d.id))];
   if (!sint.length) sint = DIAG.filter((d) => d.sv.some((s) => svIds.has(s)));
+  if (fid === 'cavalogas' && /\bGAS\b|GNV/.test(u)) sint = sint.filter((d) => !['vazamento', 'hidraulico'].includes(d.id));
   if (doCod.includes('eletrica') && sint.length > 1 && !DIAG.find((d) => d.id === 'eletrica').rx.test(u)) sint = sint.filter((d) => d.id !== 'eletrica');
   sint = sint.slice(0, 2);
   const circuito = cods.some((c) => [3, 4, 5, 6].includes(c.fmi));
   const ord = { a: 0, m: 1, b: 2 };
   const res = sint.map((d) => ({ id: d.id, nome: d.nome, perg: d.perg,
-    causas: d.c.filter((c) => c.g ? c.g.includes(g) : MOTORIZADO.includes(g) || ['vazamento', 'ruido', 'hidraulico', 'eletrica'].includes(d.id)).sort((x, y) => (circuito ? (x.eq === 'Elétrica' ? 0 : 1) - (y.eq === 'Elétrica' ? 0 : 1) : 0) || ord[x.p] - ord[y.p]).slice(0, 5)
+    causas: d.c.filter((c) => (c.f ? c.f.includes(fid) : !(c.nf && c.nf.includes(fid))) && (c.g ? c.g.includes(g) : MOTORIZADO.includes(g) || ['vazamento', 'ruido', 'hidraulico', 'eletrica'].includes(d.id))).sort((x, y) => (circuito ? (x.eq === 'Elétrica' ? 0 : 1) - (y.eq === 'Elétrica' ? 0 : 1) : 0) || (/ARLA/.test(u) ? (/ARLA/.test(x.c) ? 0 : 1) - (/ARLA/.test(y.c) ? 0 : 1) : 0) || ord[x.p] - ord[y.p]).slice(0, 5)
       .map((c) => g === 'colhedora' ? c : { ...c, t: limpaCH(c.t) }) }))
     .filter((d) => d.causas.length);
   a._d = { g, cl, sint: res, cods };
@@ -2851,14 +2912,129 @@ function htmlDiag(a) {
   return `<div class="dg"><h4><i class="fa-solid fa-user-doctor"><\/i>Diagnóstico provável <span>visão de gerente de manutenção<\/span><\/h4>${cods}${sint}<\/div>`;
 }
 
-const PREM_RX = /não tem pneu|não tem freio a ar|não tem motor, cabine/;
+/* ---------- fichas técnicas: como cada equipamento funciona (pesquisa em fichas e manuais dos fabricantes) ---------- */
+const P_ESTEIRA = [/ESTEIRA|SAPATA|ROLETE|RODA GUIA|RODA MOTRIZ|TENSION|\bELO/, 'Material rodante: dizer se é sapata, elo/corrente, rolete (inferior ou superior), roda guia, roda motriz ou tensionador, de qual lado (LD/LE) e quantas peças.'];
+const P_TEMP_COLH = [/TEMPERATURA|ESQUENT|AQUEC|RADIADOR|COLMEIA|VENTILADOR|VENTOINHA/, 'Antes de suspeitar do motor: as colmeias do radiador e do intercooler estão limpas e o ventilador está revertendo para soltar a palha?'];
+const P_MANG_HID = [/MANGUEIRA|VAZ/, 'O hidráulico tem uma mangueira por função: dizer de qual função ela é (corte de base, picador, rolos, elevador, extrator, divisor, tração, suspensão) e se é de pressão, retorno ou dreno.'];
+const P_VCR = [/VCR|CONTROLE REMOTO|ENGATE RAPIDO|COMANDO HIDR|VALVULA DE COMANDO/, 'Dizer qual VCR (1ª, 2ª, 3ª…) e qual função do implemento ela comanda, e se o problema é no engate rápido, no comando ou na mangueira.'];
+const P_FREIO_AR = [/FREIO|\bAR\b|CUICA|CHIAND|LONA|TAMBOR/, 'Freio a ar: dizer qual eixo e lado, e se é cuíca, válvula, lona, tambor ou vazamento de ar (onde está chiando).'];
+const P_ARLA = [/ARLA/, 'ARLA 32: dizer se é tanque, bomba, mangueira, bico dosador, sensor ou luz/código no painel. Sem ARLA o motor entra em redução de potência.'];
+const P_QUINTA = [/QUINTA RODA|5.? RODA|PINO REI/, 'Quinta roda: dizer se é a trava (mandíbula), a mola, o desgaste da mesa ou falta de graxa.'];
+const P_LUZ_REB = [/LUZ|LANTERN|ILUMIN|SETA|FAROL|CHICOTE/, 'Sem luz no conjunto: testar primeiro a tomada de 7 vias e o chicote entre as caixas antes de trocar lâmpada.'];
+const P_PNEU_EIXO = [/PNEU/, 'Pneu: qual eixo, qual lado (LD/LE) e se é o interno ou o externo do rodado duplo.'];
+const FICHAS = [
+  { f: ['colhedora'], m: /CH ?9[56]0/, t: 'John Deere CH950 (duas linhas, esteira)',
+    como: 'Colhe duas linhas ao mesmo tempo, com motor PowerTech de 13,6 L (até 544 cv). Cada linha tem seu conjunto de corte e alimentação, então a OS precisa dizer de qual linha é o problema. Tração hidrostática por esteira e caixa de engrenagens do picador com óleo próprio.',
+    pts: [[/LINHA|DIVISOR|CORTE|ROLO|PONTEIRA/, 'Dizer de qual linha (direita ou esquerda) é o divisor, o corte de base ou o rolo.'], P_ESTEIRA, P_TEMP_COLH, P_MANG_HID, P_ARLA],
+    src: 'John Deere, guia de filtros e capacidades CH950/CH960' },
+  { f: ['colhedora'], m: /CH ?[56]70/, t: 'John Deere CH570 (uma linha, esteira)',
+    como: 'Motor John Deere PowerTech de 9,0 L. O ventilador do radiador é acionado pelo hidráulico e reverte sozinho para limpar a palha. Picador com 8 facas (4 por tambor). Tanque de diesel de 605 L e reservatório hidráulico de 405 L. A caixa de bombas e as reduções finais da esteira usam óleo de engrenagem próprio.',
+    pts: [P_TEMP_COLH, [/CAIXA DE BOMBA|BOMBA/, 'Caixa de bombas: dizer qual bomba (tração LD/LE, picador, corte de base, elevador) e se há vazamento, ruído ou perda de pressão.'], [/REDUCAO|REDUTOR|COMANDO FINAL/, 'Redução final da esteira: dizer o lado (LD/LE) e se vaza óleo ou faz ruído.'], [/PICADOR|FACA/, 'Picador: dizer se é troca de faca (são 8, 4 por tambor), rolamento, caixa de engrenagens ou motor hidráulico.'], P_ESTEIRA, P_MANG_HID],
+    src: 'John Deere, guia de peças e capacidades CH570/CH670' },
+  { f: ['colhedora'], t: 'Case IH Austoft 9900 (uma linha, esteira)',
+    como: 'Motor FPT Cursor 11 de 420 cv trabalhando a 1.600 rpm. Tudo que corta, alimenta, pica e limpa a cana é acionado por bombas e motores hidráulicos: divisores de linha, corte de base, rolos alimentadores, picador, extratores primário e secundário e elevador. A tração é hidrostática por esteira, sem câmbio nem pneu.',
+    pts: [P_MANG_HID, P_ESTEIRA, P_TEMP_COLH, [/PICADOR|FACA/, 'Picador: dois tambores com facas; dizer se é faca, rolamento, caixa de engrenagens ou motor hidráulico.'], P_ARLA],
+    src: 'Case IH, folheto da linha Austoft série 9000' },
+  { f: ['trator'], m: /PUMA/, t: 'Case IH Puma',
+    como: 'Motor FPT de 6,7 L. Transmissão Full Powershift de 18 marchas à frente e 6 à ré, com reversor eletro-hidráulico (troca de marcha sem pedal de embreagem). Hidráulico de 180 L/min a 215 bar, com até 8 controles remotos (VCR) e levante de 3º ponto de cerca de 6.900 kgf. Freios a disco em banho de óleo e TDP 540E/1000.',
+    pts: [P_VCR, [/MARCHA|CAMBIO|TRANSMISS|NAO ENGATA|REVERSOR/, 'Powershift: dizer qual marcha falha, se aparece código no painel e se o reversor troca frente e ré.'], [/FREIO/, 'Freio em banho de óleo: dizer se é o pedal LD/LE, o freio de estacionamento ou o freio do reboque.'], [/LEVANTE|3.? PONTO|TERCEIRO PONTO|BRACO/, 'Levante: dizer se não sobe, não desce, desce sozinho ou se o braço/terceiro ponto quebrou.']],
+    src: 'Revista Cultivar, ficha do Case IH Puma 200' },
+  { f: ['trator'], t: 'Trator (John Deere, Case, New Holland)',
+    como: 'Motor diesel, transmissão com trocas sob carga, hidráulico com controles remotos (VCR) para o implemento e levante de 3º ponto. Na frente, os tratores do transbordo puxam o caixote pelo cabeçalho e basculam pelo hidráulico do trator.',
+    pts: [P_VCR, [/MARCHA|CAMBIO|TRANSMISS|NAO ENGATA|REVERSOR|EMBREAGEM/, 'Transmissão: dizer qual marcha falha, se é em frente, em ré ou em todas, e se aparece código no painel.'], [/LEVANTE|3.? PONTO|TERCEIRO PONTO|BRACO/, 'Levante: dizer se não sobe, não desce, desce sozinho ou se o braço/terceiro ponto quebrou.'], [/MUNHAO|TRACAO DIANTEIRA|TDA/, 'Tração dianteira: dizer o lado (LD/LE) e se é munhão, semieixo, cubo ou redução planetária.']] },
+  { f: ['pulverizador'], t: 'Jacto Uniport (pulverizador autopropelido)',
+    como: 'Motor Cummins e transmissão hidrostática 4x4 com controle de tração em cada roda. A bitola é ajustada pelo hidráulico. A pulverização tem bomba de calda, controlador eletrônico de fluxo e de seções, barras de 28 a 36 m e uma bomba centrífuga separada para abastecer o tanque.',
+    pts: [[/BARRA|SECAO|BICO/, 'Dizer qual barra (LD, LE ou central), qual seção e qual bico.'], [/NAO ANDA|TRACAO|HIDROSTAT|MOTOR DE RODA|RODA/, 'Tração hidrostática: dizer qual roda (dianteira ou traseira, LD/LE) e se perde força, trava ou vaza óleo no motor de roda.'], [/BOMBA|ABASTEC/, 'Separar a bomba de calda (que pulveriza) da bomba centrífuga de abastecimento (que enche o tanque).'], [/SUSPENS|BITOLA/, 'Suspensão e bitola: dizer qual roda e se vaza, abaixa ou não regula.']],
+    src: 'Revista Cultivar, fichas Jacto Uniport 2030 e 3030' },
+  { f: ['pulvarrasto'], t: 'Pulverizador de arrasto / aplicador',
+    como: 'Não tem motor próprio: a bomba de calda é acionada pela TDP do trator (cardã) e as barras abrem e fecham pelo hidráulico do trator.',
+    pts: [[/NAO LIGA|MOTOR|PARTIDA/, 'Se o problema é motor ou partida, a OS é do trator que puxa.'], [/BARRA|SECAO|BICO/, 'Dizer qual barra (LD/LE), qual seção e qual bico.'], [/BOMBA|CARDA|PRESSAO/, 'Bomba sem pressão: conferir primeiro filtro de sucção e cardã antes de abrir a bomba.']] },
+  { f: ['cmtransbordo'], t: 'Caminhão transbordo Grunner (Axor 3131 8x4)',
+    como: 'Chassi Mercedes-Benz Axor 3131 8x4, com dois eixos dianteiros direcionais e suspensão pneumática. O caixote eleva a cana até cerca de 4,7 m e se desloca para o lado para bascular no rodotrem. Pode ter piloto automático por GPS para acompanhar a colhedora.',
+    pts: [[/CAIXOTE|BASCUL|CILINDRO|PISTAO|ELEVA/, 'Caixote: dizer se é o cilindro de elevação, de basculamento ou de deslocamento lateral, e o lado LD/LE.'], [/DIRECAO|PILOTO|GPS|AUTONOM|VOLANTE/, 'Direção: dizer se é o 1º ou o 2º eixo direcional, ou se é o piloto automático (GPS, tela).'], [/SUSPENS|BOLSA|BEXIG|MOLA/, 'Suspensão: dizer qual eixo (1º ao 4º) e lado; a pneumática tem bolsa (bexigão) e válvula niveladora.'], P_PNEU_EIXO, P_ARLA],
+    src: 'Mercedes-Benz e Grunner (Mecânica Online, Compre Rural)' },
+  { f: ['transbordo'], t: 'Transbordo tratorizado',
+    como: 'Caixote basculante puxado por trator. Não tem motor: a elevação e o basculamento usam o hidráulico do trator pelos engates rápidos (VCR). Rodado em eixos tandem com pneus e cubos.',
+    pts: [[/NAO BASCUL|NAO LEVANT|NAO SOBE|ENGATE/, 'Não bascula: conferir primeiro o engate rápido e o VCR do trator antes do cilindro.'], [/CAIXOTE|CILINDRO|PISTAO/, 'Cilindro do caixote: dizer o lado (LD/LE) e se vaza, estourou ou entortou.'], [/TIRANTE|MOLA|EIXO|CUBO/, 'Rodado: dizer qual eixo (1º ao último) e lado, e a peça (mola, tirante, pino de centro, cubo).']] },
+  { f: ['cavalogas'], t: 'Scania a gás (GNV/biometano)',
+    como: 'Motor ciclo Otto: tem vela de ignição e bobina no lugar do bico injetor diesel, e não usa diesel nem ARLA 32. O gás fica em cilindros com válvulas de segurança (vazão, pressão e temperatura) e passa por filtro e regulador de pressão antes do motor. Câmbio automatizado Opticruise.',
+    pts: [[/\bGAS\b|GNV|CHEIRO/, 'Vazamento de gás: dizer onde (cilindro, válvula, tubulação, regulador ou bico de abastecimento) e isolar o caminhão longe de fonte de calor.'], [/FALH|PERD|FORCA|NAO LIGA|PARTIDA|MORRE/, 'Falhando ou sem partida: começar pela pressão do gás, válvulas dos cilindros abertas, velas e bobinas.'], [/\bBICO/, 'No caminhão a gás, "bico" pode ser o bico de abastecimento de GNV ou o injetor de gás: dizer qual.'], [/MARCHA|CAMBIO|OPTICRUISE/, 'Opticruise: dizer se não engata, fica em neutro, troca sozinho ou mostra código.'], P_FREIO_AR, P_QUINTA],
+    src: 'Scania, catálogo dos caminhões a gás e manual do sistema GNV' },
+  { f: ['cavalo'], m: /SCANIA/, t: 'Scania a diesel (G540 / G560 Super)',
+    como: 'Linha Super de 13 L nos G560: até 560 cv e 2.800 Nm, câmbio automatizado Opticruise e retarder (freio hidráulico auxiliar) opcional. Pós-tratamento SCR com ARLA 32. Freio a ar, com freio de estacionamento por mola acumuladora (spring brake).',
+    pts: [P_ARLA, [/MARCHA|CAMBIO|OPTICRUISE|EMBREAGEM/, 'Opticruise: dizer se não engata marcha, fica em neutro, troca sozinho ou mostra código.'], [/RETARDER|FREIO MOTOR/, 'Retarder: dizer se não atua, atua fraco ou vaza óleo.'], P_FREIO_AR, P_QUINTA],
+    src: 'Scania, especificações G-series e linha Super' },
+  { f: ['cavalo'], t: 'Caminhão canavieiro (cavalo mecânico)',
+    como: 'Puxa o rodotrem: motor diesel com ARLA 32, câmbio, freio a ar que também alimenta os freios das carretas pelo engate de ar, e quinta roda.',
+    pts: [P_ARLA, P_FREIO_AR, P_QUINTA, P_PNEU_EIXO] },
+  { f: ['caminhao'], t: 'Caminhão de apoio (VW, Mercedes-Benz)',
+    como: 'Motor diesel com ARLA 32 (pós-tratamento SCR), câmbio manual ou automatizado, freio a ar e suspensão por feixe de molas. Os basculantes têm tomada de força (PTO), bomba hidráulica e cilindro telescópico da caçamba.',
+    pts: [P_ARLA, [/BASCUL|CACAMBA|TOMADA DE FORCA|\bPTO\b|TELESCOP/, 'Basculante: dizer se é a tomada de força (PTO), a bomba, o cilindro telescópico ou a válvula de comando.'], P_FREIO_AR, P_PNEU_EIXO] },
+  { f: ['reboque', 'basetanque'], t: 'Rodotrem canavieiro',
+    como: 'Semirreboques e reboque ligados por dolly, em conjuntos de até 11 eixos (3 + 3 + 5). Não tem motor: o freio a ar (cuícas e válvulas) é alimentado pelo cavalo, a suspensão é tandem com balancim (o pino precisa de graxa) e alguns eixos têm suspensor pneumático. A iluminação vem pela tomada de 7 vias.',
+    pts: [P_FREIO_AR, [/CUBO|ROLAMENTO|FOLGA|RALA|RETENTOR/, 'Cubo: dizer a caixa, o eixo, o lado e se é folga, ruído, rolamento quebrado ou retentor vazando.'], [/MOLA|SUSPENS|BALANC|TIRANTE/, 'Suspensão tandem: dizer a caixa, o eixo, o lado e a peça (mola mestra, balancim, pino, tirante).'], P_LUZ_REB, P_PNEU_EIXO],
+    src: 'Contran 872/2021 (combinação canavieira de 11 eixos); manuais Randon' },
+  { f: ['vinhaca'], t: 'Tanque aplicador de vinhaça',
+    como: 'Puxado por trator ou caminhão, sem motor próprio. A bomba de vinhaça é acionada por cardã, a vinhaça sai pela barra ou pelos braços com bicos numerados, e cilindros hidráulicos abrem e fecham os braços.',
+    pts: [[/BICO/, 'Dizer o número do bico (contando do 1º) e o lado do braço.'], [/BOMBA|CARDA|BARULHO|RUIDO/, 'Bomba: dizer se faz barulho, vaza, não puxa ou se o problema é o cardã.'], [/BRACO|BARRA|CILINDRO|PISTAO/, 'Braço/barra: dizer o lado (LD/LE) e se não abre, não fecha ou vaza no cilindro.']] },
+  { f: ['hidroroll'], t: 'Hidro roll (carretel enrolador)',
+    como: 'A própria pressão da vinhaça ou da água gira a turbina, que pela caixa redutora enrola a mangueira no carretel enquanto o canhão aspersor aplica. A mangueira é desenrolada puxada pelo trator. A pressão de serviço fica por volta de 4 a 5 bar e a velocidade de recolhimento é regulada na turbina.',
+    pts: [[/NAO ENROLA|NAO RECOLHE|VELOCIDADE|TURBINA|REDUTOR|REDUTORA/, 'Não recolhe ou recolhe devagar: medir a pressão de entrada e conferir a turbina e a caixa redutora antes de trocar peças.'], [/MANGUEIRA|GUIA|DESALINH|EMBOL/, 'Mangueira: dizer se furou (a quantos metros do carretel), se o guia está desalinhado ou se embolou.'], [/CANHAO|ASPERSOR|BOCAL/, 'Canhão: dizer se não gira, se o bocal entupiu ou quebrou.']],
+    src: 'Irrigabras (carretel irrigador); UFLA, avaliação do Hidro Roll' },
+  { f: ['motobomba'], t: 'Motobomba de vinhaça',
+    como: 'Motor diesel estacionário acionando uma bomba centrífuga, que puxa a vinhaça do canal ou da caixa pela sucção e empurra pela adutora até o hidro roll.',
+    pts: [[/NAO PUXA|SUCCAO|ESCORVA|PRESSAO/, 'Sem pressão: conferir sucção entupida, entrada de ar e escorva antes de abrir a bomba.'], [/GAXETA|SELO|VAZ/, 'Vazamento na bomba: dizer se é gaxeta/selo, carcaça ou mangote.']] },
+  { f: ['amarela'], m: /\bPA \d|PA CARREG/, t: 'Pá carregadeira Caterpillar 930K / 938K',
+    como: 'Motor Cat, conversor de torque com transmissão powershift planetária, eixos com redução final planetária e chassi articulado (a direção é pela articulação central). A caçamba tem articulação em Z, com cilindros de levante e de inclinação.',
+    pts: [[/ARTICUL|DIRECAO/, 'Direção: dizer se é o cilindro LD/LE ou o pino/bucha da articulação central.'], [/MARCHA|TRANSMISS|CONVERSOR|NAO ANDA/, 'Não anda ou não troca marcha: dizer se é em frente, em ré ou em todas e se o óleo da transmissão esquenta.'], [/CACAMBA|LEVANT|CILINDRO|PISTAO/, 'Caçamba: dizer se é levante ou inclinação, qual cilindro e se desce sozinha.']],
+    src: 'Caterpillar, fichas das pás carregadeiras' },
+  { f: ['amarela'], m: /MOTO ?1\d|MOTONIV/, t: 'Motoniveladora Caterpillar 140K',
+    como: 'Motor Cat C7 e transmissão powershift de contraeixo (8 marchas à frente e 6 à ré). As rodas traseiras ficam em tandem, com freio em cada roda. A lâmina é presa ao círculo e à barra de tração, com placas de desgaste no círculo.',
+    pts: [[/LAMINA|CIRCULO|BARRA DE TRACAO/, 'Lâmina: dizer se é o giro do círculo, o levante LD/LE, o deslocamento lateral ou o desgaste das placas do círculo.'], [/TANDEM|RODA|PNEU/, 'Tandem: dizer qual roda (LD/LE, da frente ou de trás do tandem).'], [/MARCHA|TRANSMISS|NAO ANDA/, 'Transmissão: dizer qual marcha falha e se aparece código.']],
+    src: 'Caterpillar, ficha da motoniveladora 140K' },
+  { f: ['amarela'], m: /RETRO|B\d{2,3}B/, t: 'Retroescavadeira',
+    como: 'Carregadeira na frente e escavadeira atrás. Conversor de torque com câmbio de reversão (power shuttle), tração 4x4, eixo traseiro com redutores planetários e comandos hidráulicos load-sensing.',
+    pts: [[/BRACO|LANCA|CACAMBA|SAPATA|PATOLA|CILINDRO/, 'Dizer se é a carregadeira (frente) ou a retro (atrás), e a peça: lança, braço, caçamba ou patola LD/LE.']] },
+  { f: ['comboio'], t: 'Tanque comboio',
+    como: 'Leva diesel, ARLA e graxa para abastecer as máquinas na frente. Tem bomba de abastecimento, registradora (medidor), mangueira com bico, carretel e engraxadeira que trabalha com ar comprimido dos vasos de pressão.',
+    pts: [[/BOMBA|REGISTRAD|BICO|ARLA|DIESEL/, 'Dizer qual produto (diesel, ARLA ou graxa) e qual peça: bomba, registradora, mangueira, bico ou carretel.'], [/GRAXA|ENGRAX|REVOLVER|VASO|AR\b/, 'Graxa: dizer se é o revólver, o carretel, a bomba de graxa ou a falta de ar nos vasos de pressão.']] },
+  { f: ['apoio'], t: 'Tanque pipa / combate a incêndio',
+    como: 'Tanque de água com bomba (pela TDP do trator ou motobomba própria), registros, mangueira e esguicho ou canhão.',
+    pts: [[/BOMBA|PRESSAO|NAO PUXA/, 'Sem pressão: conferir sucção, registro fechado e acionamento da bomba (cardã ou motobomba).'], [/MANGUEIRA|ESGUICHO|CANHAO|REGISTRO/, 'Dizer qual mangueira/registro e onde vaza.']] },
+  { f: ['borracheiro'], t: 'Carreta borracheiro',
+    como: 'Unidade de apoio para troca de pneu no campo: compressor, reservatório de ar, mangueiras e ferramentas.',
+    pts: [[/COMPRESSOR|AR\b|PRESSAO/, 'Compressor: dizer se não liga, não enche o reservatório ou vaza ar (onde).']] },
+  { f: ['distribuidor'], t: 'Distribuidor de adubo',
+    como: 'A esteira no fundo da caixa leva o produto até os pratos espalhadores. Esteira e pratos são acionados por motores hidráulicos ligados ao trator.',
+    pts: [[/ESTEIRA/, 'Esteira travada: dizer se é a esteira, o motor hidráulico dela ou produto empedrado na caixa.'], [/PRATO|DISCO|PALHETA/, 'Pratos: dizer o lado (LD/LE) e se é palheta, prato ou motor hidráulico.']] },
+  { f: ['preparo'], t: 'Implemento de preparo de solo',
+    como: 'Sem motor. As peças de desgaste são discos, hastes e ponteiras; as seções giram em mancais e rolamentos; o transporte é pelo cabeçalho e pelas rodas.',
+    pts: [[/DISCO|MANCAL|ROLAMENTO|SECAO|SECCAO/, 'Dizer qual seção (dianteira ou traseira, LD/LE) e qual disco ou mancal.'], [/HASTE|PONTEIRA|SUBSOL/, 'Dizer qual haste (contando da esquerda) e se é ponteira, haste ou fusível de segurança.']] },
+  { f: ['prancha'], t: 'Prancha',
+    como: 'Semirreboque rebaixado para transportar máquinas: rampas, assoalho, freio a ar, suspensão e iluminação pela tomada de 7 vias.',
+    pts: [[/RAMPA|ASSOALHO|TABUA/, 'Dizer se é a rampa (LD/LE), o assoalho (tábua/chapa) ou a trava da máquina.'], P_FREIO_AR, P_LUZ_REB] },
+];
+function fichaDe(at) {
+  const fm = familiaDe(at); if (!fm) return null;
+  const u = SA(String(at || '').replace(/^\s*\d+\s*-\s*/, ''));
+  return FICHAS.find((x) => x.f.includes(fm.id) && (!x.m || x.m.test(u))) || null;
+}
+function htmlFicha(a) {
+  const fc = fichaDe(a.at); if (!fc) return '';
+  const u = SA([a.tit, a.desc].filter(Boolean).join(' '));
+  const pts = [...new Set(fc.pts.filter(([rx]) => rx.test(u)).map(([, t]) => t))].slice(0, 3);
+  return `<details class="fc"${pts.length ? ' open' : ''}><summary><i class="fa-solid fa-book-open"><\/i>Como funciona: ${esc(fc.t)}${pts.length ? ' <span>e o que isso muda nesta OS<\/span>' : ''}<\/summary>
+    <p>${esc(fc.como)}<\/p>${pts.length ? `<ul class="fc__pts">${pts.map((t) => `<li>${esc(t)}<\/li>`).join('')}<\/ul>` : ''}${fc.src ? `<small>Fonte: ${esc(fc.src)}<\/small>` : ''}<\/details>`;
+}
+
+const PREM_RX = /não tem pneu|não tem freio a ar|não tem motor, cabine|não tem diesel nem ARLA/;
 function corpoOS(a, op, pr, o) {
   const bl = (ic, t, v, cls) => v ? `<div class="bloco${cls ? ' ' + cls : ''}"><h4><i class="fa-solid ${ic}"><\/i>${t}<\/h4><p>${esc(v)}<\/p><\/div>` : '';
   const lst = (arr, tag) => `<${tag}>${arr.map((q) => `<li>${esc(q)}<\/li>`).join('')}<\/${tag}>`;
   const premissa = PREM_RX.test(a.coer || '');
   return `<div class="osr__corpo${premissa ? ' osr__corpo--prem' : ''}">
         <div class="osr__diag">${bl('fa-user-gear', 'Leitura do mecânico', a.leit)}${bl('fa-box-open', 'Peça a levar ou solicitar', a.peca)}${bl('fa-puzzle-piece', 'O que falta', a.falta === '—' ? '' : a.falta)}${bl('fa-scale-balanced', 'Coerência', a.coer, pr.length ? 'bloco--alerta' : '')}<\/div>
-        ${premissa ? '' : htmlDiag(a)}
+        ${premissa ? '' : htmlDiag(a) + htmlFicha(a)}
         ${premissa ? '' : `<div class="roteiro">
           <div class="rot rot--op"><h4><i class="fa-solid fa-comments"><\/i>Pergunte ao operador<\/h4>${op.length ? lst(op, 'ol') : '<p>A descrição já traz o que o mecânico precisa.<\/p>'}<\/div>
           <div class="rot rot--mec"><h4><i class="fa-solid fa-user-tie"><\/i>Se ele não souber, chame o líder de manutenção ou o mecânico e confirme<\/h4>${lst(o.mec, 'ul')}${histFrota(a)}<\/div>
