@@ -1143,6 +1143,7 @@ async function lerArquivo(f) {
 }
 
 /* ---------- base ---------- */
+let SAIRAM = new Set(), FONTES = {};
 let DADOS = new Map(), PENDENTE = false, ATUALIZADO = null, ASSERT = new Map(), ENCER = new Map(), MODO = 'abe', PAGINA_ATUAL = 'canceladas';
 const FONTE = () => (MODO === 'enc' ? ENCER : ASSERT);
 let sel = { mot: '', ori: '', can: '', cri: '' };
@@ -1178,19 +1179,20 @@ async function decifrar(pkg, senha) {
 }
 
 /* ---------- carregar dados.json ---------- */
-let PACOTE = null;
+let PACOTE = null, ultPacote = '';
 async function carregarBase() {
   let j = null;
   try { const r = await fetch('dados.json?t=' + Date.now(), { cache: 'no-store' }); if (r.ok) j = await r.json(); } catch (e) {}
   if (!j) { aviso('Ainda não há dados publicados. Clique em <b>Atualizar da pasta<\/b> e escolha a pasta Painel OS.', true); render(); return; }
   if (j.enc) {
-    PACOTE = j;
+    PACOTE = j; ultPacote = String(j.data || '').slice(0, 64);
     const s = ls.get(LS.senha);
     if (s) { try { aplicarBase(await decifrar(j, s)); return; } catch (e) { ls.del(LS.senha); } }
     $('#mSenha').hidden = false; $('#iSenha').focus();
   } else aplicarBase(j);
 }
 function aplicarBase(obj) {
+  FONTES = { ...(obj.fontes || {}), ...FONTES };
   DADOS = new Map(); somar(obj.linhas || []);
   ASSERT = new Map(); (obj.assert || []).forEach((a) => ASSERT.set(String(a.os), a));
   ABERTAS = new Map((obj.abertas || []).map((x) => [String(x.os), x])); ABERTAS_EM = obj.abertasEm ? new Date(obj.abertasEm) : null;
@@ -1209,20 +1211,22 @@ $('#fSenha').addEventListener('submit', async (e) => {
 });
 
 /* ---------- upload ---------- */
-async function receber(files, topo) {
+async function receber(files, topo, sil) {
   const msgs = topo ? [topo] : [];
+  const ir = (h) => { if (!sil && location.hash !== h) location.hash = h; };
   for (const f of files) {
     try {
       const L = await lerArquivo(f);
-      if (L && L.tipo === 'assert') { const nv = somarAssert(L.linhas); PENDENTE = true; msgs.push(`✓ ${f.name}: ${L.linhas.length} OS avaliadas lidas (${nv} novas) na página Ordens abertas.`); if (location.hash !== '#abertas') location.hash = '#abertas'; continue; }
-      if (L && L.tipo === 'prog' && L.linhas.some((x) => x.de)) { const q = aplicarEncerradas(L.linhas); PENDENTE = true; msgs.push(`✓ ${f.name}: ${L.linhas.length} OS encerradas lidas. ${q.av} da equipe avaliadas (${q.nv} novas no histórico, ${q.tot} no total).`); if (location.hash !== '#encerradas') location.hash = '#encerradas'; else renderAbe(); continue; }
-      if (L && L.tipo === 'prog') { const q = aplicarProgresso(L.linhas); PENDENTE = true; msgs.push(`✓ ${f.name}: ${L.linhas.length} OS em progresso lidas, ${q.av} da equipe atualizadas (${q.nv} novas)${q.man ? `, ${q.man} com avaliação manual mantida` : ''}${q.saiu ? `, ${q.saiu} saíram de em progresso` : ''}. ${fmtN(q.tot)} no histórico; ${q.ab} abertas no momento.`); if (location.hash !== '#abertas') location.hash = '#abertas'; continue; }
+      if (L && L.tipo === 'assert') { const nv = somarAssert(L.linhas); PENDENTE = true; msgs.push(`✓ ${f.name}: ${L.linhas.length} OS avaliadas lidas (${nv} novas) na página Ordens abertas.`); ir('#abertas'); continue; }
+      if (L && L.tipo === 'prog' && L.linhas.some((x) => x.de)) { const q = aplicarEncerradas(L.linhas); PENDENTE = true; msgs.push(`✓ ${f.name}: ${L.linhas.length} OS encerradas lidas. ${q.av} da equipe avaliadas (${q.nv} novas no histórico, ${q.tot} no total).`); if (!sil && location.hash !== '#encerradas') location.hash = '#encerradas'; else renderAbe(); continue; }
+      if (L && L.tipo === 'prog') { const q = aplicarProgresso(L.linhas); PENDENTE = true; msgs.push(`✓ ${f.name}: ${L.linhas.length} OS em progresso lidas, ${q.av} da equipe atualizadas (${q.nv} novas)${q.man ? `, ${q.man} com avaliação manual mantida` : ''}${q.saiu ? `, ${q.saiu} saíram de em progresso` : ''}. ${fmtN(q.tot)} no histórico; ${q.ab} abertas no momento.`); ir('#abertas'); continue; }
       if (!L) { msgs.push(`⚠ ${f.name}: não encontrei a coluna "Motivo do Cancelamento" ou "Justificativa".`); continue; }
       const novas = somar(L); PENDENTE = true;
       msgs.push(`✓ ${f.name}: ${L.length} OS lidas, ${novas} novas.`);
     } catch (e) { msgs.push(`⚠ ${f.name}: ${e.message}`); }
   }
-  aviso(msgs.join('<br>') + (PENDENTE ? '<br>Clique no ícone do GitHub para publicar para a equipe.' : ''), !msgs.some((m) => m.startsWith('⚠')));
+  const erro = msgs.some((m) => m.startsWith('⚠'));
+  if (!sil || erro) aviso(msgs.join('<br>') + (PENDENTE && !sil ? '<br>Clique no ícone do GitHub para publicar para a equipe.' : ''), !erro);
   $('#btPublicar').classList.toggle('pendente', PENDENTE);
   render(); renderAbe();
 }
@@ -1239,6 +1243,21 @@ async function escolherPastaPainel() {
   await idbPSet('pasta', h); mostrarPasta(h); return h;
 }
 const mostrarPasta = (h) => { $('#btPasta').title = `Pasta: ${h.name}. Lê os arquivos OS_ mais recentes. Botão direito: trocar de pasta.`; };
+// lê os arquivos OS_ mais recentes de cada tipo
+async function arquivosDaPasta(h) {
+  const achados = {};
+  for await (const [nome, e] of h.entries()) {
+    if (e.kind !== 'file' || !/\.(csv|xlsx?|xlsm)$/i.test(nome)) continue;
+    const t = TIPO_ARQ.find(([, rx]) => rx.test(nome)); if (!t) continue;
+    const f = await e.getFile();
+    if (!achados[t[0]] || f.lastModified > achados[t[0]].lastModified) achados[t[0]] = f;
+  }
+  return TIPO_ARQ.map(([k]) => achados[k] && Object.assign(achados[k], { _tipo: k })).filter(Boolean);
+}
+async function quemExportou(h) {
+  try { const v = JSON.parse(await (await (await h.getFileHandle('_exportacao.json')).getFile()).text()); return v.fim ? `${v.nome || v.pc} às ${new Date(v.fim).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}` : ''; } catch (e) { return ''; }
+}
+const VELHO_H = 2; // arquivos com mais de 2 h: a exportação automática (a cada 15 min) parou
 async function lerPasta(trocar) {
   if (!window.showDirectoryPicker) { aviso('Este navegador não abre pastas. Use o Chrome ou o Edge, ou escolha os arquivos.', false); $('#arq').click(); return; }
   const bt = $('#btPasta'); if (bt.classList.contains('enviando')) return;
@@ -1247,18 +1266,13 @@ async function lerPasta(trocar) {
     if (!h) h = await escolherPastaPainel();
     if ((await h.queryPermission({ mode: 'read' })) !== 'granted' && (await h.requestPermission({ mode: 'read' })) !== 'granted') throw new Error('o navegador não liberou a leitura da pasta.');
     bt.classList.add('enviando'); $('#btPastaTxt').textContent = 'Lendo pasta...';
-    const achados = {};
-    for await (const [nome, e] of h.entries()) {
-      if (e.kind !== 'file' || !/\.(csv|xlsx?|xlsm)$/i.test(nome)) continue;
-      const t = TIPO_ARQ.find(([, rx]) => rx.test(nome)); if (!t) continue;
-      const f = await e.getFile();
-      if (!achados[t[0]] || f.lastModified > achados[t[0]].lastModified) achados[t[0]] = f;
-    }
-    const fs = TIPO_ARQ.map(([k]) => achados[k]).filter(Boolean);
+    const fs = await arquivosDaPasta(h);
     if (!fs.length) { aviso(`A pasta <b>${esc(h.name)}<\/b> não tem arquivos OS_Canceladas, OS_Encerradas ou OS_Em_Progresso. Confira se o Tampermonkey está gravando nela (botão direito aqui troca a pasta).`, false); return; }
     const dt = (f) => new Date(f.lastModified).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
-    const velho = fs.filter((f) => Date.now() - f.lastModified > 36 * 36e5);
-    await receber(fs, `📁 <b>${esc(h.name)}<\/b>: ${fs.map((f) => `${esc(f.name)} (${dt(f)})`).join(' · ')}${velho.length ? `<br>⚠ ${velho.map((f) => esc(f.name)).join(', ')} tem mais de 36 h: confira se a exportação das 5h rodou.` : ''}`);
+    const velho = fs.filter((f) => Date.now() - f.lastModified > VELHO_H * 36e5);
+    const quem = await quemExportou(h);
+    fs.forEach((f) => { FONTES[f._tipo] = f.lastModified; });
+    await receber(fs, `📁 <b>${esc(h.name)}<\/b>: ${fs.map((f) => `${esc(f.name)} (${dt(f)})`).join(' · ')}${quem ? `<br>Última exportação: ${esc(quem)}.` : ''}${velho.length ? `<br>⚠ ${velho.map((f) => esc(f.name)).join(', ')} tem mais de ${VELHO_H} h: a exportação automática parou. Confira se algum computador está com o TrackOS aberto no Chrome.` : ''}`);
   } catch (e) { if (e.name !== 'AbortError') aviso('Não consegui ler a pasta: ' + esc(e.message), false); }
   finally { bt.classList.remove('enviando'); $('#btPastaTxt').textContent = 'Atualizar da pasta'; }
 }
@@ -1286,13 +1300,33 @@ function abrirConfigPub(erro) {
   $('#gSenha').value = ls.get(LS.senha) || '';
   $('#ePub').textContent = erro || ''; $('#mPub').hidden = false;
 }
-async function publicar(cfg, senha) {
+// junta o que já está publicado (outro computador pode ter publicado antes) com o que está neste painel
+function mesclarPublicado(obj) {
+  let n = 0;
+  (obj.linhas || []).forEach((L) => { if (!DADOS.has(L[7])) { DADOS.set(L[7], enriquecer(L)); n++; } });
+  (obj.assert || []).forEach((a) => { const k = String(a.os), m = ASSERT.get(k);
+    if (!m) { if (!SAIRAM.has(k)) { ASSERT.set(k, a); n++; } }
+    else if (a.auto === false && m.auto !== false) { ASSERT.set(k, { ...m, nota: a.nota, cl: a.cl, auto: false }); n++; } });
+  (obj.encerradas || []).forEach((x) => { if (!ENCER.has(String(x.os))) { ENCER.set(String(x.os), x); n++; } });
+  if (n) { reavaliarEnc(); limparFechadas(); reavaliar(); }
+  return n;
+}
+async function publicar(cfg, senha, auto) {
   if (!DADOS.size && !ASSERT.size && !ENCER.size) throw new Error('Não há dados para publicar.');
-  const agora = new Date();
-  const linhas = [...DADOS.values()].map((o) => o.raw);
-  const pkg = await cifrar({ v: 1, atualizado: agora.toISOString(), linhas, assert: [...ASSERT.values()].map(({ _p, _f, _o, _d, _fm, ...a }) => a), abertas: [...ABERTAS.values()], abertasEm: ABERTAS_EM && ABERTAS_EM.toISOString(), encerradas: [...ENCER.values()].map((x) => Object.fromEntries(ENC_CAMPOS.map((k) => [k, x[k] ?? '']))) }, senha);
   const api = `https://api.github.com/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}/contents/dados.json`;
   const H = { Authorization: 'Bearer ' + cfg.token, Accept: 'application/vnd.github+json' };
+  try {
+    const rr = await fetch(api + '?ref=' + encodeURIComponent(cfg.branch) + '&t=' + Date.now(), { headers: { ...H, Accept: 'application/vnd.github.raw' }, cache: 'no-store' });
+    if (rr.ok) {
+      const pub = await decifrar(await rr.json(), senha);
+      // outro computador já publicou estes mesmos arquivos da pasta: nada a fazer
+      if (auto && pub.fontes && TIPO_ARQ.every(([k]) => (pub.fontes[k] || 0) >= (FONTES[k] || 0))) { PENDENTE = false; return false; }
+      mesclarPublicado(pub);
+    }
+  } catch (e) { if (auto) throw new Error('não consegui ler o que já está publicado (' + e.message + ')'); }
+  const agora = new Date();
+  const linhas = [...DADOS.values()].map((o) => o.raw);
+  const pkg = await cifrar({ v: 1, atualizado: agora.toISOString(), linhas, assert: [...ASSERT.values()].map(({ _p, _f, _o, _d, _fm, ...a }) => a), abertas: [...ABERTAS.values()], abertasEm: ABERTAS_EM && ABERTAS_EM.toISOString(), fontes: FONTES, encerradas: [...ENCER.values()].map((x) => Object.fromEntries(ENC_CAMPOS.map((k) => [k, x[k] ?? '']))) }, senha);
   // lê a versão atual do dados.json sem cache (evita o erro 409 "does not match")
   const lerSha = async () => {
     const r0 = await fetch(api + '?ref=' + encodeURIComponent(cfg.branch) + '&t=' + Date.now(), { headers: { ...H, 'If-None-Match': '' }, cache: 'no-store' });
@@ -1314,6 +1348,7 @@ async function publicar(cfg, senha) {
   }
   if (!r1.ok) throw new Error('GitHub respondeu ' + r1.status + ' ao gravar. ' + msg);
   PENDENTE = false; ATUALIZADO = agora;
+  return true;
 }
 async function publicarAgora(cfg, senha) {
   btPub.disabled = true; btPub.classList.remove('pendente', 'feito'); btPub.classList.add('enviando');
@@ -1336,6 +1371,42 @@ $('#fPub').addEventListener('submit', async (e) => {
   ls.set(LS.gh, JSON.stringify(cfg)); ls.set(LS.senha, senha);
   $('#mPub').hidden = true; publicarAgora(cfg, senha);
 });
+
+/* ---------- atualização automática (a cada 15 min) ----------
+   Quem tem a pasta Painel OS liberada neste navegador: lê os arquivos novos e, se tiver o token configurado, publica.
+   Quem não tem a pasta: recarrega o dados.json publicado. */
+const AUTO_MIN = 15;
+let autoRodando = false;
+async function autoAtualizar() {
+  if (autoRodando || !$('#mPub').hidden || !$('#mSenha').hidden) return;
+  autoRodando = true;
+  try {
+    const h = window.showDirectoryPicker ? await idbPGet('pasta').catch(() => null) : null;
+    if (h && (await h.queryPermission({ mode: 'read' }).catch(() => 'denied')) === 'granted') {
+      const fs = (await arquivosDaPasta(h)).filter((f) => f.lastModified > (FONTES[f._tipo] || 0));
+      if (fs.length) {
+        fs.forEach((f) => { FONTES[f._tipo] = f.lastModified; });
+        await receber(fs, '', true);
+        const cfg = JSON.parse(ls.get(LS.gh) || '{}'), senha = ls.get(LS.senha);
+        if (cfg.token && cfg.owner && cfg.repo && senha) {
+          const pub = await publicar(cfg, senha, true).catch((e) => { aviso('Atualização automática: não publiquei (' + esc(e.message) + '). Clique no ícone do GitHub para tentar.', false); return null; });
+          if (pub !== null) { $('#btPublicar').classList.toggle('pendente', PENDENTE); render(); renderAbe(); }
+        }
+        $('#btPasta').title = `Atualizado da pasta às ${new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })} (automático a cada ${AUTO_MIN} min). Botão direito: trocar de pasta.`;
+      }
+      return;
+    }
+    if (PENDENTE) return; // há dados locais ainda não publicados: não sobrescreve
+    const r = await fetch('dados.json?t=' + Date.now(), { cache: 'no-store' }); if (!r.ok) return;
+    const j = await r.json(), marca = String(j.data || '').slice(0, 64);
+    if (marca === ultPacote) return;
+    const s = ls.get(LS.senha); if (!j.enc || !s) return;
+    const obj = await decifrar(j, s); ultPacote = marca; PACOTE = j; aplicarBase(obj);
+  } catch (e) { /* tenta de novo na próxima volta */ }
+  finally { autoRodando = false; }
+}
+setInterval(autoAtualizar, AUTO_MIN * 60000);
+setTimeout(autoAtualizar, 60000);
 
 /* ---------- exportar Excel padronizado ---------- */
 $('#btExportar').addEventListener('click', () => {
@@ -1757,7 +1828,7 @@ function aplicarProgresso(L) {
   let man = 0, nv = 0, saiu = 0;
   ASSERT.forEach((a, k) => {
     // dentro do período que o arquivo cobre e não veio nele: já não está em progresso (encerrada ou cancelada)
-    if (corte && a.dc && +new Date(a.dc) >= corte && !noArq.has(k)) { saiu++; return; }
+    if (corte && a.dc && +new Date(a.dc) >= corte && !noArq.has(k)) { saiu++; SAIRAM.add(k); return; }
     novo.set(k, { ...a, ab: false, _p: undefined, _f: undefined, _o: undefined, _d: undefined });
   });
   esc.forEach((x) => { const m = novo.get(x.os);
