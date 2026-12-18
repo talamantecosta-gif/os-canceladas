@@ -679,6 +679,27 @@ body.modo-enc .so-abe{display:none !important}
 .fc__pts{margin:var(--e2) 0 0;padding-left:20px;font-size:var(--f-sm);line-height:1.45;color:var(--ink)}
 .fc__pts li+li{margin-top:3px}
 .fc small{display:block;margin-top:var(--e2);font-size:11px;color:var(--mudo)}
+
+/* card da frota: o que mais quebra clicável + detalhe das OS */
+.ranking--frota .rk{cursor:pointer;border-radius:var(--r-m);transition:background .12s}
+.ranking--frota .rk:hover{background:var(--v50)}
+.ranking--frota .rk.on{background:var(--v50);box-shadow:inset 3px 0 0 var(--v700,#1F4D2B)}
+.ranking--frota .rk:focus-visible{outline:2px solid var(--v700,#1F4D2B);outline-offset:2px}
+.fd{margin-top:var(--e5);padding-top:var(--e4);border-top:1px solid var(--linha,#E3E8E0);scroll-margin-top:90px}
+.ft-dica{margin:0;font-size:var(--f-sm);color:var(--mudo)}
+.fd-cab{display:flex;align-items:baseline;justify-content:space-between;gap:var(--e3)}
+.fd-cab h4{margin:0;font-size:var(--f-md,15px)}
+.fd-cab .cont{font-weight:500;color:var(--mudo);font-size:var(--f-sm)}
+.fd-pcs{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:var(--e3) 0 var(--e2)}
+.fd-rot{font-size:var(--f-xs);color:var(--mudo);margin-right:4px}
+.fd-pcs .chip{font:inherit;font-size:12px;padding:4px 10px;border-radius:999px;border:1px solid var(--linha,#D9E0D5);background:#fff;color:var(--ink);cursor:pointer}
+.fd-pcs .chip b{margin-left:4px}
+.fd-pcs .chip:hover{border-color:var(--v700,#1F4D2B)}
+.fd-pcs .chip.on{background:var(--v700,#1F4D2B);border-color:var(--v700,#1F4D2B);color:#fff}
+.fd-pcs .chip.semsv{border-style:dashed}
+.fd-lados{margin:0 0 var(--e3);font-size:var(--f-xs);color:var(--mudo)}
+.fd-os li{border-bottom:1px solid #EEF1EC;border-radius:0}
+.fd-os .ft-os__t em{display:block;font-style:normal;font-size:12px;color:#4B5A4E;margin-top:2px}
 </style>
 </head>
 <body>
@@ -3226,9 +3247,41 @@ function histFrota(a) {
 }
 
 // card da frota quando a busca é um número de frota
+/* ---------- detalhe do que mais quebra: peça + conjunto + lado, a partir do texto da OS ---------- */
+const PECA_RX = [[/SENSOR/, 'Sensor'], [/FAC(A|AO|OES)\b|LAMINA/, 'Faca / lâmina'], [/TALISCA/, 'Talisca'], [/CORRENTE|\bELOS?\b/, 'Corrente / elo'], [/ROLAMENTO/, 'Rolamento'], [/MANCAL/, 'Mancal'],
+  [/MOTOR HIDR|MOTOR D[OA] (CORTE|PICADOR|ROLO|ELEVADOR|EXTRATOR|DIVISOR|TRANSPORT)/, 'Motor hidráulico'], [/MANGUEIRA|FLEXIVEL/, 'Mangueira'], [/CILINDRO|PISTAO/, 'Cilindro'], [/VALVULA/, 'Válvula'], [/BOMBA/, 'Bomba'],
+  [/RETENTOR|VEDAC|O.?RING|ANEL/, 'Retentor / vedação'], [/ENGRENAGEM|CAIXA DE (ENGREN|TRANSM|REDU)|REDUTOR/, 'Caixa de engrenagens'], [/CORREIA/, 'Correia'], [/SAPATA/, 'Sapata'], [/ROLETE/, 'Rolete'],
+  [/DISCO/, 'Disco'], [/PINO|BUCHA/, 'Pino / bucha'], [/PARAFUSO|PORCA|ESTOJO/, 'Parafuso'], [/CHICOTE|CONECTOR|\bFIO\b|FIACAO/, 'Chicote / conector'], [/SUPORTE|SOLDA|TRINC/, 'Suporte / solda'],
+  [/PRESSAO/, 'Sem pressão'], [/VAZ/, 'Vazamento']];
+const CONJ_RX = [[/CORTE DE BASE|CORTADOR DE BASE/, 'corte de base'], [/PICADOR/, 'picador'], [/DIVISOR/, 'divisor de linha'], [/TOMBADOR/, 'rolo tombador'], [/ALIMENTADOR|ROLOS?\b/, 'rolos'],
+  [/EXTRATOR PRIMARIO|PRIMARIO/, 'extrator primário'], [/EXTRATOR SECUNDARIO|SECUNDARIO/, 'extrator secundário'], [/EXTRATOR/, 'extrator'], [/ELEVADOR/, 'elevador'], [/CORTADOR DE PONTA|PONTEIRO|DESPONT/, 'cortador de pontas'],
+  [/TRANSPORTADOR/, 'transportador'], [/ESTEIRA/, 'esteira'], [/CAIXOTE/, 'caixote'], [/LEVANTE/, 'levante'], [/DIRECAO/, 'direção'], [/FREIO/, 'freio'], [/RADIADOR|ARREFEC/, 'arrefecimento'], [/BARRA/, 'barra'], [/BICO/, 'bico']];
+const LADO_DE = (u) => /\bL\s*[\/.]?\s*E\b|LADO ESQUERDO|ESQUERD/.test(u) ? 'LE' : /\bL\s*[\/.]?\s*D\b|LADO DIREITO|DIREIT/.test(u) ? 'LD' : '';
+function pecaDe(x) {
+  const u = SA([x.tit || x.txt, x.desc].filter(Boolean).join(' '));
+  const p = (PECA_RX.find(([rx]) => rx.test(u)) || [])[1], c = (CONJ_RX.find(([rx]) => rx.test(u)) || [])[1];
+  return { k: p && c ? `${p} · ${c}` : p || (c ? c.charAt(0).toUpperCase() + c.slice(1) : 'Peça não informada'), lado: LADO_DE(u) };
+}
+let FRS = { f: '', sv: '', pc: '' }; // seleção no card da frota
+function detFrota(L) {
+  const box = $('#abFrotaDet'); if (!box) return;
+  if (!FRS.sv) { box.innerHTML = '<p class="ft-dica">Clique num item de "O que mais quebra nesta frota" para ver as OS e as peças.<\/p>'; return; }
+  const S = L.filter((x) => svPri(x) === FRS.sv).map((x) => ({ x, ...pecaDe(x) }));
+  const pcs = conta(S, (o) => o.k), V = FRS.pc ? S.filter((o) => o.k === FRS.pc) : S;
+  const lados = conta(V, (o) => o.lado);
+  V.sort((a, b) => new Date(b.x.dc || 0) - new Date(a.x.dc || 0));
+  box.innerHTML = `<div class="fd-cab"><h4>${esc(FRS.sv)} <span class="cont">${S.length} OS<\/span><\/h4><button type="button" class="lnk" data-fd="fechar">Fechar<\/button><\/div>
+    <div class="fd-pcs"><span class="fd-rot">Peça e conjunto<\/span>${pcs.map(([k, v]) => `<button type="button" class="chip${FRS.pc === k ? ' on' : ''}${k === 'Peça não informada' ? ' semsv' : ''}" data-pc="${esc(k)}">${esc(k)} <b>${v}<\/b><\/button>`).join('')}<\/div>
+    ${lados.length ? `<p class="fd-lados">${FRS.pc ? esc(FRS.pc) + ': ' : ''}${lados.map(([k, v]) => `${k} ${v}`).join(' · ')}${V.length - lados.reduce((s, l) => s + l[1], 0) ? ` · sem lado ${V.length - lados.reduce((s, l) => s + l[1], 0)}` : ''}<\/p>` : ''}
+    <ul class="ft-os fd-os">${V.map(({ x, k, lado }) => `<li><span class="nt nt--${x.cl}">${x.nota}<\/span><span class="ft-os__t"><b>${esc(x.os)}<\/b> ${esc(limpaTit(x.tit || x.txt))}${x.desc && SA(x.desc) !== SA(x.tit || '') ? `<em>${esc(String(x.desc).slice(0, 220))}<\/em>` : ''}<small>${esc(k)}${lado ? ' · ' + lado : ''} · aberta ${dtCurta(x.dc)} · ${x.de ? `encerrada ${dtCurta(x.de)}${horasDe(x) != null ? ' (' + fmtHr(horasDe(x)) + ')' : ''}` : 'em progresso'}${x.tipo ? ' · ' + esc(x.tipo) : ''}<\/small><\/span><\/li>`).join('')}<\/ul>`;
+  box.querySelectorAll('[data-pc]').forEach((b) => b.onclick = () => { FRS.pc = FRS.pc === b.dataset.pc ? '' : b.dataset.pc; detFrota(L); });
+  box.querySelector('[data-fd="fechar"]').onclick = () => { FRS.sv = ''; FRS.pc = ''; cardFrota(); };
+}
+
 function cardFrota() {
   const box = $('#abFrotaCard'), q = String(FA.q || '').trim(), L = /^\d{3,6}$/.test(q) ? frotaIdx().get(q) : null;
   box.hidden = !L; if (!L) return;
+  if (FRS.f !== q) FRS = { f: q, sv: '', pc: '' };
   const nome = frotaNome(L[0].at), fam = famNome(L[0]), nEnc = L.filter((x) => x.de).length;
   const corr = L.filter((x) => x.tipo === 'Corretiva' && x.de), hs = corr.map(horasDe).filter((h) => h != null && h <= LIMITE_ESQUECIDA);
   const sv = conta(L, svPri), mx = Math.max(1, ...sv.map((s) => s[1]));
@@ -3237,8 +3290,14 @@ function cardFrota() {
   $('#abFrotaSub').textContent = `${fam} · todas as OS desta frota no painel (em progresso e encerradas), sem os outros filtros.`;
   const tile = (r, v, s) => `<div class="ft"><span>${r}<\/span><b>${v}<\/b>${s ? `<small>${s}<\/small>` : ''}<\/div>`;
   $('#abFrota').innerHTML = `<div class="ft-linha">${tile('OS no painel', L.length, `${nEnc} encerradas · ${L.length - nEnc} em progresso`)}${tile('Nota média', media(L), clDe(media(L)))}${tile('Corretiva até encerrar', fmtHr(mediana(hs)), hs.length ? `mediana de ${hs.length} corretivas` : 'sem corretivas encerradas')}${tile('Reincidências em 30 dias', reinc.reduce((s, x) => s + x[1], 0), reinc[0] ? `mais em ${reinc[0][0].toLowerCase()}` : 'nenhuma')}<\/div>
-    <div class="ft-cols"><div><h4>O que mais quebra nesta frota<\/h4><div class="ranking ranking--simples">${sv.map(([k, v]) => `<div class="rk"><span class="nm"><span>${esc(k)}<\/span><\/span><span class="vl">${v}<small>${Math.round(v / L.length * 100)}%<\/small><\/span><span class="tr"><span class="fl" data-w="${(v / mx * 100).toFixed(1)}%"><\/span><\/span><\/div>`).join('')}<\/div><\/div>
-    <div><h4>Últimas OS<\/h4><ul class="ft-os">${L.slice(0, 8).map((x) => `<li><span class="nt nt--${x.cl}">${x.nota}<\/span><span class="ft-os__t"><b>${esc(x.os)}<\/b> ${esc(limpaTit(x.tit || x.txt))}<small>${dtCurta(x.dc)} · ${esc(svPri(x))} · ${x.de ? 'encerrada ' + dtCurta(x.de) : 'em progresso'}<\/small><\/span><\/li>`).join('')}<\/ul><\/div><\/div>`;
+    <div class="ft-cols"><div><h4>O que mais quebra nesta frota<\/h4><div class="ranking ranking--frota">${sv.map(([k, v]) => `<div class="rk${FRS.sv === k ? ' on' : ''}" data-sv="${esc(k)}" role="button" tabindex="0"><span class="nm"><span>${esc(k)}<\/span><\/span><span class="vl">${v}<small>${Math.round(v / L.length * 100)}%<\/small><\/span><span class="tr"><span class="fl" data-w="${(v / mx * 100).toFixed(1)}%"><\/span><\/span><\/div>`).join('')}<\/div><\/div>
+    <div><h4>Últimas OS<\/h4><ul class="ft-os">${L.slice(0, 8).map((x) => `<li><span class="nt nt--${x.cl}">${x.nota}<\/span><span class="ft-os__t"><b>${esc(x.os)}<\/b> ${esc(limpaTit(x.tit || x.txt))}<small>${dtCurta(x.dc)} · ${esc(svPri(x))} · ${x.de ? 'encerrada ' + dtCurta(x.de) : 'em progresso'}<\/small><\/span><\/li>`).join('')}<\/ul><\/div><\/div>
+    <div class="fd" id="abFrotaDet"><\/div>`;
+  $('#abFrota').querySelectorAll('.ranking--frota .rk').forEach((r) => { const ir = () => { FRS.sv = FRS.sv === r.dataset.sv ? '' : r.dataset.sv; FRS.pc = '';
+      $('#abFrota').querySelectorAll('.ranking--frota .rk').forEach((o) => o.classList.toggle('on', o.dataset.sv === FRS.sv)); detFrota(L);
+      if (FRS.sv) $('#abFrotaDet').scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+    r.onclick = ir; r.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); ir(); } }; });
+  detFrota(L);
   crescer(box);
 }
 
