@@ -1143,7 +1143,7 @@ async function lerArquivo(f) {
 }
 
 /* ---------- base ---------- */
-let SAIRAM = new Set(), FONTES = {};
+let SAIRAM = new Set(), FONTES = {}, CORTE = null;
 let DADOS = new Map(), PENDENTE = false, ATUALIZADO = null, ASSERT = new Map(), ENCER = new Map(), MODO = 'abe', PAGINA_ATUAL = 'canceladas';
 const FONTE = () => (MODO === 'enc' ? ENCER : ASSERT);
 let sel = { mot: '', ori: '', can: '', cri: '' };
@@ -1193,6 +1193,7 @@ async function carregarBase() {
 }
 function aplicarBase(obj) {
   FONTES = { ...(obj.fontes || {}), ...FONTES };
+  if (obj.corte && (!CORTE || new Date(obj.corte) > CORTE)) CORTE = new Date(obj.corte);
   DADOS = new Map(); somar(obj.linhas || []);
   ASSERT = new Map(); (obj.assert || []).forEach((a) => ASSERT.set(String(a.os), a));
   ABERTAS = new Map((obj.abertas || []).map((x) => [String(x.os), x])); ABERTAS_EM = obj.abertasEm ? new Date(obj.abertasEm) : null;
@@ -1249,13 +1250,34 @@ async function arquivosDaPasta(h) {
   for await (const [nome, e] of h.entries()) {
     if (e.kind !== 'file' || !/\.(csv|xlsx?|xlsm)$/i.test(nome)) continue;
     const t = TIPO_ARQ.find(([, rx]) => rx.test(nome)); if (!t) continue;
-    const f = await e.getFile();
-    if (!achados[t[0]] || f.lastModified > achados[t[0]].lastModified) achados[t[0]] = f;
+    const f = await e.getFile().catch(() => null); if (!f) continue;
+    if (!achados[t[0]] || f.lastModified > achados[t[0]].lastModified) achados[t[0]] = Object.assign(f, { _h: e });
   }
   return TIPO_ARQ.map(([k]) => achados[k] && Object.assign(achados[k], { _tipo: k })).filter(Boolean);
 }
+// Copia o arquivo para a memória antes de ler. Se o OneDrive estiver sincronizando (ou o Tampermonkey gravando)
+// nesse instante, o Chrome dá "The requested file could not be read": espera alguns segundos e tenta de novo.
+async function copiarArquivos(lista) {
+  const ok = [], falhas = [];
+  for (const f of lista) {
+    let feito = null;
+    for (let t = 0; t < 6 && !feito; t++) {
+      try {
+        const atual = await f._h.getFile();
+        const buf = await atual.arrayBuffer();
+        feito = Object.assign(new File([buf], atual.name, { lastModified: atual.lastModified }), { _tipo: f._tipo });
+      } catch (e) { await new Promise((r) => setTimeout(r, 2500 * (t + 1))); }
+    }
+    (feito ? ok : falhas).push(feito || f);
+  }
+  return { ok, falhas };
+}
+const MSG_SINC = (fs) => `⚠ ${fs.map((f) => esc(f.name)).join(', ')}: o OneDrive ainda está sincronizando ${fs.length > 1 ? 'esses arquivos' : 'esse arquivo'}. Tente de novo em 1 minuto. Se repetir, no Explorador clique com o botão direito na pasta Painel OS e escolha "Sempre manter neste dispositivo".`;
+const hm = (t) => new Date(t).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
 async function quemExportou(h) {
-  try { const v = JSON.parse(await (await (await h.getFileHandle('_exportacao.json')).getFile()).text()); return v.fim ? `${v.nome || v.pc} às ${new Date(v.fim).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}` : ''; } catch (e) { return ''; }
+  try { const v = JSON.parse(await (await (await h.getFileHandle('_exportacao.json')).getFile()).text());
+    if (v.corte) CORTE = new Date(v.corte);
+    return v.fim ? `dados até ${hm(v.corte || v.inicio)} (${v.nome || v.pc}, gravado às ${hm(v.fim)})` : ''; } catch (e) { return ''; }
 }
 const VELHO_H = 2; // arquivos com mais de 2 h: a exportação automática (a cada 15 min) parou
 async function lerPasta(trocar) {
@@ -1266,13 +1288,16 @@ async function lerPasta(trocar) {
     if (!h) h = await escolherPastaPainel();
     if ((await h.queryPermission({ mode: 'read' })) !== 'granted' && (await h.requestPermission({ mode: 'read' })) !== 'granted') throw new Error('o navegador não liberou a leitura da pasta.');
     bt.classList.add('enviando'); $('#btPastaTxt').textContent = 'Lendo pasta...';
-    const fs = await arquivosDaPasta(h);
-    if (!fs.length) { aviso(`A pasta <b>${esc(h.name)}<\/b> não tem arquivos OS_Canceladas, OS_Encerradas ou OS_Em_Progresso. Confira se o Tampermonkey está gravando nela (botão direito aqui troca a pasta).`, false); return; }
+    const lidos = await arquivosDaPasta(h);
+    if (!lidos.length) { aviso(`A pasta <b>${esc(h.name)}<\/b> não tem arquivos OS_Canceladas, OS_Encerradas ou OS_Em_Progresso. Confira se o Tampermonkey está gravando nela (botão direito aqui troca a pasta).`, false); return; }
+    $('#btPastaTxt').textContent = 'Copiando arquivos...';
+    const { ok: fs, falhas } = await copiarArquivos(lidos);
+    if (!fs.length) { aviso(MSG_SINC(falhas), false); return; }
     const dt = (f) => new Date(f.lastModified).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
     const velho = fs.filter((f) => Date.now() - f.lastModified > VELHO_H * 36e5);
     const quem = await quemExportou(h);
     fs.forEach((f) => { FONTES[f._tipo] = f.lastModified; });
-    await receber(fs, `📁 <b>${esc(h.name)}<\/b>: ${fs.map((f) => `${esc(f.name)} (${dt(f)})`).join(' · ')}${quem ? `<br>Última exportação: ${esc(quem)}.` : ''}${velho.length ? `<br>⚠ ${velho.map((f) => esc(f.name)).join(', ')} tem mais de ${VELHO_H} h: a exportação automática parou. Confira se algum computador está com o TrackOS aberto no Chrome.` : ''}`);
+    await receber(fs, `📁 <b>${esc(h.name)}<\/b>: ${fs.map((f) => `${esc(f.name)} (${dt(f)})`).join(' · ')}${quem ? `<br>Exportação: ${esc(quem)}.` : ''}${falhas.length ? '<br>' + MSG_SINC(falhas) : ''}${velho.length ? `<br>⚠ ${velho.map((f) => esc(f.name)).join(', ')} tem mais de ${VELHO_H} h: a exportação automática parou. Confira se algum computador está com o TrackOS aberto no Chrome.` : ''}`);
   } catch (e) { if (e.name !== 'AbortError') aviso('Não consegui ler a pasta: ' + esc(e.message), false); }
   finally { bt.classList.remove('enviando'); $('#btPastaTxt').textContent = 'Atualizar da pasta'; }
 }
@@ -1326,7 +1351,7 @@ async function publicar(cfg, senha, auto) {
   } catch (e) { if (auto) throw new Error('não consegui ler o que já está publicado (' + e.message + ')'); }
   const agora = new Date();
   const linhas = [...DADOS.values()].map((o) => o.raw);
-  const pkg = await cifrar({ v: 1, atualizado: agora.toISOString(), linhas, assert: [...ASSERT.values()].map(({ _p, _f, _o, _d, _fm, ...a }) => a), abertas: [...ABERTAS.values()], abertasEm: ABERTAS_EM && ABERTAS_EM.toISOString(), fontes: FONTES, encerradas: [...ENCER.values()].map((x) => Object.fromEntries(ENC_CAMPOS.map((k) => [k, x[k] ?? '']))) }, senha);
+  const pkg = await cifrar({ v: 1, atualizado: agora.toISOString(), linhas, assert: [...ASSERT.values()].map(({ _p, _f, _o, _d, _fm, ...a }) => a), abertas: [...ABERTAS.values()], abertasEm: ABERTAS_EM && ABERTAS_EM.toISOString(), fontes: FONTES, corte: CORTE && CORTE.toISOString(), encerradas: [...ENCER.values()].map((x) => Object.fromEntries(ENC_CAMPOS.map((k) => [k, x[k] ?? '']))) }, senha);
   // lê a versão atual do dados.json sem cache (evita o erro 409 "does not match")
   const lerSha = async () => {
     const r0 = await fetch(api + '?ref=' + encodeURIComponent(cfg.branch) + '&t=' + Date.now(), { headers: { ...H, 'If-None-Match': '' }, cache: 'no-store' });
@@ -1372,10 +1397,12 @@ $('#fPub').addEventListener('submit', async (e) => {
   $('#mPub').hidden = true; publicarAgora(cfg, senha);
 });
 
-/* ---------- atualização automática (a cada 15 min) ----------
-   Quem tem a pasta Painel OS liberada neste navegador: lê os arquivos novos e, se tiver o token configurado, publica.
-   Quem não tem a pasta: recarrega o dados.json publicado. */
-const AUTO_MIN = 15;
+/* ---------- atualização automática ----------
+   O Tampermonkey exporta às hh:29 e hh:59. Quem tem a pasta Painel OS liberada neste navegador: o painel confere a
+   pasta a cada minuto e, quando chegam arquivos novos, lê e publica (se tiver o token). Assim às hh:00 e hh:30 o
+   painel já mostra os dados até o minuto anterior.
+   Quem não tem a pasta: recarrega o dados.json publicado logo depois de cada publicação (hh:01–hh:06 e hh:31–hh:36). */
+const MIN_RECARGA = [1, 2, 4, 6, 31, 32, 34, 36];
 let autoRodando = false;
 async function autoAtualizar() {
   if (autoRodando || !$('#mPub').hidden || !$('#mSenha').hidden) return;
@@ -1383,20 +1410,23 @@ async function autoAtualizar() {
   try {
     const h = window.showDirectoryPicker ? await idbPGet('pasta').catch(() => null) : null;
     if (h && (await h.queryPermission({ mode: 'read' }).catch(() => 'denied')) === 'granted') {
-      const fs = (await arquivosDaPasta(h)).filter((f) => f.lastModified > (FONTES[f._tipo] || 0));
+      const novos = (await arquivosDaPasta(h)).filter((f) => f.lastModified > (FONTES[f._tipo] || 0));
+      const fs = novos.length ? (await copiarArquivos(novos)).ok : []; // o que falhar fica para o próximo minuto
       if (fs.length) {
         fs.forEach((f) => { FONTES[f._tipo] = f.lastModified; });
+        await quemExportou(h);
         await receber(fs, '', true);
         const cfg = JSON.parse(ls.get(LS.gh) || '{}'), senha = ls.get(LS.senha);
         if (cfg.token && cfg.owner && cfg.repo && senha) {
           const pub = await publicar(cfg, senha, true).catch((e) => { aviso('Atualização automática: não publiquei (' + esc(e.message) + '). Clique no ícone do GitHub para tentar.', false); return null; });
           if (pub !== null) { $('#btPublicar').classList.toggle('pendente', PENDENTE); render(); renderAbe(); }
         }
-        $('#btPasta').title = `Atualizado da pasta às ${new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })} (automático a cada ${AUTO_MIN} min). Botão direito: trocar de pasta.`;
+        render(true); renderAbe();
+        $('#btPasta').title = `Lido da pasta às ${hm(Date.now())}${CORTE ? `, dados até ${hm(CORTE)}` : ''}. Atualiza sozinho depois das exportações das hh:29 e hh:59. Botão direito: trocar de pasta.`;
       }
       return;
     }
-    if (PENDENTE) return; // há dados locais ainda não publicados: não sobrescreve
+    if (PENDENTE || !MIN_RECARGA.includes(new Date().getMinutes())) return; // dados locais não publicados, ou fora da janela
     const r = await fetch('dados.json?t=' + Date.now(), { cache: 'no-store' }); if (!r.ok) return;
     const j = await r.json(), marca = String(j.data || '').slice(0, 64);
     if (marca === ultPacote) return;
@@ -1405,8 +1435,8 @@ async function autoAtualizar() {
   } catch (e) { /* tenta de novo na próxima volta */ }
   finally { autoRodando = false; }
 }
-setInterval(autoAtualizar, AUTO_MIN * 60000);
-setTimeout(autoAtualizar, 60000);
+setInterval(autoAtualizar, 60000);
+setTimeout(autoAtualizar, 5000);
 
 /* ---------- exportar Excel padronizado ---------- */
 $('#btExportar').addEventListener('click', () => {
@@ -1575,9 +1605,10 @@ let pagina = 0, verTodosMot = false;
 function render(manterPagina) {
   if (!manterPagina) pagina = 0;
   const all = [...DADOS.values()];
-  $('#baseTxt').textContent = `${fmtN(all.length)} canceladas${ASSERT.size ? ` · ${fmtN(ASSERT.size)} avaliadas` : ''}${ENCER.size ? ` · ${fmtN(ENCER.size)} encerradas` : ''}${PENDENTE ? ', não publicadas' : ''}`;
+  $('#baseTxt').textContent = `${CORTE ? `Até ${hm(CORTE)} · ` : ''}${fmtN(all.length)} canceladas${ASSERT.size ? ` · ${fmtN(ASSERT.size)} avaliadas` : ''}${ENCER.size ? ` · ${fmtN(ENCER.size)} encerradas` : ''}${PENDENTE ? ', não publicadas' : ''}`;
   $('#chipBase').classList.toggle('pend', PENDENTE);
-  $('#atualizado').textContent = ATUALIZADO ? `Publicado em ${fmtD(ATUALIZADO)}` : '';
+  $('#chipBase').title = CORTE ? `Dados do TrackOS até ${fmtD(CORTE)}` : '';
+  $('#atualizado').textContent = (CORTE ? `Dados do TrackOS até ${fmtD(CORTE)}. ` : '') + (ATUALIZADO ? `Publicado em ${fmtD(ATUALIZADO)}` : '');
 
   // estado dos controles
   document.querySelectorAll('.visao button').forEach((b) => { const on = b.dataset.v === F.visao; b.classList.toggle('on', on); b.setAttribute('aria-checked', on); });
