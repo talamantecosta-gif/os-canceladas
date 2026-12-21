@@ -1928,7 +1928,7 @@ const ESPEC_RX = /\d+\s*\/\s*\d+|\d+\s*(MM|POL|"|CM|AMP|AH|V\b|L\b|LITROS)|\b\d+
    Montados a partir das OS do TrackOS. rx compara o nome do ativo em MAIÚSCULAS sem acento.
    sist = sistemas do equipamento; mang = o que mangueiras/cilindros alimentam nele; pos = como perguntar a posição. */
 const FAMILIAS = [
-  { id: 'motobomba', nome: 'Motobomba (fertirrigação)', no: 'na motobomba', cl: 'motobomba', rx: /\bMB \d{3}\b|MOTO ?BOMBA/,
+  { id: 'motobomba', nome: 'Motobomba (fertirrigação)', no: 'na motobomba', cl: 'motobomba', rx: /\bMB \d{3}\b|MOTO ?BOMBA|ELETROBOMBA|MOTOR ESTAC|\bMWM AUTO/,
     sist: ['bomba centrífuga (rotor, gaxeta, selo)', 'sucção e mangote', 'motor diesel', 'painel e boia da caixa de vinhaça', 'carreta e rodado'],
     mang: ['sucção', 'recalque', 'mangote de saída'],
     pos: 'Na bomba (sucção, rotor, gaxeta), no motor ou na carreta? Em qual caixa/ponto de captação?',
@@ -1983,7 +1983,7 @@ const FAMILIAS = [
     mang: ['nível do tanque', 'descarga/abastecimento do tanque', 'ar do freio'],
     pos: 'Qual eixo (1º ou 2º) e lado LD/LE? Se for no tanque: qual registro ou conexão?',
     dica: '' },
-  { id: 'reboque', nome: 'Reboque canavieiro / rodotrem', no: 'no rodotrem/reboque', cl: 'reboque canavieiro', rx: /SRCP|\bRCI\b|SRBQ|RBQ|\bSRF\b|\bRF TC|\bRF\b|USCP|RSCPI|SRSCPI|RODOTREM|DOLLY|\bDLY\b|SERGOMEL|FACHN|RODOMULTI|MULTICARGA/,
+  { id: 'reboque', nome: 'Reboque canavieiro / rodotrem', no: 'no rodotrem/reboque', cl: 'reboque canavieiro', rx: /SRCP|\bRCI\b|SRBQ|RBQ|\bSRF\b|\bRF TC|\bRF\b|USCP|RSCPI|SRSCPI|RODOTREM|DOLLY|\bDLY\b|SERGOMEL|FACHN|RODOMULTI|MULTICARGA|SR BASCULANTE|CARRETA REBOQUE/,
     sist: ['suspensão (molas, balança, peito de pombo, pino de centro)', 'eixos, cubos e rolamentos', 'freio (cuíca, catraca, lona)', 'pneus', 'tomada elétrica e iluminação', 'estrutura (fueiros, H, berço, assoalho)', 'engate (pino-rei, cambão, dolly)', 'sapatas / pés de apoio'],
     mang: ['ar do freio (cuíca, válvula relé, engate)', 'sapata hidráulica (tomada da sapata)'],
     pos: 'Qual carreta do conjunto (1ª, 2ª ou dolly) e qual eixo (1º ao último)? Lado LD ou LE? Interno ou externo?',
@@ -1993,17 +1993,17 @@ const FAMILIAS = [
     mang: ['ar do freio', 'rampas hidráulicas (se houver)'],
     pos: 'Qual eixo da prancha e lado LD/LE? Se for no assoalho/rampa: qual parte (dianteira, traseira, rampa LD/LE)?',
     dica: 'Prancha carrega máquina em rodovia: faixas, iluminação e amarração são exigência de trânsito.' },
-  { id: 'transbordo', nome: 'Transbordo tratorizado', no: 'no transbordo', cl: 'carreta transbordo', rx: /TRANSBORDO|VTX|ATA 215|SANTA IZABEL/,
+  { id: 'transbordo', nome: 'Transbordo tratorizado', no: 'no transbordo', cl: 'carreta transbordo', rx: /TRANSBORDO|\bTRSB\b|VTX|ATA 215|SANTA IZABEL/,
     sist: ['caixote basculante', 'cilindros de basculamento', 'pino de basculamento do caixote', 'eixos tandem (tirantes, pino de centro)', 'cubos e pneus', 'cabeçalho/engate ao trator', 'engates rápidos ao trator'],
     mang: ['cilindro de basculamento do caixote', 'engate rápido ao trator (VCR)', 'transbordamento'],
     pos: 'Qual eixo (1º ao 3º) e lado LD/LE? Se for no caixote: cilindro LD ou LE?',
     dica: 'Transbordo parado para a colhedora: confirmar se dá para trocar de conjunto antes de abrir corretiva.' },
-  { id: 'vinhaca', nome: 'Tanque aplicador de vinhaça', no: 'no tanque de vinhaça', cl: 'implemento de aplicação', rx: /TANQUE APLIC|APLIC.{0,5}VINHA|VINHACA/,
+  { id: 'vinhaca', nome: 'Tanque aplicador de vinhaça', no: 'no tanque de vinhaça', cl: 'implemento de aplicação', rx: /TANQUE APLIC|TQ APLIC|APLIC.{0,5}VINHA|VINHACA/,
     sist: ['bomba de vinhaça', 'barras e braços de aplicação', 'bicos (1º ao último)', 'registros', 'cardan da bomba', 'cilindros dos braços', 'iluminação das barras', 'cabeçalho e rodado'],
     mang: ['cilindro do braço/barra (abrir/fechar)', 'bomba de vinhaça', 'abastecimento do tanque', 'ar do freio'],
     pos: 'Qual braço/barra (LD/LE) e qual bico (número)?',
     dica: '' },
-  { id: 'distribuidor', nome: 'Distribuidor de adubo / canavieiro', no: 'no distribuidor', cl: 'implemento de aplicação', rx: /DIS\. ?CANAV|DISTRI|ADUBO/,
+  { id: 'distribuidor', nome: 'Distribuidor de adubo / canavieiro', no: 'no distribuidor', cl: 'implemento de aplicação', rx: /DIS\. ?CANAV|DISTRI|ADUBO|\bDST\b|CALCARIO|ABASTECEDORA DE FE/,
     sist: ['pratos e esteira de distribuição', 'braços de adubo', 'pistão do levante dos pratos', 'bomba e ventoinha do óleo', 'mesa dos braços'],
     mang: ['pistão do levante dos pratos', 'mesa dos braços', 'motor da esteira'],
     pos: 'Qual lado (LD/LE): prato, braço ou esteira?',
@@ -2018,7 +2018,7 @@ const FAMILIAS = [
     mang: ['pistão de abertura/altura da barra', 'linha de calda (defensivo)', 'direção/tração'],
     pos: 'Qual barra (LD/LE ou central) e qual seção/bico?',
     dica: 'Pulverizador parado atrasa a aplicação na janela certa: avisar a programação de tratos.' },
-  { id: 'preparo', nome: 'Implemento de preparo de solo', no: 'no implemento', cl: 'implemento de preparo', rx: /GRD|GRADE|SUBSOL|CULTIV|SULC|ROCAD|ALEIR|ARADO|PLANT|ESCARIF|NIVEL/,
+  { id: 'preparo', nome: 'Implemento de preparo de solo', no: 'no implemento', cl: 'implemento de preparo', rx: /GRD|GRADE|SUBSOL|CULTIV|SULC|ROCAD|ALEIR|ARADO|PLANT|ESCARIF|NIVEL|ELIM.{0,4}SOQUEIRA|ELIMINADOR/,
     sist: ['seções/gangs', 'discos e mancais', 'rodas de transporte', 'cilindro de levante', 'cabeçalho/engate'],
     mang: ['cilindro de levante/transporte', 'controle remoto do trator (VCR)'],
     pos: 'Qual seção (dianteira/traseira, 1ª/2ª) e lado LD/LE?',
@@ -2036,7 +2036,7 @@ const FAMILIAS = [
   { id: 'oficina', nome: 'Furgão / unidade de oficina', no: 'no furgão oficina', cl: 'caminhão', rx: /FURG|OFICINA/,
     sist: ['gerador de energia', 'compressor pneumático', 'tomada de força', 'ferramental hidráulico'],
     mang: ['compressor pneumático', 'ferramental hidráulico'], pos: 'Em qual equipamento da oficina?', dica: '' },
-  { id: 'leve', nome: 'Veículo leve', no: 'no veículo', cl: 'veículo leve', rx: /SPIN|STRADA|FIORINO|ARGO|TORO|\bS10\b|COROLLA|HILUX|SAVEIRO|AMAROK|SPORTSMAN|RANGER|ONIX|GOL\b/,
+  { id: 'leve', nome: 'Veículo leve', no: 'no veículo', cl: 'veículo leve', rx: /SPIN|STRADA|FIORINO|ARGO|TORO|\bS10\b|COROLLA|HILUX|SAVEIRO|AMAROK|SPORTSMAN|RANGER|ONIX|GOL\b|POLO|DUSTER|LAND ROVER|PULSE|SPRINTER|COMPASS|RENEGADE|KWID|MOBI/,
     sist: ['revisão', 'freios', 'suspensão', 'elétrica'], mang: ['freio', 'arrefecimento', 'direção'], pos: 'Dianteiro ou traseiro? LD ou LE?', dica: '' },
 ];
 const familiaDe = (at) => { const u = SA(String(at || '').replace(/^\s*\d+\s*-\s*/, '')); return FAMILIAS.find((f) => f.rx.test(u)) || null; };
@@ -2092,7 +2092,7 @@ const SERVICOS = [
     info: () => [I('comp', 'fornecedor e NF', /NF|NOTA|FORNECEDOR|ORCAMENTO|\(\w+\)/, 'Qual fornecedor e número da NF/orçamento?'), I('med', 'serviço executado', /TROCA|REVISAO|SERVICO|REFERENTE|RETIFIC|SOLDA|CALDEIRARIA|CONSERTO|REFORMA/, 'Qual serviço foi executado ou será executado pelo fornecedor?')],
     mec: () => ['OS administrativa: conferir NF, fornecedor, frota e se o serviço foi recebido/validado pela oficina.'],
     met: 'SERVIÇO EXTERNO: [FORNECEDOR] – NF [Nº] – FROTA [Nº] – [SERVIÇO EXECUTADO]', ex: () => 'SERVIÇO EXTERNO: TORNEADORA BARBARESCO – NF 145.517 – FROTA 50299 – CALDEIRARIA NO "H" E TROCA DA ROLDANA' },
-  { id: 'motobomba', nome: 'Motobomba (bomba, gaxeta, sucção)', eq: 'MEC', fam: /motobomba/, rx: /BOMBA CENTRIFUGA|GRAXETA|GAXETA|ROTOR|SUCCAO|ESCORVA|CAIXA DE VINHACA|SELO MECANICO|ENTUPID|NAO (PUXA|SUGA|BOMBEIA)|MANGOTE/,
+  { id: 'motobomba', nome: 'Motobomba (bomba, gaxeta, sucção)', eq: 'MEC', fam: /motobomba/, rx: /BOMBA CENTRIFUGA|CENTRO ELASTICO|ACOPLAMENTO|GRAXETA|GAXETA|ROTOR|SUCCAO|ESCORVA|CAIXA DE VINHACA|SELO MECANICO|ENTUPID|NAO (PUXA|SUGA|BOMBEIA)|MANGOTE/,
     info: () => [I('comp', 'qual parte da motobomba', /ROTOR|GRAXETA|GAXETA|SELO|SUCCAO|MANGOTE|MOTOR|CARCACA|EIXO|ROLAMENTO/, 'Qual parte: sucção/mangote, rotor, gaxeta/selo, rolamento, eixo ou o motor?'),
       I('sint', 'o que acontece', /ENTUPID|VAZ|NAO (PUXA|SUGA|BOMBEIA|LIGA)|QUEBR|TRAV|BARULHO|ESQUENT|PERDEU/, 'O que acontece: não puxa (sem escorva/entupida), vaza na gaxeta, faz barulho, travou ou o motor não liga?'),
       I('quando', 'onde/quando', /CAIXA|CAPTACAO|FAZ|DESDE|APOS|SEMPRE/, 'Em qual caixa/ponto de captação? Começou depois de limpar a caixa ou de trocar de ponto?')],
@@ -2137,7 +2137,7 @@ const SERVICOS = [
       I('painel', 'pressão ou código no painel', /PRESSAO|MANOMETRO|BAR\b|LUZ|CODIGO|ALERTA/, 'Qual a pressão do gás no painel? Aparece código ou luz?')],
     mec: () => ['Vazamento de gás: isolar o caminhão longe de calor e fechar as válvulas dos cilindros antes de mexer.', 'Levar detector de vazamento (ou água com sabão) e o manômetro do regulador.'],
     met: 'GÁS: [VAZAMENTO / FALHA] – [CILINDRO / VÁLVULA / TUBULAÇÃO / REGULADOR / VELA] – LADO [LD / LE] – PRESSÃO NO PAINEL ___', ex: () => 'GÁS: VAZAMENTO – VÁLVULA DO CILINDRO TRASEIRO – LADO LE – CHEIRO DE GÁS COM O CAMINHÃO PARADO' },
-  { id: 'ar', nome: 'Sistema de ar (freio pneumático)', eq: 'MEC', rx: /VAZAMENTO (DE |O )?(AR|GAS)|VAZANDO (AR|GAS)|VALVULA P\.?U|\bAPU\b|SECADOR|COMPRESSOR DE AR|PRESSAO (DE AR|NAO SOBE)|BOMBA DE AR|NAO ENCHE|SEM AR\b|CHIANDO|TRAVANDO (AS )?RODAS|ENGATES? DE AR/,
+  { id: 'ar', nome: 'Sistema de ar (freio pneumático)', eq: 'MEC', rx: /PNEUMATIC|VAZAMENTO (DE |O )?(AR|GAS)|VAZANDO (AR|GAS)|VALVULA P\.?U|\bAPU\b|SECADOR|COMPRESSOR DE AR|PRESSAO (DE AR|NAO SOBE)|BOMBA DE AR|NAO ENCHE|SEM AR\b|CHIANDO|TRAVANDO (AS )?RODAS|ENGATES? DE AR/,
     info: () => [I('comp', 'se é ar do freio ou gás do ar-condicionado', /\bAR\b|PNEUMAT|FREIO|TRAV|P\.?U|APU|CUICA|VALVULA/, 'É vazamento de AR do sistema de freio (chiado, pressão cai, roda trava) ou de GÁS do ar-condicionado (cabine não gela)?'),
       I('comp', 'onde o ar escapa', /VALVULA|P\.?U|APU|CUICA|MANGUEIRA|CONEXAO|RESERVATORIO|COMPRESSOR|SECADOR|PEDAL|RELE|TUBO|CANO|ENGATE|BOLSA/, 'Onde se ouve o ar escapando: válvula (PU/APU, relé, pedal), cuíca, mangueira/conexão, reservatório, bolsa de ar ou engate da carreta?'),
       I('painel', 'pressão no manômetro', /\d+ ?(BAR|PSI|LB)|MANOMETRO|PRESSAO|NAO SOBE|DEMORA/, 'Quanto o manômetro do painel marca? A pressão não sobe, demora para encher ou cai com o motor desligado?'),
@@ -2150,7 +2150,7 @@ const SERVICOS = [
       I('quando', 'freio de serviço ou estacionamento', /ESTACIONAMENTO|SERVICO|FREIO DE MAO|PEDAL/, 'É o freio de serviço (pedal) ou o de estacionamento (freio de mão)?')],
     mec: () => ['A roda esquenta muito? Medir a temperatura do cubo e conferir a regulagem da catraca.', 'Com o freio aplicado e solto, há vazamento de ar na cuíca?', 'Quantos jogos de lona e quais eixos? (lona e tambor por eixo)'],
     met: 'FREIO: [PEÇA] [SINTOMA] – [EIXO] [LD/LE] – FREIO DE [SERVIÇO / ESTACIONAMENTO]', ex: (cl) => `FREIO: CUÍCA VAZANDO AR – ${posDe(cl)[1]} – FREIO DE ESTACIONAMENTO NÃO SOLTA` },
-  { id: 'pneu', nome: 'Pneu', eq: 'BRC', so: /^(?!colhedora)/, rx: /PNEU|ESTEPE|CAMARA DE AR|ALINHAMENTO|BALANCEAMENTO|BORRACHARIA|RODA (FURAD|TRAV|AMASS)|ARO /,
+  { id: 'pneu', nome: 'Pneu', eq: 'BRC', so: /^(?!colhedora)/, rx: /PNEU(?!MAT| CENTRO ELAST)|ESTEPE|CAMARA DE AR|ALINHAMENTO|BALANCEAMENTO|BORRACHARIA|RODA (FURAD|AMASS)|ARO (?!MOTRIZ)/,
     info: (cl, u) => { const L = [I('sint', 'o que houve com o pneu', /FURAD|CORTAD|CORTOU|ESTOUR|RASG|BOLHA|MURCH|VAZIO|DESGAST|SOLTAND|CARECA|AMASS/, 'O pneu furou, cortou, estourou, está com bolha ou só murcho?'), iEixo(cl), iLado()];
       if (DUPLO.test(cl) && !/DIANTEIR|1.?\s*EIXO/.test(u)) L.push(I('pos', 'interno ou externo', /INTERN|EXTERN/, 'É o pneu interno ou externo do rodado duplo?'));
       return L; },
@@ -2239,7 +2239,7 @@ const SERVICOS = [
       I('sint', 'o que acontece', /VAZ|FALH|FUMAC|BATENDO|DIESEL|PORCA|TUBO|RETORNO/, 'Vaza diesel por fora (porca, tubo, retorno) ou o motor está falhando/fumaçando?')],
     mec: () => ['Vazamento externo: levar anéis de vedação, tubo de alta e torque correto.', 'Falha/fumaça: ler códigos e fazer teste de balanceamento dos cilindros.'],
     met: 'BICO INJETOR [Nº DO CILINDRO]: [VAZANDO DIESEL NA PORCA / NO TUBO / MOTOR FALHANDO] – [FUMAÇA?]', ex: () => 'BICO INJETOR DO 3º CILINDRO VAZANDO DIESEL NA PORCA DO TUBO DE ALTA – MOTOR SEM FALHA' },
-  { id: 'mangueira', nome: 'Mangueira', eq: 'MEC', rx: /MANGUEIRA|MANGOTE/,
+  { id: 'mangueira', nome: 'Mangueira', eq: 'MEC', rx: /MANGU?EIRA|MANGOTE?\b/,
     info: (cl) => [I('comp', 'função da mangueira', /DO |DA |CILINDRO|MOTOR|COMANDO|BLOCO|DIRECAO|FREIO|BASCUL|ELEVADOR|PICADOR|CORTE|GIRO|TURBO|RADIADOR|SAPATA|EXTRATOR|ROLO|BOMBA/, 'Qual função essa mangueira alimenta (ex.: motor do elevador, corte de base, direção, cilindro de basculamento)?'),
       I('sint', 'onde rompeu', /ESTOUR|VAZ|RASG|FURAD|TERMINAL|CONEX|SOLT|ROMP/, 'Estourou no meio ou vaza no terminal/conexão?'),
       I('med', 'medida da mangueira', /BITOLA|\d+ ?(\/\d+|MM|POL|")|COMPRIMENTO|AMOSTRA|CODIGO/, 'Qual bitola e comprimento? Dá para mandar a mangueira de amostra ou o código?'), iLado()],
@@ -2273,7 +2273,7 @@ const SERVICOS = [
       I('med', 'quantidade', /\d+|JOGO|PAR\b/, 'Quantas facas/peças? Precisa trocar o jogo inteiro?')],
     mec: () => ['Facas e facões: trocar o jogo completo para não desbalancear o picador.', 'Caixa do picador vibrando: conferir coxins e o nível de óleo da caixa.'],
     met: '[CONJUNTO]: [PEÇA] [QUEBRADA / GASTA / VIBRANDO] – [LD/LE ou Nº] – [QTD]', ex: () => 'PICADOR: 2 FACÕES QUEBRADOS – TROCAR O JOGO – CAIXA DO PICADOR VIBRANDO (COXINS)' },
-  { id: 'rodante', nome: 'Esteira rodante / cubos (colhedora)', eq: 'MEC', so: /colhedora/, rx: /MOTOR DE RODA|ESTEIRA|SAPATA DA ESTEIRA|ROLETE|RODA GUIA|RODA MOTRIZ|TENSIONA|CUBO|BUJ|SUSPENSAO|REDUTOR/,
+  { id: 'rodante', nome: 'Esteira rodante / cubos (colhedora)', eq: 'MEC', so: /colhedora/, rx: /MOTOR DE RODA|ESTEIRA|SAPATA DA ESTEIRA|ROLETE|RODA GUIA|RODA MOTRIZ|ARO MOTRIZ|TENSIONA|CUBO|BUJ|SUSPENSAO|REDUTOR/,
     info: () => [I('comp', 'qual peça', /SAPATA|ROLETE|RODA GUIA|MOTRIZ|CORRENTE|ELO|TENSOR|CUBO|BUJ|REDUTOR|CILINDRO/, 'Qual peça: sapata, rolete (superior/inferior), roda guia, roda motriz, corrente/elo, tensionador, cubo ou redutor?'),
       iLado('Esteira/rodado LD ou LE?'),
       I('sint', 'o que houve', /SOLT|QUEBR|FROUXA|SAIU|VAZ|TRAV|BARULHO|GAST/, 'A esteira saiu, está frouxa, quebrou sapata ou vaza óleo no cubo/redutor?')],
@@ -2285,7 +2285,7 @@ const SERVICOS = [
       I('quando', 'em que situação', /MARCHA|RE\b|ALTA|BAIXA|ARRANCADA|CARREG|SEMPRE/, 'Acontece em todas as marchas ou em quais? Só carregado ou na arrancada?')],
     mec: () => ['Cardan caído: verificar cruzeta, mancal central e parafusos; levar cruzeta e mancal do modelo.', 'Cabo de marcha/embreagem: confirmar qual cabo (A ou B), o código e o comprimento.'],
     met: 'TRANSMISSÃO: [PEÇA] [QUEBRADA / COM FOLGA / ROMPIDA] – [QUAL CARDAN / CABO] – [SINTOMA: NÃO ENGATA X]', ex: () => 'TRANSMISSÃO: CABO DE MARCHAS (B) ROMPIDO – NÃO ENGATA 3ª E 4ª' },
-  { id: 'correia', nome: 'Correia / corrente', eq: 'MEC', rx: /CORREIA|CORRENTE/,
+  { id: 'correia', nome: 'Correia / corrente', eq: 'MEC', rx: /CORREIA|CORRENTE|\bTENSOR/,
     info: () => [I('comp', 'de qual componente', /ALTERNADOR|VENTILADOR|COMPRESSOR|GERADOR|BOMBA|CAPUZ|ELEVADOR|ROLO|PICADOR|SUSTENTA|BARRA|MOTOR|DO |DA /, 'É a correia/corrente de qual componente (alternador, ventilador, compressor, gerador, capuz, barra)?'),
       I('sint', 'o que houve', /ROMP|PARTI|ARREBENT|SOLT|FROUXA|PATIN|DESGAST|SAIU|QUEBR/, 'Partiu, saiu do lugar, está frouxa/patinando ou desgastada?'),
       I('med', 'código/medida', /CODIGO|MEDIDA|\d{2,}|ELOS|PASSO/, 'Qual o código/medida da correia ou o passo e nº de elos da corrente?')],
@@ -2304,7 +2304,7 @@ const SERVICOS = [
       I('comp', 'se é uma luz ou o circuito todo', /\bSO\b|TODAS|TODOS|AMBOS|UM LADO|DOIS LADOS|BARRAS|NENHUMA/, 'É só essa luz ou todas do mesmo circuito (ex.: todas da carreta)?')],
     mec: () => ['Se apagou tudo da carreta, verificar tomada e chicote de engate antes de trocar lâmpada.', 'Levar a lâmpada/lanterna certa (LED, 24 V, modelo).'],
     met: '[LUZ] [NÃO ACENDE / QUEBRADA] – [DIANTEIRA/TRASEIRA] [LD/LE] – [CAVALO / CARRETA] – [SÓ ELA / TODAS DO CIRCUITO]', ex: (cl) => /implemento/.test(cl) ? 'SEM ILUMINAÇÃO NAS BARRAS LD E LE – TODAS AS LUZES APAGADAS – TOMADA DO TRATOR OK' : 'SETA TRASEIRA LE NÃO ACENDE – NA 2ª CARRETA – DEMAIS LUZES FUNCIONAM' },
-  { id: 'eletrica', nome: 'Elétrica (painel, chicote, curto)', eq: 'ELE', rx: /ELETRIC|CHICOTE|FUSIVEL|CURTO|BUZINA|PAINEL|SENSOR|LIMPADOR|RELE|MODULO|TACOGRAFO|CODIGO DE FALHA|LUZ NO PAINEL|BANCO NAO|VIDRO ELETRIC|MAQUINA DO VIDRO|DISJUNTOR|CAINDO ENERGIA|SEM ENERGIA|FALTA DE ENERGIA|TOMADA DE ENERGIA/,
+  { id: 'eletrica', nome: 'Elétrica (painel, chicote, curto)', eq: 'ELE', rx: /ELETRIC|CHICOTE|FUSIVEL|CURTO|BUZINA|PAINEL|SENSOR|(?<!(PALHETA|PALETA|BRACO|BRUCUTU|BORRACHA) (DO |DE )?)LIMPADOR|CONSOLE|JOYSTI|BOTAO|RELE|MODULO|TACOGRAFO|CODIGO DE FALHA|LUZ NO PAINEL|BANCO NAO|VIDRO ELETRIC|MAQUINA DO VIDRO|DISJUNTOR|CAINDO ENERGIA|SEM ENERGIA|FALTA DE ENERGIA|TOMADA DE ENERGIA/,
     info: () => [I('comp', 'o que não funciona', /BUZINA|PAINEL|SENSOR|LIMPADOR|FAROL|VIDRO|TOMADA|CHICOTE (DA|DO|DE) \w+|FUSIVEL|RELE|MODULO|ROTOGRAMA|TACOGRAFO|ARLA|SAPATA|BANCO|CAIXA DE FUSIVEL|LEVANT/, 'O que exatamente não funciona? (ex.: painel, buzina, limpador, vidro, sensor, tomada da carreta, banco)'),
       I('sint', 'como falha', /NAO FUNCIONA|APAG|QUEIM|AQUEC|CURTO|INTERMIT|AS VEZES|DESLIGA|CHEIRO|FUMACA|DANIFIC|ROMP|NAO LEVANTA/, 'Parou de vez, falha às vezes, desligou sozinho, esquentou ou cheirou queimado?'),
       I('painel', 'luz ou código', /CODIGO|LUZ|ALERTA|FALHA|SPN|FMI|DTC/, 'Aparece luz ou código no painel? Qual? (foto do painel ajuda)'),
@@ -2340,7 +2340,7 @@ const SERVICOS = [
       I('sint', 'o que houve', /QUEBR|VAZ|ENTUP|NAO (FUNCIONA|PUXA|SAI)|FALTA|SECO|TRAV/, 'O ponto está sem graxa/travado ou a peça do sistema quebrou, entupiu ou vaza?')],
     mec: () => ['Lubrificação de rotina é preventiva: deve sair do plano de lubrificação, não como corretiva.'],
     met: 'LUBRIFICAÇÃO: [PONTO / PEÇA] [SEM GRAXA / QUEBRADO / ENTUPIDO] – [POSIÇÃO]', ex: () => 'LUBRIFICAÇÃO: REVÓLVER DE ENGRAXAMENTO DO COMBOIO QUEBRADO – NÃO SAI GRAXA' },
-  { id: 'estrutura', nome: 'Estrutura e solda', eq: 'MEC', rx: /SOLDA|SOLDAR|CALDEIRARIA|SUPORTE|PARA.?LAMA|PARA.?CHOQUE|GRADE (FRONTAL|DE PROTE|DO CAPO|SUPERIOR)|ESCADA|DEGRAU|TAMPA|TRAVA|CAPO|PROTECAO|CHAPA|ESTRUTURA|TRINCA|GANCHO|BATENTE|BERCO|\bH\b|ASSOALHO|TABUA|CHASSI|CORUJA|PORTA DE VISITA|EXTINTOR|CUNHA|CALCO DE RODA|BOCA DE LOBO|PLACA SOLAR|CARRETEL|REGISTRO|VASO|CONTRA ?PINO|LENCOL/,
+  { id: 'estrutura', nome: 'Estrutura e solda', eq: 'MEC', rx: /SOLDA|SOLDAR|CALDEIRARIA|PINO ELASTICO|FIBRA|SUPORTE|PARA.?LAMA|PARA.?CHOQUE|GRADE (FRONTAL|DE PROTE|DO CAPO|SUPERIOR)|ESCADA|DEGRAU|TAMPA|TRAVA|CAPO|PROTECAO|CHAPA|ESTRUTURA|TRINCA|GANCHO|BATENTE|BERCO|\bH\b|ASSOALHO|TABUA|CHASSI|CORUJA|PORTA DE VISITA|EXTINTOR|CUNHA|CALCO DE RODA|BOCA DE LOBO|PLACA SOLAR|CARRETEL|REGISTRO|VASO|CONTRA ?PINO|LENCOL/,
     info: () => [I('comp', 'qual peça', /SUPORTE|PARA.?LAMA|PARA.?CHOQUE|GRADE|ESCADA|DEGRAU|BANCO|PORTA|VEDAC|TAMPA|TRAVA|ADESIVO|ESPELHO|RETROVISOR|CAPO|PROTECAO|CHAPA|GANCHO|CINTO|PALHETA|VIDRO|PARA.?BRISA|BATENTE|BORRACHA|MAQUINA/, 'Qual peça exatamente e em qual parte do equipamento?'),
       I('pos', 'posição', /\bLD\b|\bLE\b|L\/D|L\/E|DIREIT|ESQUERD|DIANTEIR|TRASEIR|SUPERIOR|INFERIOR|MOTORISTA|PASSAGEIRO|FRONTAL|CAPO/, 'De qual lado (LD/LE) e se é dianteiro ou traseiro?'),
       I('sint', 'o que houve', /QUEBR|TRINC|SOLT|AMASS|RASG|DESGAST|TRAV|NAO (FECHA|ABRE|SOBE|DESCE|LEVANTA)|FALTA|PERD|SEM |DANIFIC/, 'Quebrou, trincou, soltou, amassou, travou ou falta a peça?'),
@@ -2511,7 +2511,8 @@ function sentidoTexto(u) {
   const gs = GRUPOS_EQ.filter(([, rx]) => rx.test(u)).map(([g]) => g).filter((g, i, L) => !(g === 'transbordo' && (L.includes('trator') || L.includes('caminhão e carreta'))));
   const svs = SERVICOS.filter((x) => x.rx.test(u)).length, separado = /\/|;|\|/.test(u);
   const ruimPal = ws.length >= 3 && desc.length >= 3 && desc.length / ws.length >= 0.3, muitoRuim = ws.length >= 3 && desc.length >= 3 && desc.length / ws.length >= 0.5;
-  const misturaEq = gs.length >= 3, misturaSv = svs >= 5 && !separado;
+  const lista = ws.length <= 12 && !/[,.()]|\b(TROC|SUBSTITU|QUEBR|ESTOUR|VAZ|SOLT|FAZ|FEITO|DANIF|REVIS|VERIFIC|AVALI|NAO |COM |PARA )/.test(u);
+  const misturaEq = gs.length >= 3, misturaSv = svs >= 5 && !separado && lista;
   const motivos = [];
   if (misturaEq) motivos.push(`cita equipamentos sem relação (${gs.join(', ')})`);
   if (ruimPal) motivos.push(`palavras que não aparecem em OS de manutenção (${desc.slice(0, 5).map((w) => w.toLowerCase()).join(', ')})`);
@@ -2519,6 +2520,7 @@ function sentidoTexto(u) {
   const sem = misturaEq || muitoRuim || misturaSv;
   return { sem, motivos, aviso: !sem && motivos.length ? motivos[0] : '' };
 }
+const DUP_STOP = new Set('VERIFICAR AVALIAR TROCAR TROCA FAZER PARA COM QUEBRADO QUEBRADA QUEBROU LADO ESQUERDO ESQUERDA DIREITO DIREITA TRASEIRO TRASEIRA DIANTEIRO DIANTEIRA FROTA ORCAMENTO MERCURY ALVES FEITO SERVICO REVISAR COLOCAR MONTAR SOLDAR SOLDA REALIZAR CONSERTAR ARRUMAR'.split(' '));
 const CITA_COD = /COD(IGO)?\.? ?(DE )?(FALHA|ERRO|STOP|PARE|ALARME)|GERANDO COD|ACUSOU COD|ACUSANDO COD|DANDO COD|CODIGO NO (PAINEL|MONITOR)|COM CODIGO/;
 function avaliarAuto(x, todos) {
   const txt = [x.tit, x.desc].filter(Boolean).join(' | '), u = SA(txt), t = SA(x.tit).trim();
@@ -2540,6 +2542,9 @@ function avaliarAuto(x, todos) {
     if (sentido.sem) n = Math.min(n, 10); // texto sem nexo
     n = Math.max(0, Math.min(100, n));
   }
+  const terc = /TERCEIRO/i.test(x.eq || '') || /^\(|ORCAMENTO|MANUTENCAO EXTERNA|\bNF[- ]?\d/.test(t); // orçamento de oficina externa: lista o que foi feito
+  const insp = /^INSP\b/.test(t); // OS gerada pela inspeção: condicional por definição, uma por item
+  const fid = (familiaDe(x.at) || {}).id, naoOpera = /^(vivencia|oficina)$/.test(fid || '') || /VIVENCIA|OFICINA/.test(SA(x.at));
   const pb = [], eq = /TERCEIRO/i.test(x.eq || '') ? '' : SA(x.eq);
   if (vazio) pb.push('OS sem título');
   if (!vazio && sentido.sem) pb.push('texto sem sentido: ' + sentido.motivos.join('; '));
@@ -2547,17 +2552,19 @@ function avaliarAuto(x, todos) {
   premissasViol(x, u).forEach((m) => pb.push(m));
   const segs = String(x.tit).split(/\s+\/\s*|\s*\/\s+|;/).map((g) => g.trim()).filter((g) => g.length > 3);
   const ids = new Set(segs.map((g) => (orientar({ tit: g, at: x.at, cat: x.cat, tags: x.tags }).svIds[0])).filter(Boolean));
-  if (!vazio && (ids.size >= 2 || segs.length >= 3)) pb.push('várias falhas na mesma OS (mistura serviços): abrir uma OS por falha');
+  if (!vazio && !terc && (ids.size >= 2 || segs.length >= 3)) pb.push('várias falhas na mesma OS (mistura serviços): abrir uma OS por falha');
   if (o.eqEsperada === 'ELE' && /^(MEC|LUB|BRC)/.test(eq)) pb.push(`serviço elétrico (${o.sv[0]}) direcionado para Mecânica: equipe errada`);
-  if (o.eqEsperada === 'BRC' && eq && !/BRC|BORR/.test(eq)) pb.push('pneu fora da Borracharia: equipe errada');
-  if (o.eqEsperada === 'MEC' && /^ELE/.test(eq) && !o.sv.some((s) => /Elétrica|Ilumina|Partida|ARLA|Ar-cond|Alternador|Chave/.test(s))) pb.push(`serviço mecânico (${o.sv[0]}) na Elétrica: equipe errada`);
-  if (tipo === 'Corretiva' && /TROCA DE OLEO|LUBRIFICA|ENGRAX|REVISAO DE/.test(u)) pb.push('serviço preventivo aberto como corretiva');
-  if (tipo === 'Corretiva' && /SOLICITAR|PEDIDO DE COMPRA|COMPRA NORMAL|QUANDO (POSSIVEL|PUDER)|PROGRAMAR/.test(u)) pb.push('parece condicional: equipamento segue operando');
-  if (tipo === 'Condicional' && /SEM PARTIDA|NAO LIGA|PAROU|PARADO|NAO ANDA|NAO LEVANTA|ESTOUR|FURAD|CAIU|ROMP|REBENT|SEM FREIO|NAO ENGATA/.test(u)) pb.push('deveria ser corretiva: a falha impede operar (corretiva)');
-  if (tipo === 'Condicional' && !espec && (o.gen || !o.sv.length)) pb.push('condicional sem dizer a peça a comprar');
-  const chave = (q) => SA(q.tit).replace(/[^A-Z0-9 ]/g, ' ').split(/\s+/).filter((w) => w.length > 3 && !/^(VERIFICAR|AVALIAR|TROCAR|FAZER|PARA|COM)$/.test(w));
-  const kx = chave(x), dias = (q) => Math.abs(new Date(q.dc || 0) - new Date(x.dc || 0)) / 864e5;
-  const dup = !o.gen && kx.length >= 2 && todos.find((q) => q !== x && q.at && q.at === x.at && dias(q) <= 15 && (() => { const ko = new Set(chave(q)); return kx.filter((w) => ko.has(w)).length >= 2; })());
+  if (o.eqEsperada === 'BRC' && eq && !/BRC|BORR/.test(eq) && /PNEU|ESTEPE|CAMARA DE AR|TALAO|CALIBR/.test(u) && ids.size <= 1) pb.push('pneu fora da Borracharia: equipe errada');
+  if (o.eqEsperada === 'MEC' && /^ELE/.test(eq) && !o.sv.some((s) => /Elétrica|Ilumina|Partida|ARLA|Ar-cond|Alternador|Chave/.test(s)) && !/SENSOR|BOTAO|JOYSTI|FAROL|LAMPADA|CHICOTE|MODULO|ELETRIC|FIO\b|CONECTOR|INTERRUPTOR/.test(u)) pb.push(`serviço mecânico (${o.sv[0]}) na Elétrica: equipe errada`);
+  if (tipo === 'Corretiva' && !terc && /TROCA DE OLEO|LUBRIFICA|ENGRAX|REVISAO DE/.test(u)) pb.push('serviço preventivo aberto como corretiva');
+  if (tipo === 'Corretiva' && !terc && /SOLICITAR|PEDIDO DE COMPRA|COMPRA NORMAL|QUANDO (POSSIVEL|PUDER)|PROGRAMAR/.test(u)) pb.push('parece condicional: equipamento segue operando');
+  // corretiva = não tem condição de operar. Só sinais fortes de parada; peça estourada ou furada nem sempre para o equipamento.
+  if (tipo === 'Condicional' && !terc && !insp && !naoOpera && /SEM PARTIDA|NAO (LIGA|DA PARTIDA|PEGA|ANDA|ENGATA|MOVIMENTA|LEVANTA O|BASCULA)|PAROU|PARADO|SEM FREIO|SEM DIRECAO|PNEU.{0,20}(FURAD|ESTOUR|RASG)|(FURAD|ESTOUR|RASG).{0,20}PNEU|MANGUEIRA.{0,30}ESTOUR|ESTOUR.{0,30}MANGUEIRA/.test(u)) pb.push('deveria ser corretiva: a falha impede operar (corretiva)');
+  const dizPeca = /\b(TROCA[RS]?|SUBSTITU\w*|COMPRA[R]?|SOLICITA\w*|INSTALA\w*|COLOCA[R]?|MONTA[R]?|REFORMA[R]?)\b\s+(D[AEO]S? |UM[A]? |NOV[AO]S? )?[A-Z]{4,}/.test(u);
+  if (tipo === 'Condicional' && !terc && !espec && !dizPeca && (o.gen || !o.sv.length)) pb.push('condicional sem dizer a peça a comprar');
+  const chave = (q) => [...new Set(SA(q.tit).replace(/^INSP\b[^-]*-\s*[A-Z0-9]*\s*-/, ' ').replace(/[^A-Z ]/g, ' ').split(/\s+/).filter((w) => w.length > 3 && !DUP_STOP.has(w)))];
+  const ladoQ = (q) => LADO_DE(SA(q.tit)), kx = chave(x), dias = (q) => Math.abs(new Date(q.dc || 0) - new Date(x.dc || 0)) / 864e5;
+  const dup = !o.gen && kx.length >= 2 && todos.find((q) => q !== x && q.at && q.at === x.at && dias(q) <= 15 && !(ladoQ(q) && ladoQ(x) && ladoQ(q) !== ladoQ(x)) && (() => { const kq = chave(q), ko = new Set(kq), com = kx.filter((w) => ko.has(w)).length; return com >= 2 && com / Math.max(kx.length, kq.length) >= 0.6; })());
   if (dup) pb.push(`possível duplicidade com a OS ${dup.os}`);
   const cl = clDe(n), ent = n >= 75 ? 'Sim' : n >= 50 ? 'Parcial' : 'Não';
   const servs = o.sv.join(' e ').toLowerCase();
